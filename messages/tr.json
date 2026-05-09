@@ -1,0 +1,93 @@
+{
+  "nav": {
+    "home": "Ana Sayfa",
+    "about": "Hakkımızda",
+    "team": "Takım",
+    "projects": "Projeler",
+    "robots": "Robotlarımız",
+    "sponsors": "Sponsorlar",
+    "contact": "İletişim"
+  },
+  "home": {
+    "hero_subtitle": "FRC Takım 5665",
+    "scroll": "Kaydır",
+    "stats_awards": "Ödül",
+    "stats_robots": "Robot",
+    "stats_graduates": "Mezun",
+    "stats_members": "Üye",
+    "about_teaser_title": "Bir Robotik Takımından Fazlası",
+    "projects_title": "Projelerimiz",
+    "projects_view_all": "Tüm Projeleri Gör",
+    "sponsors_title": "Sponsorlarımız"
+  },
+  "about": {
+    "title": "Hakkımızda",
+    "founded": "Kuruluş",
+    "values_title": "Değerlerimiz",
+    "values": ["Güven", "Birlik", "İş Birliği", "Merak", "Sorumluluk", "Takım Ruhu"],
+    "programs_title": "Programlarımız"
+  },
+  "team": {
+    "title": "Takımımız",
+    "mentors": "Mentörler",
+    "students": "Öğrenciler"
+  },
+  "projects": {
+    "title": "Projeler",
+    "read_more": "Devamını Oku"
+  },
+  "robots": {
+    "title": "Robotlarımız",
+    "specs": "Teknik Özellikler",
+    "gallery": "Galeri"
+  },
+  "sponsors": {
+    "title": "Sponsorlarımız",
+    "tier_title": "Ana Sponsor",
+    "tier_gold": "Altın Sponsorlar",
+    "tier_silver": "Gümüş Sponsorlar",
+    "tier_bronze": "Bronz Sponsorlar",
+    "become": "Sponsor Olun",
+    "become_body": "Gelecek nesil mühendislere ilham vermemize yardım edin. Sponsorluk fırsatları için bize ulaşın."
+  },
+  "contact": {
+    "title": "İletişim",
+    "name": "Ad Soyad",
+    "email": "E-posta",
+    "message": "Mesaj",
+    "send": "Mesaj Gönder",
+    "sending": "Gönderiliyor...",
+    "success": "Mesajınız iletildi! En kısa sürede dönüş yapacağız.",
+    "error": "Bir hata oluştu. Lütfen tekrar deneyin.",
+    "follow": "Bizi Takip Edin"
+  },
+  "footer": {
+    "rights": "Tüm hakları saklıdır.",
+    "team": "Fenerbahçe Doğuş SPARC Robotics"
+  },
+  "countdown": {
+    "days": "Gün",
+    "hours": "Saat",
+    "minutes": "Dakika",
+    "seconds": "Saniye"
+  },
+  "admin": {
+    "login": "Yönetici Girişi",
+    "email": "E-posta",
+    "password": "Şifre",
+    "sign_in": "Giriş Yap",
+    "sign_out": "Çıkış Yap",
+    "dashboard": "Panel",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor...",
+    "saved": "Kaydedildi!",
+    "delete": "Sil",
+    "add": "Ekle",
+    "edit": "Düzenle",
+    "cancel": "İptal",
+    "active": "Aktif",
+    "inactive": "Pasif",
+    "english": "İngilizce",
+    "turkish": "Türkçe"
+  }
+}

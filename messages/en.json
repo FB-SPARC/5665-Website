@@ -1,0 +1,93 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "team": "Team",
+    "projects": "Projects",
+    "robots": "Robots",
+    "sponsors": "Sponsors",
+    "contact": "Contact"
+  },
+  "home": {
+    "hero_subtitle": "FRC Team 5665",
+    "scroll": "Scroll",
+    "stats_awards": "Awards",
+    "stats_robots": "Robots Built",
+    "stats_graduates": "Graduates",
+    "stats_members": "Members",
+    "about_teaser_title": "More Than a Robotics Team",
+    "projects_title": "Our Projects",
+    "projects_view_all": "View All Projects",
+    "sponsors_title": "Our Sponsors"
+  },
+  "about": {
+    "title": "About Us",
+    "founded": "Founded",
+    "values_title": "Our Values",
+    "values": ["Trust", "Unity", "Collaboration", "Curiosity", "Responsibility", "Teamwork"],
+    "programs_title": "Our Programs"
+  },
+  "team": {
+    "title": "Our Team",
+    "mentors": "Mentors",
+    "students": "Students"
+  },
+  "projects": {
+    "title": "Projects",
+    "read_more": "Read More"
+  },
+  "robots": {
+    "title": "Our Robots",
+    "specs": "Specifications",
+    "gallery": "Gallery"
+  },
+  "sponsors": {
+    "title": "Our Sponsors",
+    "tier_title": "Title Sponsor",
+    "tier_gold": "Gold Sponsors",
+    "tier_silver": "Silver Sponsors",
+    "tier_bronze": "Bronze Sponsors",
+    "become": "Become a Sponsor",
+    "become_body": "Help us inspire the next generation of engineers. Contact us to learn about sponsorship opportunities."
+  },
+  "contact": {
+    "title": "Contact Us",
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "send": "Send Message",
+    "sending": "Sending...",
+    "success": "Message sent! We'll get back to you soon.",
+    "error": "Something went wrong. Please try again.",
+    "follow": "Follow Us"
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "team": "Fenerbahçe Doğuş SPARC Robotics"
+  },
+  "countdown": {
+    "days": "Days",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "seconds": "Seconds"
+  },
+  "admin": {
+    "login": "Admin Login",
+    "email": "Email",
+    "password": "Password",
+    "sign_in": "Sign In",
+    "sign_out": "Sign Out",
+    "dashboard": "Dashboard",
+    "save": "Save",
+    "saving": "Saving...",
+    "saved": "Saved!",
+    "delete": "Delete",
+    "add": "Add",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "active": "Active",
+    "inactive": "Inactive",
+    "english": "English",
+    "turkish": "Turkish"
+  }
+}

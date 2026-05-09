@@ -1,0 +1,285 @@
+'use client'
+
+import { useState, useEffect, useCallback } from 'react'
+import Image from 'next/image'
+import { createClient } from '@/lib/supabase-browser'
+import type { TeamMember } from '@/types'
+
+const emptyForm = {
+  name: '',
+  role_en: '',
+  role_tr: '',
+  photo_url: '',
+  is_mentor: false,
+  display_order: 0,
+  is_active: true,
+}
+
+export default function TeamAdminPage() {
+  const [members, setMembers] = useState<TeamMember[]>([])
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [form, setForm] = useState(emptyForm)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [showForm, setShowForm] = useState(false)
+
+  const supabase = createClient()
+
+  const fetchMembers = useCallback(async () => {
+    setLoading(true)
+    const { data, error: err } = await supabase
+      .from('team_members')
+      .select('*')
+      .order('display_order', { ascending: true })
+    if (err) setError(err.message)
+    else setMembers(data ?? [])
+    setLoading(false)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { fetchMembers() }, [fetchMembers])
+
+  const notify = (msg: string, isError = false) => {
+    if (isError) setError(msg)
+    else setSuccess(msg)
+    setTimeout(() => { setError(''); setSuccess('') }, 3000)
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSaving(true)
+    setError('')
+
+    const payload = {
+      name: form.name,
+      role_en: form.role_en,
+      role_tr: form.role_tr,
+      photo_url: form.photo_url || null,
+      is_mentor: form.is_mentor,
+      display_order: Number(form.display_order),
+      is_active: form.is_active,
+    }
+
+    if (editingId) {
+      const { error: err } = await supabase.from('team_members').update(payload).eq('id', editingId)
+      if (err) notify(err.message, true)
+      else { notify('Member updated.'); resetForm() }
+    } else {
+      const { error: err } = await supabase.from('team_members').insert(payload)
+      if (err) notify(err.message, true)
+      else { notify('Member added.'); resetForm() }
+    }
+
+    setSaving(false)
+    fetchMembers()
+  }
+
+  const handleToggle = async (m: TeamMember, field: 'is_active' | 'is_mentor') => {
+    const { error: err } = await supabase
+      .from('team_members')
+      .update({ [field]: !m[field] })
+      .eq('id', m.id)
+    if (err) notify(err.message, true)
+    else fetchMembers()
+  }
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Delete this team member?')) return
+    const { error: err } = await supabase.from('team_members').delete().eq('id', id)
+    if (err) notify(err.message, true)
+    else { notify('Deleted.'); fetchMembers() }
+  }
+
+  const startEdit = (m: TeamMember) => {
+    setEditingId(m.id)
+    setForm({
+      name: m.name,
+      role_en: m.role_en,
+      role_tr: m.role_tr,
+      photo_url: m.photo_url ?? '',
+      is_mentor: m.is_mentor,
+      display_order: m.display_order,
+      is_active: m.is_active,
+    })
+    setShowForm(true)
+  }
+
+  const resetForm = () => {
+    setForm(emptyForm)
+    setEditingId(null)
+    setShowForm(false)
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Team</h1>
+          <p className="text-gray-500 text-sm mt-0.5">Manage team members and mentors.</p>
+        </div>
+        <button
+          onClick={() => { resetForm(); setShowForm(true) }}
+          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg"
+        >
+          + Add Member
+        </button>
+      </div>
+
+      {error && <p className="mb-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-4 py-2">{error}</p>}
+      {success && <p className="mb-4 text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-4 py-2">{success}</p>}
+
+      {/* Form */}
+      {showForm && (
+        <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+          <h2 className="text-base font-semibold text-gray-900 mb-4">
+            {editingId ? 'Edit Member' : 'New Member'}
+          </h2>
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+              <input type="text" required value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Photo URL</label>
+              <input type="url" value={form.photo_url}
+                onChange={(e) => setForm({ ...form, photo_url: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="https://"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Role (EN)</label>
+              <input type="text" required value={form.role_en}
+                onChange={(e) => setForm({ ...form, role_en: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Role (TR)</label>
+              <input type="text" required value={form.role_tr}
+                onChange={(e) => setForm({ ...form, role_tr: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Display Order</label>
+              <input type="number" value={form.display_order}
+                onChange={(e) => setForm({ ...form, display_order: Number(e.target.value) })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div className="flex items-center gap-6 mt-6">
+              <div className="flex items-center gap-2">
+                <input type="checkbox" id="is_mentor" checked={form.is_mentor}
+                  onChange={(e) => setForm({ ...form, is_mentor: e.target.checked })}
+                  className="w-4 h-4 text-blue-600 rounded"
+                />
+                <label htmlFor="is_mentor" className="text-sm font-medium text-gray-700">Mentor</label>
+              </div>
+              <div className="flex items-center gap-2">
+                <input type="checkbox" id="tm_active" checked={form.is_active}
+                  onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
+                  className="w-4 h-4 text-blue-600 rounded"
+                />
+                <label htmlFor="tm_active" className="text-sm font-medium text-gray-700">Active</label>
+              </div>
+            </div>
+            <div className="sm:col-span-2 flex gap-3">
+              <button type="submit" disabled={saving}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-sm font-semibold rounded-lg"
+              >
+                {saving ? 'Saving…' : editingId ? 'Update' : 'Add'}
+              </button>
+              <button type="button" onClick={resetForm}
+                className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-lg"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Table */}
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        {loading ? (
+          <div className="p-8 text-center text-gray-500 text-sm">Loading…</div>
+        ) : members.length === 0 ? (
+          <div className="p-8 text-center text-gray-500 text-sm">No team members yet.</div>
+        ) : (
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-200 bg-gray-50">
+                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">Photo</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">Name</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">Role (EN)</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">Role (TR)</th>
+                <th className="text-center px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">Mentor</th>
+                <th className="text-center px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">Order</th>
+                <th className="text-center px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">Active</th>
+                <th className="text-right px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {members.map((m) => (
+                <tr key={m.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3">
+                    {m.photo_url ? (
+                      <div className="w-9 h-9 relative rounded-full overflow-hidden">
+                        <Image src={m.photo_url} alt={m.name} fill className="object-cover" unoptimized />
+                      </div>
+                    ) : (
+                      <div className="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 text-xs font-bold">
+                        {m.name[0]}
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-gray-900 font-medium">{m.name}</td>
+                  <td className="px-4 py-3 text-gray-600">{m.role_en}</td>
+                  <td className="px-4 py-3 text-gray-600">{m.role_tr}</td>
+                  <td className="px-4 py-3 text-center">
+                    <button onClick={() => handleToggle(m, 'is_mentor')}
+                      className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
+                        m.is_mentor ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-500'
+                      }`}
+                    >
+                      {m.is_mentor ? 'Mentor' : 'Member'}
+                    </button>
+                  </td>
+                  <td className="px-4 py-3 text-center text-gray-600">{m.display_order}</td>
+                  <td className="px-4 py-3 text-center">
+                    <button onClick={() => handleToggle(m, 'is_active')}
+                      className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
+                        m.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                      }`}
+                    >
+                      {m.is_active ? 'Active' : 'Inactive'}
+                    </button>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="flex justify-end gap-2">
+                      <button onClick={() => startEdit(m)}
+                        className="px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50 rounded-lg"
+                      >
+                        Edit
+                      </button>
+                      <button onClick={() => handleDelete(m.id)}
+                        className="px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  )
+}
