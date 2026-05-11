@@ -1,9 +1,34 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type ReactNode } from 'react'
 
 interface Props {
   text: string
+}
+
+// Supports [link text](url) and **bold**
+function parseInline(text: string): ReactNode[] {
+  const TOKEN = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/g
+  const parts = text.split(TOKEN)
+  return parts.map((part, i) => {
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
+    if (link) {
+      return (
+        <a
+          key={i}
+          href={link[2]}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-2 hover:opacity-80"
+        >
+          {link[1]}
+        </a>
+      )
+    }
+    const bold = part.match(/^\*\*([^*]+)\*\*$/)
+    if (bold) return <strong key={i}>{bold[1]}</strong>
+    return part
+  })
 }
 
 export default function AnnouncementBanner({ text }: Props) {
@@ -22,7 +47,9 @@ export default function AnnouncementBanner({ text }: Props) {
       className="fixed top-16 left-0 right-0 z-40 flex items-center gap-3 px-4 sm:px-6 py-2.5"
       style={{ backgroundColor: '#FFCD00', color: '#0A0F1E' }}
     >
-      <p className="text-sm font-semibold flex-1 text-center leading-snug">{text}</p>
+      <p className="text-sm font-semibold flex-1 text-center leading-snug">
+        {parseInline(text)}
+      </p>
       <button
         onClick={() => {
           localStorage.setItem(storageKey, '1')
