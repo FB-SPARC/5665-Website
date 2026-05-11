@@ -162,26 +162,13 @@ export default async function SponsorsPage({
     >
       {/* Hero */}
       <section
-        className="relative flex items-end pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden"
-        style={{ minHeight: "35vh" }}
+        className="pt-32 pb-14 px-4 sm:px-6 lg:px-8"
+        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 60% at 50% 0%, rgba(0,51,153,0.3) 0%, transparent 70%)",
-          }}
-        />
-        <div className="relative max-w-7xl mx-auto w-full">
-          <AnimateOnScroll>
-            <div
-              className="w-16 h-1 rounded-full mb-6"
-              style={{ backgroundColor: "#FFCD00" }}
-            />
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-none">
-              {t("title")}
-            </h1>
-          </AnimateOnScroll>
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-6xl sm:text-7xl font-black tracking-tight leading-none">
+            {t("title")}
+          </h1>
         </div>
       </section>
 

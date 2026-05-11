@@ -89,48 +89,14 @@ export default async function AboutPage({
     >
       {/* Page Hero */}
       <section
-        className="relative flex items-center justify-center text-center overflow-hidden"
-        style={{ minHeight: "40vh" }}
+        className="pt-32 pb-14 px-4 sm:px-6 lg:px-8"
+        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
-        {/* Yellow radial glow */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(ellipse 80% 60% at 50% 50%, rgba(255,205,0,0.10) 0%, transparent 70%)",
-          }}
-        />
-        {/* Grid overlay */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)",
-            backgroundSize: "60px 60px",
-          }}
-        />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-16">
-          <AnimateOnScroll>
-            <p
-              className="text-xs font-bold tracking-[0.3em] uppercase mb-4"
-              style={{ color: "#FFCD00" }}
-            >
-              Who We Are
-            </p>
-            <div
-              className="w-12 h-0.5 mx-auto mb-6 rounded-full"
-              style={{ backgroundColor: "#FFCD00" }}
-            />
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-none text-white">
-              {aboutTitle}
-            </h1>
-          </AnimateOnScroll>
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-6xl sm:text-7xl lg:text-8xl font-black tracking-tight leading-none text-white">
+            {aboutTitle}
+          </h1>
         </div>
-        {/* Bottom border */}
-        <div
-          className="absolute bottom-0 left-0 right-0"
-          style={{ height: "1px", backgroundColor: "rgba(255,205,0,0.15)" }}
-        />
       </section>
 
       {/* Two-column: body + stats */}
@@ -138,18 +104,6 @@ export default async function AboutPage({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
           {/* Long-form text */}
           <AnimateOnScroll direction="left">
-            <div>
-              <p
-                className="text-xs font-bold tracking-[0.3em] uppercase mb-3"
-                style={{ color: "#FFCD00" }}
-              >
-                Our Story
-              </p>
-              <div
-                className="w-10 h-0.5 mb-6 rounded-full"
-                style={{ backgroundColor: "#FFCD00" }}
-              />
-            </div>
             <div className="text-base leading-8" style={{ color: "#9CA3AF" }}>
               {aboutBody ? (
                 aboutBody
@@ -221,17 +175,9 @@ export default async function AboutPage({
 
       {/* Values */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <AnimateOnScroll>
-          <div className="flex items-center gap-4 mb-12">
-            <div
-              className="w-8 h-1 rounded-full"
-              style={{ backgroundColor: "#FFCD00" }}
-            />
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-              {t("values_title")}
-            </h2>
-          </div>
-        </AnimateOnScroll>
+        <h2 className="text-2xl font-bold mb-10">
+          {t("values_title")}
+        </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
           {values.map((value, i) => (
             <AnimateOnScroll key={i} delay={i * 0.07}>
@@ -263,17 +209,9 @@ export default async function AboutPage({
         }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <AnimateOnScroll>
-            <div className="flex items-center gap-4 mb-12">
-              <div
-                className="w-8 h-1 rounded-full"
-                style={{ backgroundColor: "#FFCD00" }}
-              />
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                {t("programs_title")}
-              </h2>
-            </div>
-          </AnimateOnScroll>
+          <h2 className="text-2xl font-bold mb-10">
+            {t("programs_title")}
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {(programs ?? []).map((program, i) => (
               <AnimateOnScroll key={program.id} delay={i * 0.07}>

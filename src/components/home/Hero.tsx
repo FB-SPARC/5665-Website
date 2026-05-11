@@ -47,14 +47,6 @@ export default function Hero({ tagline, imageSrc }: Props) {
         />
       </div>
 
-      {/* Yellow glow behind text */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: 'radial-gradient(ellipse 60% 40% at 50% 45%, rgba(255,205,0,0.1) 0%, transparent 70%)',
-        }}
-      />
-
       {/* Content */}
       <div className="relative z-10 text-center px-4 max-w-6xl mx-auto">
         <p

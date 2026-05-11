@@ -54,12 +54,8 @@ function SponsorItem({ sponsor }: { sponsor: Sponsor }) {
 }
 
 const SectionHeader = ({ title }: { title: string }) => (
-  <div className="text-center mb-12">
-    <p className="display-eyebrow text-xs font-bold mb-3" style={{ color: "#FFCD00" }}>
-      Our Sponsors
-    </p>
-    <div className="w-12 h-0.5 mx-auto mb-5 rounded-full" style={{ backgroundColor: "#FFCD00" }} />
-    <h2 className="display-title text-3xl md:text-5xl text-white">{title}</h2>
+  <div className="mb-10">
+    <h2 className="text-xl font-bold text-white">{title}</h2>
   </div>
 );
 

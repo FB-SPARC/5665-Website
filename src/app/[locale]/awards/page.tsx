@@ -65,37 +65,19 @@ export default async function AwardsPage({
     >
       {/* Hero */}
       <section
-        className="relative flex flex-col items-center justify-center text-center px-4 overflow-hidden"
-        style={{ minHeight: "40vh", paddingTop: "8rem", paddingBottom: "5rem" }}
+        className="pt-32 pb-14 px-4 sm:px-6 lg:px-8"
+        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255,205,0,0.12) 0%, transparent 70%)",
-          }}
-        />
-        <div className="relative z-10 max-w-3xl mx-auto">
-          <AnimateOnScroll>
-            <p
-              className="text-sm font-semibold tracking-[0.3em] uppercase mb-4"
-              style={{ color: "#FFCD00" }}
-            >
-              {t("subtitle")}
-            </p>
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-none mb-8 uppercase">
-              {locale === "tr"
-                ? "ÖDÜLLER VE BAŞARILAR"
-                : "AWARDS & ACHIEVEMENTS"}
-            </h1>
-            <div
-              className="inline-flex items-center gap-3 px-6 py-3 rounded-full font-bold text-lg"
-              style={{ backgroundColor: "#FFCD00", color: "#0A0F1E" }}
-            >
-              <span className="text-2xl font-black">26</span>
-              <span className="text-base font-semibold">{t("total")}</span>
-            </div>
-          </AnimateOnScroll>
+        <div className="max-w-5xl mx-auto flex flex-wrap items-end justify-between gap-6">
+          <h1 className="text-6xl sm:text-7xl lg:text-8xl font-black tracking-tight leading-none uppercase">
+            {locale === "tr" ? "Ödüller" : "Awards"}
+          </h1>
+          <div className="flex items-baseline gap-2 pb-1">
+            <span className="text-5xl font-black tabular-nums" style={{ color: "#FFCD00" }}>
+              {allAwards.length || 26}
+            </span>
+            <span className="text-sm" style={{ color: "#9CA3AF" }}>{t("total")}</span>
+          </div>
         </div>
       </section>
 
