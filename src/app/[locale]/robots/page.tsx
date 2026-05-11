@@ -4,6 +4,8 @@ import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import { Link } from "@/i18n/navigation";
 import type { Robot } from "@/types";
+
+export const revalidate = 3600;
 import type { Metadata } from "next";
 
 async function getRobots() {
@@ -118,7 +120,7 @@ export default async function RobotsPage({
                         className="inline-flex items-center gap-1.5 text-xs font-semibold"
                         style={{ color: "#FFCD00" }}
                       >
-                        View Robot
+                        {t("view")}
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           width="14"
@@ -149,7 +151,7 @@ export default async function RobotsPage({
               🤖
             </div>
             <p className="text-lg font-medium" style={{ color: "#9CA3AF" }}>
-              Robot profiles coming soon.
+              {t("coming_soon")}
             </p>
           </div>
         )}

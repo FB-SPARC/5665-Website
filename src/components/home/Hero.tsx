@@ -64,10 +64,13 @@ export default function Hero({ tagline, imageSrc }: Props) {
             animationDelay: '80ms',
           }}
         >
-          <span className="text-white">FENERBAHÇE DOĞUŞ</span>
-          <br />
-          <span style={{ color: '#FFCD00' }}>SPARC</span>
-          <span className="text-white"> 5665</span>
+          <span className="block pb-[0.12em]">
+            <span className="text-white">FENERBAHÇE DOĞUŞ</span>
+          </span>
+          <span className="block">
+            <span style={{ color: '#FFCD00' }}>SPARC</span>
+            <span className="text-white"> 5665</span>
+          </span>
         </h1>
 
         <div

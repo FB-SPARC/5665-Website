@@ -4,6 +4,8 @@ import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import Image from "next/image";
 import type { TeamMember } from "@/types";
+
+export const revalidate = 3600;
 import type { Metadata } from "next";
 
 async function getTeamMembers() {

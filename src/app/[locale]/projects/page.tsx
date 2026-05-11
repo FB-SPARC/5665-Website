@@ -5,6 +5,8 @@ import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import type { Project } from "@/types";
+
+export const revalidate = 3600;
 import type { Metadata } from "next";
 
 async function getProjects() {
@@ -39,9 +41,11 @@ export async function generateMetadata({
 function ProjectCard({
   project,
   locale,
+  readMoreLabel,
 }: {
   project: Project;
   locale: string;
+  readMoreLabel: string;
 }) {
   const title = locale === "tr" ? project.title_tr : project.title_en;
   const desc =
@@ -103,7 +107,7 @@ function ProjectCard({
             className="inline-flex items-center gap-1.5 text-sm font-semibold mt-auto pt-2"
             style={{ color: "#FFCD00" }}
           >
-            Read More
+            {readMoreLabel}
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="16"
@@ -158,7 +162,7 @@ export default async function ProjectsPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {allProjects.map((project, i) => (
               <AnimateOnScroll key={project.id} delay={i * 0.06}>
-                <ProjectCard project={project} locale={locale} />
+                <ProjectCard project={project} locale={locale} readMoreLabel={t("read_more")} />
               </AnimateOnScroll>
             ))}
           </div>
@@ -171,7 +175,7 @@ export default async function ProjectsPage({
               🔧
             </div>
             <p className="text-lg font-medium" style={{ color: "#9CA3AF" }}>
-              Projects coming soon.
+              {t("coming_soon")}
             </p>
           </div>
         )}

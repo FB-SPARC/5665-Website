@@ -3,6 +3,8 @@ import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import type { Award } from "@/types";
+
+export const revalidate = 3600;
 import type { Metadata } from "next";
 
 async function getAwards() {

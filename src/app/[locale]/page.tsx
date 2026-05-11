@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+
+export const revalidate = 3600;
 import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase-public";
 import type { Award, Countdown, Project, Sponsor, SiteSetting } from "@/types";
@@ -32,7 +34,7 @@ async function getHomeData() {
       supabase
         .from("site_settings")
         .select("key, value_en, value_tr")
-        .in("key", ["hero_tagline", "about_body", "hero_image_url"]),
+        .in("key", ["about_body"]),
       supabase
         .from("awards")
         .select("*")

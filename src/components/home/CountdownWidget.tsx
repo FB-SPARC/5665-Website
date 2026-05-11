@@ -57,7 +57,7 @@ export default function CountdownWidget({ countdown, locale }: Props) {
           className="display-eyebrow text-xs font-bold mb-3"
           style={{ color: "#FFCD00" }}
         >
-          Time Until Event
+          {t("time_until")}
         </p>
         <h2 className="text-xl md:text-2xl font-bold text-white mb-10">
           {title}
@@ -65,7 +65,7 @@ export default function CountdownWidget({ countdown, locale }: Props) {
 
         {timeLeft === null ? (
           <p className="text-xl font-semibold" style={{ color: "#FFCD00" }}>
-            Event has started!
+            {t("started")}
           </p>
         ) : (
           <div className="flex flex-wrap gap-4 md:gap-6">

@@ -5,6 +5,8 @@ import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import type { Metadata } from "next";
 import type { Program } from "@/types";
 
+export const revalidate = 3600;
+
 async function getAboutData() {
   "use cache";
   cacheLife("hours");

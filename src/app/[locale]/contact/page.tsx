@@ -4,6 +4,8 @@ import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import type { Metadata } from "next";
 
+export const revalidate = 3600;
+
 async function getContactSettings() {
   "use cache";
   cacheLife("hours");

@@ -36,12 +36,15 @@
   },
   "projects": {
     "title": "Projects",
-    "read_more": "Read More"
+    "read_more": "Read More",
+    "coming_soon": "Projects coming soon."
   },
   "robots": {
     "title": "Our Robots",
     "specs": "Specifications",
-    "gallery": "Gallery"
+    "gallery": "Gallery",
+    "view": "View Robot",
+    "coming_soon": "Robot profiles coming soon."
   },
   "sponsors": {
     "title": "Our Sponsors",
@@ -75,7 +78,9 @@
     "days": "Days",
     "hours": "Hours",
     "minutes": "Minutes",
-    "seconds": "Seconds"
+    "seconds": "Seconds",
+    "time_until": "Time Until Event",
+    "started": "Event has started!"
   },
   "admin": {
     "login": "Admin Login",

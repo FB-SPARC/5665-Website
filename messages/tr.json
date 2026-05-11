@@ -36,12 +36,15 @@
   },
   "projects": {
     "title": "Projeler",
-    "read_more": "Devamını Oku"
+    "read_more": "Devamını Oku",
+    "coming_soon": "Projeler yakında."
   },
   "robots": {
     "title": "Robotlarımız",
     "specs": "Teknik Özellikler",
-    "gallery": "Galeri"
+    "gallery": "Galeri",
+    "view": "Robotu Görüntüle",
+    "coming_soon": "Robot profilleri yakında."
   },
   "sponsors": {
     "title": "Sponsorlarımız",
@@ -75,7 +78,9 @@
     "days": "Gün",
     "hours": "Saat",
     "minutes": "Dakika",
-    "seconds": "Saniye"
+    "seconds": "Saniye",
+    "time_until": "Etkinliğe Kalan Süre",
+    "started": "Etkinlik başladı!"
   },
   "admin": {
     "login": "Yönetici Girişi",
