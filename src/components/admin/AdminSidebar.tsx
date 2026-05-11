@@ -1,28 +1,38 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase-browser'
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase-browser";
+import { useEffect, useState } from "react";
 
 const navLinks = [
-  { href: '/admin/dashboard', label: 'Dashboard', icon: '⊞' },
-  { href: '/admin/countdown', label: 'Countdown', icon: '⏱' },
-  { href: '/admin/sponsors', label: 'Sponsors', icon: '★' },
-  { href: '/admin/team', label: 'Team', icon: '👥' },
-  { href: '/admin/projects', label: 'Projects', icon: '📁' },
-  { href: '/admin/robots', label: 'Robots', icon: '🤖' },
-  { href: '/admin/settings', label: 'Settings', icon: '⚙' },
-]
+  { href: "/admin/dashboard", label: "Dashboard", icon: "⊞" },
+  { href: "/admin/countdown", label: "Countdown", icon: "⏱" },
+  { href: "/admin/sponsors", label: "Sponsors", icon: "★" },
+  { href: "/admin/team", label: "Team", icon: "👥" },
+  { href: "/admin/projects", label: "Projects", icon: "📁" },
+  { href: "/admin/robots", label: "Robots", icon: "🤖" },
+  { href: "/admin/awards", label: "Awards", icon: "🏆" },
+  { href: "/admin/settings", label: "Settings", icon: "⚙" },
+];
 
-export default function AdminSidebar({ email }: { email: string }) {
-  const pathname = usePathname()
-  const router = useRouter()
+export default function AdminSidebar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setEmail(session?.user.email ?? "");
+    });
+  }, []);
 
   const handleSignOut = async () => {
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    router.push('/admin/login')
-  }
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/admin/login");
+  };
 
   return (
     <aside className="w-64 bg-white border-r border-gray-200 flex flex-col min-h-screen">
@@ -33,7 +43,9 @@ export default function AdminSidebar({ email }: { email: string }) {
             S
           </div>
           <div>
-            <p className="text-sm font-bold text-gray-900 leading-tight">SPARC 5665</p>
+            <p className="text-sm font-bold text-gray-900 leading-tight">
+              SPARC 5665
+            </p>
             <p className="text-xs text-gray-500">Admin Panel</p>
           </div>
         </div>
@@ -42,21 +54,21 @@ export default function AdminSidebar({ email }: { email: string }) {
       {/* Nav Links */}
       <nav className="flex-1 px-3 py-4 space-y-1">
         {navLinks.map(({ href, label, icon }) => {
-          const isActive = pathname === href || pathname.startsWith(href + '/')
+          const isActive = pathname === href || pathname.startsWith(href + "/");
           return (
             <Link
               key={href}
               href={href}
               className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                 isActive
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                  ? "bg-blue-50 text-blue-700"
+                  : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
               }`}
             >
               <span className="text-base">{icon}</span>
               {label}
             </Link>
-          )
+          );
         })}
       </nav>
 
@@ -71,5 +83,5 @@ export default function AdminSidebar({ email }: { email: string }) {
         </button>
       </div>
     </aside>
-  )
+  );
 }

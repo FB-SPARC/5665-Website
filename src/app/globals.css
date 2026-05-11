@@ -1,14 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --color-sparc-yellow: #FFCD00;
+  --color-sparc-yellow: #ffcd00;
   --color-sparc-navy: #003399;
-  --color-sparc-bg: #0A0F1E;
+  --color-sparc-bg: #0a0f1e;
   --color-sparc-surface: #111827;
-  --color-sparc-muted: #9CA3AF;
+  --color-sparc-surface-2: #0f172b;
+  --color-sparc-muted: #9ca3af;
+  --color-sparc-soft: #d4dae7;
+  --color-sparc-line: rgba(255, 255, 255, 0.12);
 
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), monospace;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-display: var(--font-oswald), Impact, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --page-bg:
+    radial-gradient(
+      circle at 12% 10%,
+      rgba(255, 205, 0, 0.18),
+      transparent 33%
+    ),
+    radial-gradient(circle at 82% 0%, rgba(0, 51, 153, 0.24), transparent 40%),
+    linear-gradient(180deg, #070b15 0%, #0a0f1e 45%, #0b1222 100%);
 }
 
 * {
@@ -20,10 +35,13 @@ html {
 }
 
 body {
-  background-color: #0A0F1E;
-  color: #ffffff;
+  margin: 0;
+  background: var(--page-bg);
+  background-attachment: fixed;
+  color: #fff;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 /* Scrollbar styling */
@@ -31,20 +49,143 @@ body {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0A0F1E;
+  background: #0a0f1e;
 }
 ::-webkit-scrollbar-thumb {
   background: #003399;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #FFCD00;
+  background: #ffcd00;
+}
+
+.section-shell {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.section-dark {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 11, 20, 0.98),
+    rgba(10, 15, 30, 0.96)
+  );
+}
+
+.section-mid {
+  background: linear-gradient(
+    180deg,
+    rgba(17, 24, 39, 0.95),
+    rgba(12, 18, 34, 0.95)
+  );
+}
+
+.display-eyebrow {
+  font-family: var(--font-display);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.display-title {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 205, 0, 0.45);
+  background: linear-gradient(180deg, #ffdb47, #ffcd00);
+  color: #10182a;
+  font-weight: 800;
+  transition:
+    transform 180ms ease,
+    filter 180ms ease;
+}
+
+.btn-accent:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 205, 0, 0.38);
+  background: rgba(255, 205, 0, 0.06);
+  color: #ffcd00;
+  font-weight: 700;
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.btn-ghost:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 205, 0, 0.12);
+}
+
+.panel-card {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 43, 0.93),
+    rgba(10, 15, 30, 0.96)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.reveal-up,
+.reveal-left,
+.reveal-right {
+  animation: reveal-fade 520ms ease forwards;
+  opacity: 0;
+}
+
+.reveal-up {
+  transform: translateY(20px);
+}
+
+.reveal-left {
+  transform: translateX(-20px);
+}
+
+.reveal-right {
+  transform: translateX(20px);
 }
 
 /* Sponsors marquee animation */
 @keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes reveal-fade {
+  to {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes hero-float {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(8px);
+  }
+  100% {
+    transform: translateY(0);
+  }
 }
 
 .animate-marquee {
@@ -53,4 +194,19 @@ body {
 
 .animate-marquee:hover {
   animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee,
+  .reveal-up,
+  .reveal-left,
+  .reveal-right {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

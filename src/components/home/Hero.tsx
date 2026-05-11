@@ -1,57 +1,104 @@
 'use client'
-import { motion } from 'framer-motion'
-import ParallaxSection from '@/components/ui/ParallaxSection'
+
+import Image from 'next/image'
+import { useEffect, useRef } from 'react'
+
+const HERO_IMAGE = 'https://sparc5665.com/wp-content/uploads/2024/03/24_02_09_SparcRobotikTakimi-16-scaled.jpg'
 
 interface Props {
   tagline: string
 }
 
 export default function Hero({ tagline }: Props) {
+  const imgRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = imgRef.current
+    if (!el) return
+    const onScroll = () => {
+      const y = window.scrollY * 0.35
+      el.style.transform = `translateY(${y}px)`
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   return (
-    <ParallaxSection
-      imageSrc="https://sparc5665.com/images/team.jpg"
-      imageAlt="SPARC Team"
-      className="min-h-screen flex items-center justify-center"
-    >
-      <div className="text-center px-4 max-w-5xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 60 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: 'easeOut' }}
-        >
-          <motion.p
-            className="text-sm md:text-base font-semibold tracking-[0.3em] uppercase mb-4"
-            style={{ color: '#FFCD00' }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.6 }}
-          >
-            FRC Team
-          </motion.p>
-
-          <h1 className="text-5xl md:text-8xl font-black text-white uppercase leading-none tracking-tight mb-2">
-            FENERBAHÇE DOĞUŞ
-            <br />
-            <span style={{ color: '#FFCD00' }}>SPARC</span>
-            <span className="text-white"> 5665</span>
-          </h1>
-
-          <motion.p
-            className="mt-6 text-lg md:text-2xl font-light max-w-2xl mx-auto"
-            style={{ color: '#9CA3AF' }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5, duration: 0.8 }}
-          >
-            {tagline}
-          </motion.p>
-        </motion.div>
+    <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
+      {/* Parallax background */}
+      <div ref={imgRef} className="absolute inset-0 scale-110 will-change-transform">
+        <Image
+          src={HERO_IMAGE}
+          alt="SPARC 5665 Team"
+          fill
+          className="object-cover object-top"
+          priority
+          sizes="100vw"
+        />
+        {/* Dark overlay gradient */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(7,11,21,0.72) 0%, rgba(10,15,30,0.65) 50%, rgba(7,11,21,0.88) 100%)',
+          }}
+        />
       </div>
 
-      <motion.div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2"
-        animate={{ y: [0, 10, 0] }}
-        transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
+      {/* Yellow glow behind text */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: 'radial-gradient(ellipse 60% 40% at 50% 45%, rgba(255,205,0,0.1) 0%, transparent 70%)',
+        }}
+      />
+
+      {/* Content */}
+      <div className="relative z-10 text-center px-4 max-w-6xl mx-auto">
+        <p
+          className="display-eyebrow reveal-up text-sm md:text-base font-semibold mb-6 tracking-[0.3em]"
+          style={{ color: '#FFCD00', animationDelay: '0ms' }}
+        >
+          FRC Team 5665
+        </p>
+
+        <h1
+          className="reveal-up font-black uppercase leading-none tracking-tight mb-6"
+          style={{
+            fontFamily: 'var(--font-oswald), Impact, sans-serif',
+            fontSize: 'clamp(2.8rem, 9vw, 9rem)',
+            animationDelay: '80ms',
+          }}
+        >
+          <span className="text-white">FENERBAHÇE DOĞUŞ</span>
+          <br />
+          <span style={{ color: '#FFCD00' }}>SPARC</span>
+          <span className="text-white"> 5665</span>
+        </h1>
+
+        <div
+          className="reveal-up mx-auto mb-6"
+          style={{
+            width: '80px',
+            height: '3px',
+            backgroundColor: '#FFCD00',
+            borderRadius: '2px',
+            animationDelay: '160ms',
+          }}
+        />
+
+        <p
+          className="reveal-up text-base md:text-xl font-light max-w-2xl mx-auto"
+          style={{ color: '#D4DAE7', animationDelay: '220ms' }}
+        >
+          {tagline}
+        </p>
+      </div>
+
+      {/* Scroll indicator */}
+      <div
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
+        style={{ animation: 'hero-float 1.8s ease-in-out infinite' }}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -67,7 +114,13 @@ export default function Hero({ tagline }: Props) {
         >
           <path d="m6 9 6 6 6-6" />
         </svg>
-      </motion.div>
-    </ParallaxSection>
+      </div>
+
+      {/* Yellow bottom line */}
+      <div
+        className="absolute bottom-0 left-0 right-0"
+        style={{ height: '2px', backgroundColor: '#FFCD00', opacity: 0.5 }}
+      />
+    </section>
   )
 }

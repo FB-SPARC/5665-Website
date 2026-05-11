@@ -1,53 +1,67 @@
-import { NextIntlClientProvider } from 'next-intl'
-import { getMessages } from 'next-intl/server'
-import { notFound } from 'next/navigation'
-import { routing } from '@/i18n/routing'
-import Navbar from '@/components/nav/Navbar'
-import Footer from '@/components/ui/Footer'
-import { createClient } from '@/lib/supabase-server'
+import { cacheLife } from "next/cache";
+import { NextIntlClientProvider } from "next-intl";
+import { setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { routing } from "@/i18n/routing";
+import { Suspense } from "react";
+import Navbar from "@/components/nav/Navbar";
+import Footer from "@/components/ui/Footer";
+import { createPublicClient } from "@/lib/supabase-public";
+
+async function getFooterSettings() {
+  "use cache";
+  cacheLife("days");
+  const supabase = createPublicClient();
+  const { data } = await supabase
+    .from("site_settings")
+    .select("key, value_en")
+    .in("key", ["instagram_url", "youtube_url", "twitter_url"]);
+  return data ?? [];
+}
+
+export function generateStaticParams() {
+  return [{ locale: "en" }, { locale: "tr" }];
+}
 
 export default async function LocaleLayout({
   children,
   params,
 }: {
-  children: React.ReactNode
-  params: Promise<{ locale: string }>
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }) {
-  const { locale } = await params
+  const { locale } = await params;
 
-  if (!routing.locales.includes(locale as 'en' | 'tr')) {
-    notFound()
+  if (!routing.locales.includes(locale as "en" | "tr")) {
+    notFound();
   }
 
-  const messages = await getMessages()
-  const supabase = await createClient()
+  setRequestLocale(locale);
 
-  const { data: settings } = await supabase
-    .from('site_settings')
-    .select('key, value_en, value_tr')
-    .in('key', ['instagram_url', 'youtube_url', 'twitter_url'])
+  const messages = (await import(`../../../messages/${locale}.json`)).default;
+  const settings = await getFooterSettings();
 
   const get = (key: string): string => {
-    const row = settings?.find((s: { key: string; value_en: string; value_tr: string }) => s.key === key)
-    return row?.value_en ?? ''
-  }
+    const row = settings.find(
+      (s: { key: string; value_en: string | null }) => s.key === key,
+    );
+    return row?.value_en ?? "";
+  };
 
   return (
-    <html
-      lang={locale}
-      className="h-full antialiased"
-    >
-      <body className="min-h-full flex flex-col">
-        <NextIntlClientProvider messages={messages}>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer
-            instagram={get('instagram_url')}
-            youtube={get('youtube_url')}
-            twitter={get('twitter_url')}
-          />
-        </NextIntlClientProvider>
-      </body>
-    </html>
-  )
+    <NextIntlClientProvider locale={locale} messages={messages}>
+      <Suspense>
+        <Navbar />
+      </Suspense>
+      <main className="flex-1 pt-16">{children}</main>
+      <Suspense>
+        <Footer
+          instagram={get("instagram_url")}
+          youtube={get("youtube_url")}
+          twitter={get("twitter_url")}
+          locale={locale}
+        />
+      </Suspense>
+    </NextIntlClientProvider>
+  );
 }

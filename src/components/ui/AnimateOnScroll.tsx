@@ -1,38 +1,29 @@
-'use client'
-import { motion } from 'framer-motion'
-
 interface Props {
-  children: React.ReactNode
-  className?: string
-  delay?: number
-  direction?: 'up' | 'left' | 'right'
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  direction?: "up" | "left" | "right";
 }
 
 export default function AnimateOnScroll({
   children,
-  className = '',
+  className = "",
   delay = 0,
-  direction = 'up',
+  direction = "up",
 }: Props) {
-  const variants = {
-    hidden: {
-      opacity: 0,
-      y: direction === 'up' ? 40 : 0,
-      x: direction === 'left' ? -40 : direction === 'right' ? 40 : 0,
-    },
-    visible: { opacity: 1, y: 0, x: 0 },
-  }
+  const animationClass =
+    direction === "left"
+      ? "reveal-left"
+      : direction === "right"
+        ? "reveal-right"
+        : "reveal-up";
 
   return (
-    <motion.div
-      className={className}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.6, delay, ease: 'easeOut' }}
-      variants={variants}
+    <div
+      className={`${animationClass} ${className}`.trim()}
+      style={{ animationDelay: `${delay}s` }}
     >
       {children}
-    </motion.div>
-  )
+    </div>
+  );
 }

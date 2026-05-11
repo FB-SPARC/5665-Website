@@ -1,21 +1,24 @@
-import { createClient } from '@/lib/supabase-server'
-import { redirect } from 'next/navigation'
-import AdminSidebar from '@/components/admin/AdminSidebar'
+import AdminSidebar from "@/components/admin/AdminSidebar";
+import { Suspense } from "react";
 
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient()
-  const { data: { session } } = await supabase.auth.getSession()
-  if (!session) redirect('/admin/login')
-
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <div
-      style={{ background: '#f9fafb', color: '#111827', minHeight: '100vh' }}
+      style={{ background: "#f9fafb", color: "#111827", minHeight: "100vh" }}
       className="flex"
     >
-      <AdminSidebar email={session.user.email ?? ''} />
-      <main className="flex-1 p-8 overflow-auto" style={{ color: '#111827' }}>
-        {children}
+      <AdminSidebar />
+      <main className="flex-1 p-8 overflow-auto" style={{ color: "#111827" }}>
+        <Suspense
+          fallback={<div className="animate-pulse h-8 bg-gray-100 rounded" />}
+        >
+          {children}
+        </Suspense>
       </main>
     </div>
-  )
+  );
 }

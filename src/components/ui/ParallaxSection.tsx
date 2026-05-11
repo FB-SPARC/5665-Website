@@ -1,5 +1,5 @@
 'use client'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import Image from 'next/image'
 
@@ -19,6 +19,7 @@ export default function ParallaxSection({
   speed = 0.3,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null)
+  const [imgError, setImgError] = useState(false)
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start start', 'end start'],
@@ -28,8 +29,25 @@ export default function ParallaxSection({
   return (
     <div ref={ref} className={`relative overflow-hidden ${className}`}>
       <motion.div style={{ y }} className="absolute inset-0 scale-110">
-        <Image src={imageSrc} alt={imageAlt} fill className="object-cover" priority />
-        <div className="absolute inset-0" style={{ backgroundColor: 'rgba(10,15,30,0.70)' }} />
+        {imgError ? (
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255,205,0,0.12) 0%, transparent 70%), #0A0F1E',
+            }}
+          />
+        ) : (
+          <Image
+            src={imageSrc}
+            alt={imageAlt}
+            fill
+            className="object-cover"
+            priority
+            onError={() => setImgError(true)}
+          />
+        )}
+        <div className="absolute inset-0" style={{ backgroundColor: 'rgba(10,15,30,0.80)' }} />
       </motion.div>
       <div className="relative z-10">{children}</div>
     </div>

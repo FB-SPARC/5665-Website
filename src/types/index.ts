@@ -60,3 +60,17 @@ export interface SiteSetting {
   value_tr: string | null
   updated_at: string
 }
+
+export interface Award {
+  id: string
+  title_en: string
+  title_tr: string
+  event_en: string
+  event_tr: string
+  year: number
+  category_en: string | null
+  category_tr: string | null
+  is_active: boolean
+  display_order: number
+  created_at: string
+}

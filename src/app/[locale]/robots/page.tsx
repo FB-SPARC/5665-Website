@@ -1,65 +1,75 @@
-import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase-server'
-import AnimateOnScroll from '@/components/ui/AnimateOnScroll'
-import { Link } from '@/i18n/navigation'
-import type { Robot } from '@/types'
-import type { Metadata } from 'next'
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { cacheLife } from "next/cache";
+import { createPublicClient } from "@/lib/supabase-public";
+import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
+import { Link } from "@/i18n/navigation";
+import type { Robot } from "@/types";
+import type { Metadata } from "next";
+
+async function getRobots() {
+  "use cache";
+  cacheLife("hours");
+  const supabase = createPublicClient();
+  const { data } = await supabase
+    .from("robots")
+    .select("*")
+    .eq("is_active", true)
+    .order("year", { ascending: false });
+  return (data ?? []) as Robot[];
+}
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ locale: string }>
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { locale } = await params
-  const t = await getTranslations({ locale, namespace: 'robots' })
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "robots" });
   return {
-    title: `${t('title')} — SPARC 5665`,
+    title: `${t("title")} — SPARC 5665`,
     description:
-      locale === 'tr'
-        ? 'SPARC 5665 FRC Takımının her sezon inşa ettiği robotları inceleyin.'
-        : 'Browse every robot built by SPARC 5665 FRC Robotics Team over the seasons.',
-  }
+      locale === "tr"
+        ? "SPARC 5665 FRC Takımının her sezon inşa ettiği robotları inceleyin."
+        : "Browse every robot built by SPARC 5665 FRC Robotics Team over the seasons.",
+  };
 }
 
 export default async function RobotsPage({
   params,
 }: {
-  params: Promise<{ locale: string }>
+  params: Promise<{ locale: string }>;
 }) {
-  const { locale } = await params
-  const t = await getTranslations('robots')
-  const supabase = await createClient()
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "robots" });
 
-  const { data: robots } = await supabase
-    .from('robots')
-    .select('*')
-    .eq('is_active', true)
-    .order('year', { ascending: false })
-
-  const allRobots: Robot[] = robots ?? []
+  const allRobots = await getRobots();
 
   return (
-    <div style={{ backgroundColor: '#0A0F1E', color: '#fff', minHeight: '100vh' }}>
+    <div
+      style={{ backgroundColor: "#0A0F1E", color: "#fff", minHeight: "100vh" }}
+    >
       {/* Hero */}
       <section
         className="relative flex items-end pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden"
-        style={{ minHeight: '35vh' }}
+        style={{ minHeight: "35vh" }}
       >
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(ellipse 70% 60% at 50% 0%, rgba(0,51,153,0.3) 0%, transparent 70%)',
+              "radial-gradient(ellipse 70% 60% at 50% 0%, rgba(0,51,153,0.3) 0%, transparent 70%)",
           }}
         />
         <div className="relative max-w-7xl mx-auto w-full">
           <AnimateOnScroll>
             <div
               className="w-16 h-1 rounded-full mb-6"
-              style={{ backgroundColor: '#FFCD00' }}
+              style={{ backgroundColor: "#FFCD00" }}
             />
             <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-none">
-              {t('title')}
+              {t("title")}
             </h1>
           </AnimateOnScroll>
         </div>
@@ -75,8 +85,8 @@ export default async function RobotsPage({
                   <article
                     className="rounded-2xl overflow-hidden flex flex-col transition-all duration-300 group-hover:-translate-y-1"
                     style={{
-                      backgroundColor: '#111827',
-                      border: '1px solid rgba(255,255,255,0.06)',
+                      backgroundColor: "#111827",
+                      border: "1px solid rgba(255,255,255,0.06)",
                     }}
                   >
                     {/* Year banner */}
@@ -84,27 +94,27 @@ export default async function RobotsPage({
                       className="relative flex items-center justify-center py-10 overflow-hidden"
                       style={{
                         background:
-                          'linear-gradient(135deg, #0d1530 0%, #111827 100%)',
+                          "linear-gradient(135deg, #0d1530 0%, #111827 100%)",
                       }}
                     >
                       {/* Large faded year */}
                       <span
                         className="absolute text-8xl font-extrabold select-none pointer-events-none transition-transform duration-300 group-hover:scale-110"
-                        style={{ color: 'rgba(255,205,0,0.07)', lineHeight: 1 }}
+                        style={{ color: "rgba(255,205,0,0.07)", lineHeight: 1 }}
                       >
                         {robot.year}
                       </span>
                       {/* Visible year */}
                       <span
                         className="relative text-5xl font-extrabold tracking-tight"
-                        style={{ color: '#FFCD00' }}
+                        style={{ color: "#FFCD00" }}
                       >
                         {robot.year}
                       </span>
                       {/* Bottom accent */}
                       <div
                         className="absolute bottom-0 left-0 right-0 h-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                        style={{ backgroundColor: '#FFCD00' }}
+                        style={{ backgroundColor: "#FFCD00" }}
                       />
                     </div>
                     {/* Info */}
@@ -114,7 +124,7 @@ export default async function RobotsPage({
                       </h3>
                       <span
                         className="inline-flex items-center gap-1.5 text-xs font-semibold"
-                        style={{ color: '#FFCD00' }}
+                        style={{ color: "#FFCD00" }}
                       >
                         View Robot
                         <svg
@@ -142,16 +152,16 @@ export default async function RobotsPage({
           <div className="flex flex-col items-center justify-center py-32 gap-4">
             <div
               className="w-20 h-20 rounded-full flex items-center justify-center text-4xl"
-              style={{ backgroundColor: 'rgba(255,205,0,0.1)' }}
+              style={{ backgroundColor: "rgba(255,205,0,0.1)" }}
             >
               🤖
             </div>
-            <p className="text-lg font-medium" style={{ color: '#9CA3AF' }}>
+            <p className="text-lg font-medium" style={{ color: "#9CA3AF" }}>
               Robot profiles coming soon.
             </p>
           </div>
         )}
       </section>
     </div>
-  )
+  );
 }

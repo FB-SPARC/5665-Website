@@ -1,0 +1,136 @@
+⚠ Prerendering is running in debug mode with NODE_ENV='development'. This will affect performance and should not be used for production.
+▲ Next.js 16.2.6 (Turbopack)
+- Environments: .env.local
+- Cache Components enabled
+- Experiments (use with caution):
+  ✓ allowDevelopmentBuild (enabled by `--debug-prerender`)
+  · optimizePackageImports
+  ⨯ prerenderEarlyExit (disabled by `--debug-prerender`)
+  ✓ serverSourceMaps (enabled by `--debug-prerender`)
+  ⨯ turbopackMinify (disabled by `--debug-prerender`)
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.3s
+  Running TypeScript ...
+  Finished TypeScript in 2.0s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/45) ...
+Error: Route "/[locale]/sponsors": Uncached data was accessed outside of <Suspense>. This delays the entire page from rendering, resulting in a slow user experience. Learn more: https://nextjs.org/docs/messages/blocking-route
+    at <anonymous> (src/i18n/request.ts:4:42)
+    at LocaleLayout (src/app/[locale]/layout.tsx:48:5)
+  2 | import { routing } from './routing'
+  3 |
+> 4 | export default getRequestConfig(async ({ requestLocale }) => {
+    |                                          ^
+  5 |   let locale = await requestLocale
+  6 |   if (!locale || !routing.locales.includes(locale as 'en' | 'tr')) {
+  7 |     locale = routing.defaultLocale
+To debug the issue, start the app in development mode by running `next dev`, then open "/[locale]/sponsors" in your browser to investigate the error.
+Error occurred prerendering page "/en/sponsors". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: Route "/[locale]/about": Uncached data was accessed outside of <Suspense>. This delays the entire page from rendering, resulting in a slow user experience. Learn more: https://nextjs.org/docs/messages/blocking-route
+    at <anonymous> (src/i18n/request.ts:4:42)
+    at LocaleLayout (src/app/[locale]/layout.tsx:48:5)
+  2 | import { routing } from './routing'
+  3 |
+> 4 | export default getRequestConfig(async ({ requestLocale }) => {
+    |                                          ^
+  5 |   let locale = await requestLocale
+  6 |   if (!locale || !routing.locales.includes(locale as 'en' | 'tr')) {
+  7 |     locale = routing.defaultLocale
+To debug the issue, start the app in development mode by running `next dev`, then open "/[locale]/about" in your browser to investigate the error.
+Error occurred prerendering page "/en/about". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: Route "/[locale]/sponsors": Uncached data was accessed outside of <Suspense>. This delays the entire page from rendering, resulting in a slow user experience. Learn more: https://nextjs.org/docs/messages/blocking-route
+    at <anonymous> (src/i18n/request.ts:4:42)
+    at LocaleLayout (src/app/[locale]/layout.tsx:48:5)
+  2 | import { routing } from './routing'
+  3 |
+> 4 | export default getRequestConfig(async ({ requestLocale }) => {
+    |                                          ^
+  5 |   let locale = await requestLocale
+  6 |   if (!locale || !routing.locales.includes(locale as 'en' | 'tr')) {
+  7 |     locale = routing.defaultLocale
+To debug the issue, start the app in development mode by running `next dev`, then open "/[locale]/sponsors" in your browser to investigate the error.
+Error occurred prerendering page "/tr/sponsors". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: Route "/[locale]/about": Uncached data was accessed outside of <Suspense>. This delays the entire page from rendering, resulting in a slow user experience. Learn more: https://nextjs.org/docs/messages/blocking-route
+    at <anonymous> (src/i18n/request.ts:4:42)
+    at LocaleLayout (src/app/[locale]/layout.tsx:48:5)
+  2 | import { routing } from './routing'
+  3 |
+> 4 | export default getRequestConfig(async ({ requestLocale }) => {
+    |                                          ^
+  5 |   let locale = await requestLocale
+  6 |   if (!locale || !routing.locales.includes(locale as 'en' | 'tr')) {
+  7 |     locale = routing.defaultLocale
+To debug the issue, start the app in development mode by running `next dev`, then open "/[locale]/about" in your browser to investigate the error.
+Error occurred prerendering page "/tr/about". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: Route "/[locale]/team": Uncached data was accessed outside of <Suspense>. This delays the entire page from rendering, resulting in a slow user experience. Learn more: https://nextjs.org/docs/messages/blocking-route
+    at <anonymous> (src/i18n/request.ts:4:42)
+    at LocaleLayout (src/app/[locale]/layout.tsx:48:5)
+  2 | import { routing } from './routing'
+  3 |
+> 4 | export default getRequestConfig(async ({ requestLocale }) => {
+    |                                          ^
+  5 |   let locale = await requestLocale
+  6 |   if (!locale || !routing.locales.includes(locale as 'en' | 'tr')) {
+  7 |     locale = routing.defaultLocale
+To debug the issue, start the app in development mode by running `next dev`, then open "/[locale]/team" in your browser to investigate the error.
+Error occurred prerendering page "/en/team". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: Route "/[locale]/awards": Uncached data was accessed outside of <Suspense>. This delays the entire page from rendering, resulting in a slow user experience. Learn more: https://nextjs.org/docs/messages/blocking-route
+    at <anonymous> (src/i18n/request.ts:4:42)
+    at LocaleLayout (src/app/[locale]/layout.tsx:48:5)
+  2 | import { routing } from './routing'
+  3 |
+> 4 | export default getRequestConfig(async ({ requestLocale }) => {
+    |                                          ^
+  5 |   let locale = await requestLocale
+  6 |   if (!locale || !routing.locales.includes(locale as 'en' | 'tr')) {
+  7 |     locale = routing.defaultLocale
+To debug the issue, start the app in development mode by running `next dev`, then open "/[locale]/awards" in your browser to investigate the error.
+Error occurred prerendering page "/tr/awards". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: Route "/[locale]/team": Uncached data was accessed outside of <Suspense>. This delays the entire page from rendering, resulting in a slow user experience. Learn more: https://nextjs.org/docs/messages/blocking-route
+    at <anonymous> (src/i18n/request.ts:4:42)
+    at LocaleLayout (src/app/[locale]/layout.tsx:48:5)
+  2 | import { routing } from './routing'
+  3 |
+> 4 | export default getRequestConfig(async ({ requestLocale }) => {
+    |                                          ^
+  5 |   let locale = await requestLocale
+  6 |   if (!locale || !routing.locales.includes(locale as 'en' | 'tr')) {
+  7 |     locale = routing.defaultLocale
+To debug the issue, start the app in development mode by running `next dev`, then open "/[locale]/team" in your browser to investigate the error.
+Error occurred prerendering page "/tr/team". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: Route "/[locale]/contact": Uncached data was accessed outside of <Suspense>. This delays the entire page from rendering, resulting in a slow user experience. Learn more: https://nextjs.org/docs/messages/blocking-route
+    at <anonymous> (src/i18n/request.ts:4:42)
+    at LocaleLayout (src/app/[locale]/layout.tsx:48:5)
+  2 | import { routing } from './routing'
+  3 |
+> 4 | export default getRequestConfig(async ({ requestLocale }) => {
+    |                                          ^
+  5 |   let locale = await requestLocale
+  6 |   if (!locale || !routing.locales.includes(locale as 'en' | 'tr')) {
+  7 |     locale = routing.defaultLocale
+To debug the issue, start the app in development mode by running `next dev`, then open "/[locale]/contact" in your browser to investigate the error.
+Error occurred prerendering page "/en/contact". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: Route "/[locale]/contact": Uncached data was accessed outside of <Suspense>. This delays the entire page from rendering, resulting in a slow user experience. Learn more: https://nextjs.org/docs/messages/blocking-route
+    at <anonymous> (src/i18n/request.ts:4:42)
+    at LocaleLayout (src/app/[locale]/layout.tsx:48:5)
+  2 | import { routing } from './routing'
+  3 |
+> 4 | export default getRequestConfig(async ({ requestLocale }) => {
+    |                                          ^
+  5 |   let locale = await requestLocale
+  6 |   if (!locale || !routing.locales.includes(locale as 'en' | 'tr')) {
+  7 |     locale = routing.defaultLocale
+To debug the issue, start the app in development mode by running `next dev`, then open "/[locale]/contact" in your browser to investigate the error.
+Error occurred prerendering page "/tr/contact". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: Route "/[locale]/awards": Uncached data was accessed outside of <Suspense>. This delays the entire page from rendering, resulting in a slow user experience. Learn more: https://nextjs.org/docs/messages/blocking-route
+    at <anonymous> (src/i18n/request.ts:4:42)
+    at LocaleLayout (src/app/[locale]/layout.tsx:48:5)
+  2 | import { routing } from './routing'
+  3 |
+> 4 | export default getRequestConfig(async ({ requestLocale }) => {
+    |                                          ^
+  5 |   let locale = await requestLocale
+  6 |   if (!locale || !routing.locales.includes(locale as 'en' | 'tr')) {
+  7 |     locale = routing.defaultLocale

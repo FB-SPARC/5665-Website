@@ -1,39 +1,53 @@
-import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase-server'
-import AnimateOnScroll from '@/components/ui/AnimateOnScroll'
-import { Link } from '@/i18n/navigation'
-import Image from 'next/image'
-import type { Sponsor } from '@/types'
-import type { Metadata } from 'next'
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { cacheLife } from "next/cache";
+import { createPublicClient } from "@/lib/supabase-public";
+import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
+import { Link } from "@/i18n/navigation";
+import Image from "next/image";
+import type { Sponsor } from "@/types";
+import type { Metadata } from "next";
+
+async function getSponsors() {
+  "use cache";
+  cacheLife("hours");
+  const supabase = createPublicClient();
+  const { data } = await supabase
+    .from("sponsors")
+    .select("*")
+    .eq("is_active", true)
+    .order("display_order");
+  return (data ?? []) as Sponsor[];
+}
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ locale: string }>
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { locale } = await params
-  const t = await getTranslations({ locale, namespace: 'sponsors' })
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "sponsors" });
   return {
-    title: `${t('title')} — SPARC 5665`,
+    title: `${t("title")} — SPARC 5665`,
     description:
-      locale === 'tr'
-        ? 'SPARC 5665 FRC Takımını destekleyen sponsorlarımıza göz atın.'
-        : 'Meet the sponsors supporting SPARC 5665 FRC Robotics Team.',
-  }
+      locale === "tr"
+        ? "SPARC 5665 FRC Takımını destekleyen sponsorlarımıza göz atın."
+        : "Meet the sponsors supporting SPARC 5665 FRC Robotics Team.",
+  };
 }
 
-const TIER_ORDER: Sponsor['tier'][] = ['title', 'gold', 'silver', 'bronze']
+const TIER_ORDER: Sponsor["tier"][] = ["title", "gold", "silver", "bronze"];
 
-function TierBadgeStyle(tier: Sponsor['tier']) {
+function TierBadgeStyle(tier: Sponsor["tier"]) {
   switch (tier) {
-    case 'title':
-      return { color: '#fff', backgroundColor: '#003399' }
-    case 'gold':
-      return { color: '#0A0F1E', backgroundColor: '#FFCD00' }
-    case 'silver':
-      return { color: '#0A0F1E', backgroundColor: '#C0C0C0' }
-    case 'bronze':
-      return { color: '#fff', backgroundColor: '#CD7F32' }
+    case "title":
+      return { color: "#fff", backgroundColor: "#003399" };
+    case "gold":
+      return { color: "#0A0F1E", backgroundColor: "#FFCD00" };
+    case "silver":
+      return { color: "#0A0F1E", backgroundColor: "#C0C0C0" };
+    case "bronze":
+      return { color: "#fff", backgroundColor: "#CD7F32" };
   }
 }
 
@@ -42,9 +56,9 @@ function SponsorLogo({ sponsor }: { sponsor: Sponsor }) {
     <div
       className="rounded-2xl overflow-hidden flex items-center justify-center p-6 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
       style={{
-        backgroundColor: '#111827',
-        border: '1px solid rgba(255,255,255,0.06)',
-        minHeight: '120px',
+        backgroundColor: "#111827",
+        border: "1px solid rgba(255,255,255,0.06)",
+        minHeight: "120px",
       }}
     >
       {sponsor.logo_url ? (
@@ -58,12 +72,15 @@ function SponsorLogo({ sponsor }: { sponsor: Sponsor }) {
           />
         </div>
       ) : (
-        <span className="text-base font-semibold text-center" style={{ color: '#9CA3AF' }}>
+        <span
+          className="text-base font-semibold text-center"
+          style={{ color: "#9CA3AF" }}
+        >
           {sponsor.name}
         </span>
       )}
     </div>
-  )
+  );
 
   if (sponsor.website_url) {
     return (
@@ -75,74 +92,70 @@ function SponsorLogo({ sponsor }: { sponsor: Sponsor }) {
       >
         {card}
       </a>
-    )
+    );
   }
-  return card
+  return card;
 }
 
 export default async function SponsorsPage({
   params,
 }: {
-  params: Promise<{ locale: string }>
+  params: Promise<{ locale: string }>;
 }) {
-  const { locale } = await params
-  const t = await getTranslations('sponsors')
-  const supabase = await createClient()
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "sponsors" });
 
-  const { data: sponsors } = await supabase
-    .from('sponsors')
-    .select('*')
-    .eq('is_active', true)
-    .order('display_order')
+  const allSponsors = await getSponsors();
 
-  const allSponsors: Sponsor[] = sponsors ?? []
-
-  const grouped = TIER_ORDER.reduce<Record<Sponsor['tier'], Sponsor[]>>(
+  const grouped = TIER_ORDER.reduce<Record<Sponsor["tier"], Sponsor[]>>(
     (acc, tier) => {
-      acc[tier] = allSponsors.filter((s) => s.tier === tier)
-      return acc
+      acc[tier] = allSponsors.filter((s) => s.tier === tier);
+      return acc;
     },
-    { title: [], gold: [], silver: [], bronze: [] }
-  )
+    { title: [], gold: [], silver: [], bronze: [] },
+  );
 
-  const tierLabels: Record<Sponsor['tier'], string> = {
-    title: t('tier_title'),
-    gold: t('tier_gold'),
-    silver: t('tier_silver'),
-    bronze: t('tier_bronze'),
-  }
+  const tierLabels: Record<Sponsor["tier"], string> = {
+    title: t("tier_title"),
+    gold: t("tier_gold"),
+    silver: t("tier_silver"),
+    bronze: t("tier_bronze"),
+  };
 
-  const tierColCount: Record<Sponsor['tier'], string> = {
-    title: 'grid-cols-1 sm:grid-cols-2 max-w-2xl',
-    gold: 'grid-cols-2 sm:grid-cols-3',
-    silver: 'grid-cols-2 sm:grid-cols-4',
-    bronze: 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-5',
-  }
+  const tierColCount: Record<Sponsor["tier"], string> = {
+    title: "grid-cols-1 sm:grid-cols-2 max-w-2xl",
+    gold: "grid-cols-2 sm:grid-cols-3",
+    silver: "grid-cols-2 sm:grid-cols-4",
+    bronze: "grid-cols-2 sm:grid-cols-4 lg:grid-cols-5",
+  };
 
-  const activeTiers = TIER_ORDER.filter((tier) => grouped[tier].length > 0)
+  const activeTiers = TIER_ORDER.filter((tier) => grouped[tier].length > 0);
 
   return (
-    <div style={{ backgroundColor: '#0A0F1E', color: '#fff', minHeight: '100vh' }}>
+    <div
+      style={{ backgroundColor: "#0A0F1E", color: "#fff", minHeight: "100vh" }}
+    >
       {/* Hero */}
       <section
         className="relative flex items-end pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden"
-        style={{ minHeight: '35vh' }}
+        style={{ minHeight: "35vh" }}
       >
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(ellipse 70% 60% at 50% 0%, rgba(0,51,153,0.3) 0%, transparent 70%)',
+              "radial-gradient(ellipse 70% 60% at 50% 0%, rgba(0,51,153,0.3) 0%, transparent 70%)",
           }}
         />
         <div className="relative max-w-7xl mx-auto w-full">
           <AnimateOnScroll>
             <div
               className="w-16 h-1 rounded-full mb-6"
-              style={{ backgroundColor: '#FFCD00' }}
+              style={{ backgroundColor: "#FFCD00" }}
             />
             <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-none">
-              {t('title')}
+              {t("title")}
             </h1>
           </AnimateOnScroll>
         </div>
@@ -155,8 +168,13 @@ export default async function SponsorsPage({
             <section key={tier}>
               <AnimateOnScroll>
                 <div className="flex items-center gap-4 mb-10">
-                  <div className="w-8 h-1 rounded-full" style={{ backgroundColor: '#FFCD00' }} />
-                  <h2 className="text-2xl sm:text-3xl font-extrabold">{tierLabels[tier]}</h2>
+                  <div
+                    className="w-8 h-1 rounded-full"
+                    style={{ backgroundColor: "#FFCD00" }}
+                  />
+                  <h2 className="text-2xl sm:text-3xl font-extrabold">
+                    {tierLabels[tier]}
+                  </h2>
                   <span
                     className="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full"
                     style={TierBadgeStyle(tier)}
@@ -178,11 +196,11 @@ export default async function SponsorsPage({
           <div className="flex flex-col items-center justify-center py-24 gap-4">
             <div
               className="w-20 h-20 rounded-full flex items-center justify-center text-4xl"
-              style={{ backgroundColor: 'rgba(255,205,0,0.1)' }}
+              style={{ backgroundColor: "rgba(255,205,0,0.1)" }}
             >
               🏆
             </div>
-            <p className="text-lg font-medium" style={{ color: '#9CA3AF' }}>
+            <p className="text-lg font-medium" style={{ color: "#9CA3AF" }}>
               Sponsor profiles coming soon.
             </p>
           </div>
@@ -194,8 +212,8 @@ export default async function SponsorsPage({
             <div
               className="rounded-3xl p-10 sm:p-14 flex flex-col sm:flex-row items-center justify-between gap-8 relative overflow-hidden"
               style={{
-                backgroundColor: '#111827',
-                border: '1px solid rgba(255,205,0,0.15)',
+                backgroundColor: "#111827",
+                border: "1px solid rgba(255,205,0,0.15)",
               }}
             >
               {/* Accent blob */}
@@ -203,21 +221,23 @@ export default async function SponsorsPage({
                 className="absolute -top-20 -right-20 w-64 h-64 rounded-full pointer-events-none"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(255,205,0,0.08) 0%, transparent 70%)',
+                    "radial-gradient(circle, rgba(255,205,0,0.08) 0%, transparent 70%)",
                 }}
               />
               <div className="flex flex-col gap-3 relative z-10 max-w-lg">
-                <h2 className="text-3xl sm:text-4xl font-extrabold">{t('become')}</h2>
-                <p className="text-base leading-7" style={{ color: '#9CA3AF' }}>
-                  {t('become_body')}
+                <h2 className="text-3xl sm:text-4xl font-extrabold">
+                  {t("become")}
+                </h2>
+                <p className="text-base leading-7" style={{ color: "#9CA3AF" }}>
+                  {t("become_body")}
                 </p>
               </div>
               <Link
                 href="/contact"
                 className="relative z-10 flex-shrink-0 inline-flex items-center gap-2 px-8 py-4 rounded-full text-base font-bold transition-all duration-300 hover:scale-105"
-                style={{ backgroundColor: '#FFCD00', color: '#0A0F1E' }}
+                style={{ backgroundColor: "#FFCD00", color: "#0A0F1E" }}
               >
-                {locale === 'tr' ? 'İletişime Geçin' : 'Get in Touch'}
+                {locale === "tr" ? "İletişime Geçin" : "Get in Touch"}
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="18"
@@ -237,5 +257,5 @@ export default async function SponsorsPage({
         </section>
       </div>
     </div>
-  )
+  );
 }

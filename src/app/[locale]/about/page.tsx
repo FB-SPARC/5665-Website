@@ -1,129 +1,179 @@
-import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase-server'
-import AnimateOnScroll from '@/components/ui/AnimateOnScroll'
-import type { Metadata } from 'next'
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { cacheLife } from "next/cache";
+import { createPublicClient } from "@/lib/supabase-public";
+import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
+import type { Metadata } from "next";
+
+async function getAboutSettings() {
+  "use cache";
+  cacheLife("hours");
+  const supabase = createPublicClient();
+  const { data } = await supabase
+    .from("site_settings")
+    .select("key, value_en, value_tr")
+    .in("key", ["about_title", "about_body"]);
+  return data ?? [];
+}
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ locale: string }>
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { locale } = await params
-  const t = await getTranslations({ locale, namespace: 'about' })
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "about" });
   return {
-    title: `${t('title')} — SPARC 5665`,
+    title: `${t("title")} — SPARC 5665`,
     description:
-      locale === 'tr'
-        ? 'SPARC 5665 FRC Takımı hakkında bilgi edinin.'
-        : 'Learn about SPARC 5665 FRC Robotics Team.',
-  }
+      locale === "tr"
+        ? "SPARC 5665 FRC Takımı hakkında bilgi edinin."
+        : "Learn about SPARC 5665 FRC Robotics Team.",
+  };
 }
 
 const PROGRAMS = [
-  { name: 'NASA ACCP', icon: '🚀' },
-  { name: 'ActFIRST', icon: '⚡' },
-  { name: 'Iğdır STEM Center', icon: '🔬' },
-  { name: 'PayaSTEM', icon: '🌱' },
-  { name: 'Carbon Compass', icon: '🌍' },
-  { name: 'CAMPUS@FIRST', icon: '🏫' },
-]
+  { name: "NASA ACCP", icon: "🚀" },
+  { name: "ActFIRST", icon: "⚡" },
+  { name: "Iğdır STEM Center", icon: "🔬" },
+  { name: "PayaSTEM", icon: "🌱" },
+  { name: "Carbon Compass", icon: "🌍" },
+  { name: "CAMPUS@FIRST", icon: "🏫" },
+];
 
 const STATS = [
-  { labelKey: 'founded', value: '2015' },
-  { label: 'Members', value: '94' },
-  { label: 'Awards', value: '26' },
-  { label: 'Robots', value: '19' },
-  { label: 'Graduates', value: '100+' },
-]
+  { labelKey: "founded", value: "2015" },
+  { label: "Members", value: "94" },
+  { label: "Awards", value: "26" },
+  { label: "Robots", value: "19" },
+  { label: "Graduates", value: "100+" },
+];
 
 export default async function AboutPage({
   params,
 }: {
-  params: Promise<{ locale: string }>
+  params: Promise<{ locale: string }>;
 }) {
-  const { locale } = await params
-  const t = await getTranslations('about')
-  const supabase = await createClient()
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "about" });
 
-  const { data: settings } = await supabase
-    .from('site_settings')
-    .select('key, value_en, value_tr')
-    .in('key', ['about_title', 'about_body'])
+  const settings = await getAboutSettings();
 
   const get = (key: string) => {
-    const row = settings?.find((s: { key: string; value_en: string | null; value_tr: string | null }) => s.key === key)
-    return locale === 'tr' ? (row?.value_tr ?? row?.value_en ?? '') : (row?.value_en ?? '')
-  }
+    const row = settings?.find(
+      (s: { key: string; value_en: string | null; value_tr: string | null }) =>
+        s.key === key,
+    );
+    return locale === "tr"
+      ? (row?.value_tr ?? row?.value_en ?? "")
+      : (row?.value_en ?? "");
+  };
 
-  const aboutTitle = get('about_title') || t('title')
-  const aboutBody = get('about_body') || ''
+  const aboutTitle = get("about_title") || t("title");
+  const aboutBody = get("about_body") || "";
 
-  const values = t.raw('values') as string[]
-  const valueIcons = ['🤝', '🤲', '💡', '🔍', '✅', '⚽']
+  const values = t.raw("values") as string[];
+  const valueIcons = ["🤝", "🤲", "💡", "🔍", "✅", "⚽"];
 
   return (
-    <div style={{ backgroundColor: '#0A0F1E', color: '#fff', minHeight: '100vh' }}>
-      {/* Hero */}
+    <div
+      style={{ backgroundColor: "#0A0F1E", color: "#fff", minHeight: "100vh" }}
+    >
+      {/* Page Hero */}
       <section
-        className="relative flex items-end pt-32 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden"
-        style={{ minHeight: '40vh' }}
+        className="relative flex items-center justify-center text-center overflow-hidden"
+        style={{ minHeight: "40vh" }}
       >
-        {/* Background accent */}
+        {/* Yellow radial glow */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(ellipse 70% 60% at 50% 0%, rgba(0,51,153,0.35) 0%, transparent 70%)',
+              "radial-gradient(ellipse 80% 60% at 50% 50%, rgba(255,205,0,0.10) 0%, transparent 70%)",
           }}
         />
-        <div className="relative max-w-7xl mx-auto w-full">
+        {/* Grid overlay */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)",
+            backgroundSize: "60px 60px",
+          }}
+        />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-16">
           <AnimateOnScroll>
-            <div
-              className="w-16 h-1 rounded-full mb-6"
-              style={{ backgroundColor: '#FFCD00' }}
-            />
-            <h1
-              className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-none"
+            <p
+              className="text-xs font-bold tracking-[0.3em] uppercase mb-4"
+              style={{ color: "#FFCD00" }}
             >
+              Who We Are
+            </p>
+            <div
+              className="w-12 h-0.5 mx-auto mb-6 rounded-full"
+              style={{ backgroundColor: "#FFCD00" }}
+            />
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-none text-white">
               {aboutTitle}
             </h1>
           </AnimateOnScroll>
         </div>
+        {/* Bottom border */}
+        <div
+          className="absolute bottom-0 left-0 right-0"
+          style={{ height: "1px", backgroundColor: "rgba(255,205,0,0.15)" }}
+        />
       </section>
 
       {/* Two-column: body + stats */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
           {/* Long-form text */}
           <AnimateOnScroll direction="left">
-            <div
-              className="prose prose-invert max-w-none text-base leading-8"
-              style={{ color: '#9CA3AF' }}
-            >
+            <div>
+              <p
+                className="text-xs font-bold tracking-[0.3em] uppercase mb-3"
+                style={{ color: "#FFCD00" }}
+              >
+                Our Story
+              </p>
+              <div
+                className="w-10 h-0.5 mb-6 rounded-full"
+                style={{ backgroundColor: "#FFCD00" }}
+              />
+            </div>
+            <div className="text-base leading-8" style={{ color: "#9CA3AF" }}>
               {aboutBody ? (
-                aboutBody.split('\n').filter(Boolean).map((paragraph: string, i: number) => (
-                  <p key={i} className="mb-4">
-                    {paragraph}
-                  </p>
-                ))
+                aboutBody
+                  .split("\n")
+                  .filter(Boolean)
+                  .map((paragraph: string, i: number) => (
+                    <p key={i} className="mb-4">
+                      {paragraph}
+                    </p>
+                  ))
               ) : (
                 <>
                   <p className="mb-4">
-                    SPARC 5665 is a FIRST Robotics Competition team founded in 2015 under the
-                    umbrella of Fenerbahçe Doğuş. We are a passionate group of students and
-                    mentors committed to advancing STEM education through the excitement of
+                    SPARC 5665 is a FIRST Robotics Competition team founded in
+                    2015 under the umbrella of Fenerbahçe Doğuş. We are a
+                    passionate group of students and mentors committed to
+                    advancing STEM education through the excitement of
                     competitive robotics.
                   </p>
                   <p className="mb-4">
-                    Our team participates in FRC every season, designing, building, programming,
-                    and driving robots in high-energy competitions. Beyond the competition floor,
-                    we run outreach programs that reach thousands of young learners across Turkey
-                    and internationally.
+                    Our team participates in FRC every season, designing,
+                    building, programming, and driving robots in high-energy
+                    competitions. Beyond the competition floor, we run outreach
+                    programs that reach thousands of young learners across
+                    Turkey and internationally.
                   </p>
                   <p className="mb-4">
-                    We believe that robotics is a gateway to critical thinking, creativity, and
-                    collaboration — skills that stay with our members long after they leave the
-                    team. With over 100 graduates in engineering, science, and technology fields,
+                    We believe that robotics is a gateway to critical thinking,
+                    creativity, and collaboration — skills that stay with our
+                    members long after they leave the team. With over 100
+                    graduates in engineering, science, and technology fields,
                     the impact of SPARC extends far beyond trophies and medals.
                   </p>
                 </>
@@ -139,18 +189,21 @@ export default async function AboutPage({
                   key={i}
                   className="rounded-2xl p-6 flex flex-col gap-2"
                   style={{
-                    backgroundColor: '#111827',
-                    border: '1px solid rgba(255,255,255,0.06)',
+                    backgroundColor: "#111827",
+                    border: "1px solid rgba(255,255,255,0.06)",
                   }}
                 >
                   <span
                     className="text-4xl font-extrabold"
-                    style={{ color: '#FFCD00' }}
+                    style={{ color: "#FFCD00" }}
                   >
                     {value}
                   </span>
-                  <span className="text-sm font-medium" style={{ color: '#9CA3AF' }}>
-                    {labelKey ? t(labelKey as 'founded') : label}
+                  <span
+                    className="text-sm font-medium"
+                    style={{ color: "#9CA3AF" }}
+                  >
+                    {labelKey ? t(labelKey as "founded") : label}
                   </span>
                 </div>
               ))}
@@ -163,9 +216,12 @@ export default async function AboutPage({
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <AnimateOnScroll>
           <div className="flex items-center gap-4 mb-12">
-            <div className="w-8 h-1 rounded-full" style={{ backgroundColor: '#FFCD00' }} />
+            <div
+              className="w-8 h-1 rounded-full"
+              style={{ backgroundColor: "#FFCD00" }}
+            />
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-              {t('values_title')}
+              {t("values_title")}
             </h2>
           </div>
         </AnimateOnScroll>
@@ -175,14 +231,16 @@ export default async function AboutPage({
               <div
                 className="rounded-2xl p-6 flex flex-col gap-3 h-full"
                 style={{
-                  backgroundColor: '#111827',
-                  border: '1px solid rgba(255,255,255,0.06)',
+                  backgroundColor: "#111827",
+                  border: "1px solid rgba(255,255,255,0.06)",
                 }}
               >
                 <span className="text-3xl" role="img" aria-label={value}>
                   {valueIcons[i]}
                 </span>
-                <span className="text-base font-semibold text-white">{value}</span>
+                <span className="text-base font-semibold text-white">
+                  {value}
+                </span>
               </div>
             </AnimateOnScroll>
           ))}
@@ -194,15 +252,18 @@ export default async function AboutPage({
         className="py-20"
         style={{
           background:
-            'linear-gradient(180deg, #0A0F1E 0%, #0d1530 50%, #0A0F1E 100%)',
+            "linear-gradient(180deg, #0A0F1E 0%, #0d1530 50%, #0A0F1E 100%)",
         }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <AnimateOnScroll>
             <div className="flex items-center gap-4 mb-12">
-              <div className="w-8 h-1 rounded-full" style={{ backgroundColor: '#FFCD00' }} />
+              <div
+                className="w-8 h-1 rounded-full"
+                style={{ backgroundColor: "#FFCD00" }}
+              />
               <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-                {t('programs_title')}
+                {t("programs_title")}
               </h2>
             </div>
           </AnimateOnScroll>
@@ -212,17 +273,19 @@ export default async function AboutPage({
                 <div
                   className="flex items-center gap-4 rounded-2xl p-5 transition-all duration-300"
                   style={{
-                    backgroundColor: '#111827',
-                    border: '1px solid rgba(255,255,255,0.06)',
+                    backgroundColor: "#111827",
+                    border: "1px solid rgba(255,255,255,0.06)",
                   }}
                 >
                   <span
-                    className="flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
-                    style={{ backgroundColor: 'rgba(255,205,0,0.12)' }}
+                    className="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
+                    style={{ backgroundColor: "rgba(255,205,0,0.12)" }}
                   >
                     {icon}
                   </span>
-                  <span className="text-base font-semibold text-white">{name}</span>
+                  <span className="text-base font-semibold text-white">
+                    {name}
+                  </span>
                 </div>
               </AnimateOnScroll>
             ))}
@@ -230,5 +293,5 @@ export default async function AboutPage({
         </div>
       </section>
     </div>
-  )
+  );
 }

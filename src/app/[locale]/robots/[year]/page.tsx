@@ -1,76 +1,81 @@
-import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase-server'
-import AnimateOnScroll from '@/components/ui/AnimateOnScroll'
-import Image from 'next/image'
-import { notFound } from 'next/navigation'
-import type { Robot } from '@/types'
-import type { Metadata } from 'next'
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { cacheLife } from "next/cache";
+import { createPublicClient } from "@/lib/supabase-public";
+import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import type { Robot } from "@/types";
+import type { Metadata } from "next";
+
+async function getRobotByYear(year: number) {
+  "use cache";
+  cacheLife("hours");
+  const supabase = createPublicClient();
+  const { data } = await supabase
+    .from("robots")
+    .select("*")
+    .eq("year", year)
+    .eq("is_active", true)
+    .single();
+  return data as Robot | null;
+}
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ locale: string; year: string }>
+  params: Promise<{ locale: string; year: string }>;
 }): Promise<Metadata> {
-  const { locale, year } = await params
-  const supabase = await createClient()
+  const { locale, year } = await params;
+  const robot = await getRobotByYear(parseInt(year, 10));
 
-  const { data } = await supabase
-    .from('robots')
-    .select('name, description_en, description_tr')
-    .eq('year', parseInt(year, 10))
-    .single()
+  if (!robot) return { title: `Robot ${year} — SPARC 5665` };
 
-  if (!data) return { title: `Robot ${year} — SPARC 5665` }
-
-  const desc = locale === 'tr' ? data.description_tr : data.description_en
+  const desc = locale === "tr" ? robot.description_tr : robot.description_en;
 
   return {
-    title: `${data.name} (${year}) — SPARC 5665`,
-    description: desc ? desc.slice(0, 160) : `SPARC 5665 ${year} robot: ${data.name}`,
-  }
+    title: `${robot.name} (${year}) — SPARC 5665`,
+    description: desc
+      ? desc.slice(0, 160)
+      : `SPARC 5665 ${year} robot: ${robot.name}`,
+  };
 }
 
 export default async function RobotDetailPage({
   params,
 }: {
-  params: Promise<{ locale: string; year: string }>
+  params: Promise<{ locale: string; year: string }>;
 }) {
-  const { locale, year } = await params
-  const t = await getTranslations('robots')
-  const supabase = await createClient()
+  const { locale, year } = await params;
+  const t = await getTranslations({ locale, namespace: "robots" });
 
-  const { data } = await supabase
-    .from('robots')
-    .select('*')
-    .eq('year', parseInt(year, 10))
-    .eq('is_active', true)
-    .single()
+  const robot = await getRobotByYear(parseInt(year, 10));
 
-  if (!data) notFound()
-
-  const robot = data as Robot
-  const description = locale === 'tr' ? robot.description_tr : robot.description_en
-  const hasGallery = Array.isArray(robot.images) && robot.images.length > 0
-  const hasSpecs = robot.specs && Object.keys(robot.specs).length > 0
+  if (!robot) notFound();
+  const description =
+    locale === "tr" ? robot.description_tr : robot.description_en;
+  const hasGallery = Array.isArray(robot.images) && robot.images.length > 0;
+  const hasSpecs = robot.specs && Object.keys(robot.specs).length > 0;
 
   return (
-    <div style={{ backgroundColor: '#0A0F1E', color: '#fff', minHeight: '100vh' }}>
+    <div
+      style={{ backgroundColor: "#0A0F1E", color: "#fff", minHeight: "100vh" }}
+    >
       {/* Hero */}
       <section
         className="relative flex items-end pt-32 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden"
-        style={{ minHeight: '40vh' }}
+        style={{ minHeight: "40vh" }}
       >
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(ellipse 80% 70% at 50% 0%, rgba(0,51,153,0.35) 0%, transparent 70%)',
+              "radial-gradient(ellipse 80% 70% at 50% 0%, rgba(0,51,153,0.35) 0%, transparent 70%)",
           }}
         />
         {/* Background year */}
         <span
           className="absolute right-8 bottom-0 text-[18rem] font-extrabold leading-none select-none pointer-events-none"
-          style={{ color: 'rgba(255,205,0,0.04)' }}
+          style={{ color: "rgba(255,205,0,0.04)" }}
         >
           {robot.year}
         </span>
@@ -78,7 +83,10 @@ export default async function RobotDetailPage({
           <AnimateOnScroll>
             <span
               className="inline-block text-sm font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4"
-              style={{ backgroundColor: 'rgba(255,205,0,0.12)', color: '#FFCD00' }}
+              style={{
+                backgroundColor: "rgba(255,205,0,0.12)",
+                color: "#FFCD00",
+              }}
             >
               {robot.year}
             </span>
@@ -96,14 +104,20 @@ export default async function RobotDetailPage({
             <div
               className="rounded-2xl p-8 sm:p-10"
               style={{
-                backgroundColor: '#111827',
-                border: '1px solid rgba(255,255,255,0.06)',
+                backgroundColor: "#111827",
+                border: "1px solid rgba(255,255,255,0.06)",
               }}
             >
-              <div className="space-y-4 text-base leading-8" style={{ color: '#9CA3AF' }}>
-                {description.split('\n').filter(Boolean).map((para, i) => (
-                  <p key={i}>{para}</p>
-                ))}
+              <div
+                className="space-y-4 text-base leading-8"
+                style={{ color: "#9CA3AF" }}
+              >
+                {description
+                  .split("\n")
+                  .filter(Boolean)
+                  .map((para, i) => (
+                    <p key={i}>{para}</p>
+                  ))}
               </div>
             </div>
           </AnimateOnScroll>
@@ -114,8 +128,13 @@ export default async function RobotDetailPage({
           <section>
             <AnimateOnScroll>
               <div className="flex items-center gap-4 mb-8">
-                <div className="w-8 h-1 rounded-full" style={{ backgroundColor: '#FFCD00' }} />
-                <h2 className="text-2xl sm:text-3xl font-extrabold">{t('gallery')}</h2>
+                <div
+                  className="w-8 h-1 rounded-full"
+                  style={{ backgroundColor: "#FFCD00" }}
+                />
+                <h2 className="text-2xl sm:text-3xl font-extrabold">
+                  {t("gallery")}
+                </h2>
               </div>
             </AnimateOnScroll>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -141,16 +160,21 @@ export default async function RobotDetailPage({
           <section>
             <AnimateOnScroll>
               <div className="flex items-center gap-4 mb-8">
-                <div className="w-8 h-1 rounded-full" style={{ backgroundColor: '#FFCD00' }} />
-                <h2 className="text-2xl sm:text-3xl font-extrabold">{t('specs')}</h2>
+                <div
+                  className="w-8 h-1 rounded-full"
+                  style={{ backgroundColor: "#FFCD00" }}
+                />
+                <h2 className="text-2xl sm:text-3xl font-extrabold">
+                  {t("specs")}
+                </h2>
               </div>
             </AnimateOnScroll>
             <AnimateOnScroll delay={0.1}>
               <div
                 className="rounded-2xl overflow-hidden"
                 style={{
-                  backgroundColor: '#111827',
-                  border: '1px solid rgba(255,255,255,0.06)',
+                  backgroundColor: "#111827",
+                  border: "1px solid rgba(255,255,255,0.06)",
                 }}
               >
                 <table className="w-full">
@@ -159,18 +183,21 @@ export default async function RobotDetailPage({
                       <tr
                         key={key}
                         style={{
-                          borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.06)',
+                          borderTop:
+                            i === 0
+                              ? "none"
+                              : "1px solid rgba(255,255,255,0.06)",
                         }}
                       >
                         <td
                           className="px-6 py-4 text-sm font-semibold w-2/5"
-                          style={{ color: '#FFCD00' }}
+                          style={{ color: "#FFCD00" }}
                         >
                           {key}
                         </td>
                         <td
                           className="px-6 py-4 text-sm"
-                          style={{ color: '#9CA3AF' }}
+                          style={{ color: "#9CA3AF" }}
                         >
                           {value}
                         </td>
@@ -188,7 +215,7 @@ export default async function RobotDetailPage({
           <a
             href={`/${locale}/robots`}
             className="inline-flex items-center gap-2 text-sm font-semibold transition-colors duration-200"
-            style={{ color: '#FFCD00' }}
+            style={{ color: "#FFCD00" }}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -203,10 +230,10 @@ export default async function RobotDetailPage({
             >
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
-            {t('title')}
+            {t("title")}
           </a>
         </AnimateOnScroll>
       </div>
     </div>
-  )
+  );
 }

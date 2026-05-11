@@ -1,70 +1,118 @@
-import AnimateOnScroll from '@/components/ui/AnimateOnScroll'
+import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
+import { Link } from "@/i18n/navigation";
 
 interface Props {
-  title: string
-  body: string
+  title: string;
+  body: string;
 }
+
+const TEAM_STATS = [
+  { label: "Founded", value: "2015" },
+  { label: "Members", value: "94" },
+  { label: "Awards", value: "26" },
+  { label: "Robots Built", value: "19" },
+  { label: "Graduates", value: "100+" },
+];
 
 export default function AboutTeaser({ title, body }: Props) {
   return (
-    <section
-      className="w-full py-20 px-4"
-      style={{ backgroundColor: '#111827' }}
-    >
-      <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-12 md:gap-16">
-        {/* Text — left */}
-        <div className="flex-1 min-w-0">
-          <AnimateOnScroll direction="left">
-            <p
-              className="text-sm font-semibold tracking-[0.25em] uppercase mb-3"
-              style={{ color: '#FFCD00' }}
-            >
-              About Us
-            </p>
-            <h2 className="text-3xl md:text-5xl font-black text-white leading-tight mb-6">
+    <section className="w-full py-24 px-4 section-dark section-shell">
+      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+        <AnimateOnScroll direction="left">
+          <div className="flex flex-col gap-6">
+            <div>
+              <p
+                className="display-eyebrow text-xs font-bold mb-3"
+                style={{ color: "#FFCD00" }}
+              >
+                About Us
+              </p>
+              <div
+                className="w-12 h-0.5 mb-6 rounded-full"
+                style={{ backgroundColor: "#FFCD00" }}
+              />
+            </div>
+            <h2 className="text-3xl md:text-5xl font-black text-white leading-tight">
               {title}
             </h2>
             <p
               className="text-base md:text-lg leading-relaxed"
-              style={{ color: '#9CA3AF' }}
+              style={{ color: "#D4DAE7" }}
             >
               {body}
             </p>
-          </AnimateOnScroll>
-        </div>
-
-        {/* Decorative element — right */}
-        <AnimateOnScroll direction="right" delay={0.15} className="flex-shrink-0 hidden md:flex">
-          <div className="relative w-48 h-48">
-            {/* Outer ring */}
-            <div
-              className="absolute inset-0 rounded-full border-4 opacity-20"
-              style={{ borderColor: '#FFCD00' }}
-            />
-            {/* Middle ring */}
-            <div
-              className="absolute inset-6 rounded-full border-2 opacity-40"
-              style={{ borderColor: '#FFCD00' }}
-            />
-            {/* Center */}
-            <div
-              className="absolute inset-12 rounded-full flex items-center justify-center"
-              style={{ backgroundColor: '#FFCD00' }}
-            >
-              <span className="text-xs font-black text-black tracking-wider">5665</span>
+            <div className="mt-2">
+              <Link href="/about" className="btn-accent px-7 py-3.5 text-sm">
+                Learn More
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </Link>
             </div>
-            {/* Accent dot */}
+          </div>
+        </AnimateOnScroll>
+
+        <AnimateOnScroll direction="right" delay={0.15}>
+          <div
+            className="rounded-2xl overflow-hidden panel-card"
+            style={{
+              borderLeft: "4px solid #FFCD00",
+              borderColor: "rgba(255,205,0,0.24)",
+            }}
+          >
             <div
-              className="absolute top-2 right-2 w-4 h-4 rounded-full"
-              style={{ backgroundColor: '#003399' }}
-            />
-            <div
-              className="absolute bottom-2 left-2 w-3 h-3 rounded-full"
-              style={{ backgroundColor: '#FFCD00', opacity: 0.6 }}
-            />
+              className="px-6 py-4"
+              style={{
+                borderBottom: "1px solid rgba(255,255,255,0.06)",
+                backgroundColor: "rgba(255,205,0,0.05)",
+              }}
+            >
+              <p
+                className="text-xs font-bold tracking-[0.25em] uppercase"
+                style={{ color: "#FFCD00" }}
+              >
+                Team at a Glance
+              </p>
+            </div>
+            <div className="p-2">
+              {TEAM_STATS.map(({ label, value }, i) => (
+                <div
+                  key={label}
+                  className="flex items-center justify-between px-4 py-4 rounded-lg"
+                  style={
+                    i % 2 === 0
+                      ? { backgroundColor: "rgba(255,255,255,0.02)" }
+                      : {}
+                  }
+                >
+                  <span
+                    className="text-sm font-medium"
+                    style={{ color: "#9CA3AF" }}
+                  >
+                    {label}
+                  </span>
+                  <span
+                    className="text-xl font-black"
+                    style={{ color: "#FFCD00" }}
+                  >
+                    {value}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </AnimateOnScroll>
       </div>
     </section>
-  )
+  );
 }

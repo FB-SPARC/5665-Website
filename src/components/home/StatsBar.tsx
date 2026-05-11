@@ -1,79 +1,62 @@
-'use client'
-import { useRef, useEffect, useState } from 'react'
-import { useInView } from 'framer-motion'
-import { useTranslations } from 'next-intl'
+import { getTranslations } from "next-intl/server";
 
 interface Stat {
-  value: number
-  suffix: string
-  labelKey: 'stats_awards' | 'stats_robots' | 'stats_graduates' | 'stats_members'
+  value: string;
+  suffix: string;
+  labelKey:
+    | "stats_awards"
+    | "stats_robots"
+    | "stats_graduates"
+    | "stats_members";
 }
 
 const STATS: Stat[] = [
-  { value: 26, suffix: '', labelKey: 'stats_awards' },
-  { value: 19, suffix: '', labelKey: 'stats_robots' },
-  { value: 100, suffix: '+', labelKey: 'stats_graduates' },
-  { value: 94, suffix: '', labelKey: 'stats_members' },
-]
+  { value: "26", suffix: "", labelKey: "stats_awards" },
+  { value: "19", suffix: "", labelKey: "stats_robots" },
+  { value: "100", suffix: "+", labelKey: "stats_graduates" },
+  { value: "94", suffix: "", labelKey: "stats_members" },
+];
 
-function CountUp({ target, suffix, active }: { target: number; suffix: string; active: boolean }) {
-  const [count, setCount] = useState(0)
-
-  useEffect(() => {
-    if (!active) return
-    let start = 0
-    const duration = 1500
-    const step = 16
-    const increment = target / (duration / step)
-    const id = setInterval(() => {
-      start += increment
-      if (start >= target) {
-        setCount(target)
-        clearInterval(id)
-      } else {
-        setCount(Math.floor(start))
-      }
-    }, step)
-    return () => clearInterval(id)
-  }, [active, target])
-
-  return (
-    <span className="tabular-nums">
-      {count}
-      {suffix}
-    </span>
-  )
-}
-
-export default function StatsBar() {
-  const t = useTranslations('home')
-  const ref = useRef<HTMLDivElement>(null)
-  const isInView = useInView(ref, { once: true, margin: '-80px' })
+export default async function StatsBar() {
+  const t = await getTranslations("home");
 
   return (
     <section
-      ref={ref}
-      className="w-full py-16 px-4"
-      style={{ backgroundColor: '#0A0F1E' }}
+      className="w-full py-16 px-4 section-shell"
+      style={{
+        background:
+          "linear-gradient(120deg, rgba(255,205,0,0.92) 0%, rgba(255,205,0,0.82) 55%, rgba(255,205,0,0.95) 100%)",
+      }}
     >
       <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4">
-        {STATS.map((stat) => (
+        {STATS.map((stat, i) => (
           <div
             key={stat.labelKey}
             className="flex flex-col items-center text-center"
+            style={
+              i < STATS.length - 1
+                ? {
+                    borderRight: "1px solid rgba(10,15,30,0.18)",
+                  }
+                : undefined
+            }
           >
             <span
-              className="text-5xl md:text-6xl font-black leading-none mb-3"
-              style={{ color: '#FFCD00' }}
+              className="display-title text-6xl md:text-7xl leading-none mb-3 tabular-nums"
+              style={{ color: "#0A0F1E" }}
             >
-              <CountUp target={stat.value} suffix={stat.suffix} active={isInView} />
+              {stat.value}
+              {stat.suffix}
             </span>
-            <span className="text-sm md:text-base font-semibold text-white tracking-wide uppercase">
+            <span
+              className="text-sm font-bold tracking-widest uppercase"
+              style={{ color: "rgba(10,15,30,0.7)" }}
+            >
               {t(stat.labelKey)}
             </span>
           </div>
         ))}
       </div>
     </section>
-  )
+  );
 }

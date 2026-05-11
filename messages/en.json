@@ -6,6 +6,7 @@
     "projects": "Projects",
     "robots": "Robots",
     "sponsors": "Sponsors",
+    "awards": "Awards",
     "contact": "Contact"
   },
   "home": {
@@ -18,7 +19,8 @@
     "about_teaser_title": "More Than a Robotics Team",
     "projects_title": "Our Projects",
     "projects_view_all": "View All Projects",
-    "sponsors_title": "Our Sponsors"
+    "sponsors_title": "Our Sponsors",
+    "awards_view_all": "View All Awards"
   },
   "about": {
     "title": "About Us",
@@ -50,16 +52,20 @@
     "become": "Become a Sponsor",
     "become_body": "Help us inspire the next generation of engineers. Contact us to learn about sponsorship opportunities."
   },
+  "awards": {
+    "title": "Awards & Achievements",
+    "subtitle": "Our legacy of excellence",
+    "total": "awards earned",
+    "filter_all": "All",
+    "year": "Year",
+    "event": "Event",
+    "category": "Category"
+  },
   "contact": {
     "title": "Contact Us",
-    "name": "Name",
-    "email": "Email",
-    "message": "Message",
-    "send": "Send Message",
-    "sending": "Sending...",
-    "success": "Message sent! We'll get back to you soon.",
-    "error": "Something went wrong. Please try again.",
-    "follow": "Follow Us"
+    "email_label": "Send us an email",
+    "follow": "Follow Us",
+    "visit": "Visit us"
   },
   "footer": {
     "rights": "All rights reserved.",

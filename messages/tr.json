@@ -6,6 +6,7 @@
     "projects": "Projeler",
     "robots": "Robotlarımız",
     "sponsors": "Sponsorlar",
+    "awards": "Ödüller",
     "contact": "İletişim"
   },
   "home": {
@@ -18,7 +19,8 @@
     "about_teaser_title": "Bir Robotik Takımından Fazlası",
     "projects_title": "Projelerimiz",
     "projects_view_all": "Tüm Projeleri Gör",
-    "sponsors_title": "Sponsorlarımız"
+    "sponsors_title": "Sponsorlarımız",
+    "awards_view_all": "Tüm Ödülleri Gör"
   },
   "about": {
     "title": "Hakkımızda",
@@ -50,16 +52,20 @@
     "become": "Sponsor Olun",
     "become_body": "Gelecek nesil mühendislere ilham vermemize yardım edin. Sponsorluk fırsatları için bize ulaşın."
   },
+  "awards": {
+    "title": "Ödüller ve Başarılar",
+    "subtitle": "Mükemmelliğin mirası",
+    "total": "ödül kazanıldı",
+    "filter_all": "Tümü",
+    "year": "Yıl",
+    "event": "Yarışma",
+    "category": "Kategori"
+  },
   "contact": {
     "title": "İletişim",
-    "name": "Ad Soyad",
-    "email": "E-posta",
-    "message": "Mesaj",
-    "send": "Mesaj Gönder",
-    "sending": "Gönderiliyor...",
-    "success": "Mesajınız iletildi! En kısa sürede dönüş yapacağız.",
-    "error": "Bir hata oluştu. Lütfen tekrar deneyin.",
-    "follow": "Bizi Takip Edin"
+    "email_label": "Bize e-posta gönderin",
+    "follow": "Bizi Takip Edin",
+    "visit": "Bizi ziyaret edin"
   },
   "footer": {
     "rights": "Tüm hakları saklıdır.",
