@@ -74,3 +74,15 @@ export interface Award {
   display_order: number
   created_at: string
 }
+
+export interface Program {
+  id: string
+  name_en: string
+  name_tr: string
+  description_en: string | null
+  description_tr: string | null
+  icon: string
+  is_active: boolean
+  display_order: number
+  created_at: string
+}

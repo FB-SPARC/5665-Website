@@ -19,6 +19,17 @@ async function getSponsors() {
   return (data ?? []) as Sponsor[];
 }
 
+async function getSponsorSettings() {
+  "use cache";
+  cacheLife("hours");
+  const supabase = createPublicClient();
+  const { data } = await supabase
+    .from("site_settings")
+    .select("key, value_en, value_tr")
+    .in("key", ["sponsor_cta_title", "sponsor_cta_body", "contact_email"]);
+  return (data ?? []) as { key: string; value_en: string | null; value_tr: string | null }[];
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -106,7 +117,19 @@ export default async function SponsorsPage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "sponsors" });
 
-  const allSponsors = await getSponsors();
+  const [allSponsors, sponsorSettings] = await Promise.all([
+    getSponsors(),
+    getSponsorSettings(),
+  ]);
+
+  function getSetting(key: string): string {
+    const row = sponsorSettings.find((s) => s.key === key);
+    if (!row) return "";
+    return (locale === "tr" ? row.value_tr : row.value_en) ?? "";
+  }
+
+  const ctaTitle = getSetting("sponsor_cta_title") || t("become");
+  const ctaBody = getSetting("sponsor_cta_body") || t("become_body");
 
   const grouped = TIER_ORDER.reduce<Record<Sponsor["tier"], Sponsor[]>>(
     (acc, tier) => {
@@ -226,10 +249,10 @@ export default async function SponsorsPage({
               />
               <div className="flex flex-col gap-3 relative z-10 max-w-lg">
                 <h2 className="text-3xl sm:text-4xl font-extrabold">
-                  {t("become")}
+                  {ctaTitle}
                 </h2>
                 <p className="text-base leading-7" style={{ color: "#9CA3AF" }}>
-                  {t("become_body")}
+                  {ctaBody}
                 </p>
               </div>
               <Link

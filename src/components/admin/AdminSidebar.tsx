@@ -12,6 +12,7 @@ const navLinks = [
   { href: "/admin/team", label: "Team", icon: "👥" },
   { href: "/admin/projects", label: "Projects", icon: "📁" },
   { href: "/admin/robots", label: "Robots", icon: "🤖" },
+  { href: "/admin/programs", label: "Programs", icon: "🚀" },
   { href: "/admin/awards", label: "Awards", icon: "🏆" },
   { href: "/admin/settings", label: "Settings", icon: "⚙" },
 ];

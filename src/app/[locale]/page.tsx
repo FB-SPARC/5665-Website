@@ -32,7 +32,7 @@ async function getHomeData() {
       supabase
         .from("site_settings")
         .select("key, value_en, value_tr")
-        .in("key", ["hero_tagline", "about_body"]),
+        .in("key", ["hero_tagline", "about_body", "hero_image_url"]),
       supabase
         .from("awards")
         .select("*")
@@ -90,6 +90,17 @@ async function HomeDynamic({ locale }: { locale: string }) {
   );
 }
 
+async function getHeroSettings() {
+  "use cache";
+  cacheLife("hours");
+  const supabase = createPublicClient();
+  const { data } = await supabase
+    .from("site_settings")
+    .select("key, value_en, value_tr")
+    .in("key", ["hero_tagline_en", "hero_tagline_tr", "hero_image_url"]);
+  return (data ?? []) as { key: string; value_en: string | null; value_tr: string | null }[];
+}
+
 export default async function HomePage({
   params,
 }: {
@@ -98,14 +109,27 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const tagline =
+  const heroSettings = await getHeroSettings();
+
+  function getHeroSetting(key: string): string {
+    const row = heroSettings.find((s) => s.key === key);
+    if (!row) return "";
+    return row.value_en ?? "";
+  }
+
+  const taglineKey = locale === "tr" ? "hero_tagline_tr" : "hero_tagline_en";
+  const taglineFallback =
     locale === "tr"
       ? "Geleceğin mühendislerini yetiştiren bir robotik takımı."
       : "A robotics team inspiring the next generation of engineers.";
+  const tagline = getHeroSetting(taglineKey) || taglineFallback;
+  const imageSrc =
+    getHeroSetting("hero_image_url") ||
+    "https://sparc5665.com/wp-content/uploads/2025/02/9021A39C-2367-47A0-99DC-0DFEEFEB4430.jpg";
 
   return (
     <>
-      <Hero tagline={tagline} />
+      <Hero tagline={tagline} imageSrc={imageSrc} />
       <StatsBar />
       <Suspense fallback={<div className="min-h-[40vh]" />}>
         <HomeDynamic locale={locale} />

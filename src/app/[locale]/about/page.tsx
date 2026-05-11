@@ -3,16 +3,32 @@ import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import type { Metadata } from "next";
+import type { Program } from "@/types";
 
-async function getAboutSettings() {
+async function getAboutData() {
   "use cache";
   cacheLife("hours");
   const supabase = createPublicClient();
-  const { data } = await supabase
-    .from("site_settings")
-    .select("key, value_en, value_tr")
-    .in("key", ["about_title", "about_body"]);
-  return data ?? [];
+  const [{ data: settings }, { data: programs }] = await Promise.all([
+    supabase
+      .from("site_settings")
+      .select("key, value_en, value_tr")
+      .in("key", [
+        "about_title",
+        "about_body",
+        "about_founded",
+        "about_member_count",
+        "about_award_count",
+        "about_robot_count",
+        "about_graduate_count",
+      ]),
+    supabase
+      .from("programs")
+      .select("*")
+      .eq("is_active", true)
+      .order("display_order"),
+  ]);
+  return { settings: settings ?? [], programs: (programs ?? []) as Program[] };
 }
 
 export async function generateMetadata({
@@ -32,23 +48,6 @@ export async function generateMetadata({
   };
 }
 
-const PROGRAMS = [
-  { name: "NASA ACCP", icon: "🚀" },
-  { name: "ActFIRST", icon: "⚡" },
-  { name: "Iğdır STEM Center", icon: "🔬" },
-  { name: "PayaSTEM", icon: "🌱" },
-  { name: "Carbon Compass", icon: "🌍" },
-  { name: "CAMPUS@FIRST", icon: "🏫" },
-];
-
-const STATS = [
-  { labelKey: "founded", value: "2015" },
-  { label: "Members", value: "94" },
-  { label: "Awards", value: "26" },
-  { label: "Robots", value: "19" },
-  { label: "Graduates", value: "100+" },
-];
-
 export default async function AboutPage({
   params,
 }: {
@@ -58,7 +57,7 @@ export default async function AboutPage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "about" });
 
-  const settings = await getAboutSettings();
+  const { settings, programs } = await getAboutData();
 
   const get = (key: string) => {
     const row = settings?.find(
@@ -72,6 +71,14 @@ export default async function AboutPage({
 
   const aboutTitle = get("about_title") || t("title");
   const aboutBody = get("about_body") || "";
+
+  const STATS = [
+    { label: t("founded"), value: get("about_founded") || "2015" },
+    { label: "Members", value: get("about_member_count") || "94" },
+    { label: "Awards", value: get("about_award_count") || "26" },
+    { label: "Robots Built", value: get("about_robot_count") || "19" },
+    { label: "Graduates", value: get("about_graduate_count") || "100+" },
+  ];
 
   const values = t.raw("values") as string[];
   const valueIcons = ["🤝", "🤲", "💡", "🔍", "✅", "⚽"];
@@ -184,7 +191,7 @@ export default async function AboutPage({
           {/* Stats */}
           <AnimateOnScroll direction="right">
             <div className="grid grid-cols-2 gap-6">
-              {STATS.map(({ labelKey, label, value }, i) => (
+              {STATS.map(({ label, value }, i) => (
                 <div
                   key={i}
                   className="rounded-2xl p-6 flex flex-col gap-2"
@@ -203,7 +210,7 @@ export default async function AboutPage({
                     className="text-sm font-medium"
                     style={{ color: "#9CA3AF" }}
                   >
-                    {labelKey ? t(labelKey as "founded") : label}
+                    {label}
                   </span>
                 </div>
               ))}
@@ -268,24 +275,31 @@ export default async function AboutPage({
             </div>
           </AnimateOnScroll>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {PROGRAMS.map(({ name, icon }, i) => (
-              <AnimateOnScroll key={i} delay={i * 0.08}>
+            {(programs ?? []).map((program, i) => (
+              <AnimateOnScroll key={program.id} delay={i * 0.07}>
                 <div
-                  className="flex items-center gap-4 rounded-2xl p-5 transition-all duration-300"
+                  className="rounded-2xl p-6 flex flex-col gap-3"
                   style={{
                     backgroundColor: "#111827",
                     border: "1px solid rgba(255,255,255,0.06)",
                   }}
                 >
-                  <span
-                    className="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
-                    style={{ backgroundColor: "rgba(255,205,0,0.12)" }}
-                  >
-                    {icon}
+                  <span className="text-3xl">{program.icon}</span>
+                  <span className="text-base font-bold text-white">
+                    {locale === "tr" ? program.name_tr : program.name_en}
                   </span>
-                  <span className="text-base font-semibold text-white">
-                    {name}
-                  </span>
+                  {(locale === "tr"
+                    ? program.description_tr
+                    : program.description_en) && (
+                    <p
+                      className="text-sm leading-relaxed"
+                      style={{ color: "#9CA3AF" }}
+                    >
+                      {locale === "tr"
+                        ? program.description_tr
+                        : program.description_en}
+                    </p>
+                  )}
                 </div>
               </AnimateOnScroll>
             ))}

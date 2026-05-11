@@ -3,13 +3,12 @@
 import Image from 'next/image'
 import { useEffect, useRef } from 'react'
 
-const HERO_IMAGE = 'https://sparc5665.com/wp-content/uploads/2025/02/9021A39C-2367-47A0-99DC-0DFEEFEB4430.jpg'
-
 interface Props {
   tagline: string
+  imageSrc: string
 }
 
-export default function Hero({ tagline }: Props) {
+export default function Hero({ tagline, imageSrc }: Props) {
   const imgRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -28,7 +27,7 @@ export default function Hero({ tagline }: Props) {
       {/* Parallax background */}
       <div ref={imgRef} className="absolute inset-0 scale-110 will-change-transform">
         <Image
-          src={HERO_IMAGE}
+          src={imageSrc}
           alt="SPARC 5665 Team"
           fill
           className="object-cover object-top"
