@@ -22,10 +22,11 @@ export default async function StatsBar() {
 
   return (
     <section
-      className="w-full py-10 px-4 section-shell"
+      className="w-full py-10 px-4"
       style={{
-        background:
-          "linear-gradient(120deg, rgba(255,205,0,0.92) 0%, rgba(255,205,0,0.82) 55%, rgba(255,205,0,0.95) 100%)",
+        backgroundColor: "#070b15",
+        borderTop: "1px solid rgba(255,205,0,0.12)",
+        borderBottom: "1px solid rgba(255,205,0,0.08)",
       }}
     >
       <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4">
@@ -35,20 +36,20 @@ export default async function StatsBar() {
             className="flex flex-col items-center text-center"
             style={
               i < STATS.length - 1
-                ? { borderRight: "1px solid rgba(10,15,30,0.18)" }
+                ? { borderRight: "1px solid rgba(255,255,255,0.06)" }
                 : undefined
             }
           >
             <span
               className="display-title text-5xl md:text-6xl leading-none mb-2 tabular-nums"
-              style={{ color: "#0A0F1E" }}
+              style={{ color: "#FFCD00" }}
             >
               {stat.value}
               {stat.suffix}
             </span>
             <span
               className="text-xs font-bold tracking-widest uppercase"
-              style={{ color: "rgba(10,15,30,0.65)" }}
+              style={{ color: "#9CA3AF" }}
             >
               {t(stat.labelKey)}
             </span>

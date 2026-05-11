@@ -64,7 +64,7 @@ export default function Hero({ tagline, imageSrc }: Props) {
             animationDelay: '80ms',
           }}
         >
-          <span className="block pb-[0.12em]">
+          <span className="block" style={{ paddingBottom: '0.22em' }}>
             <span className="text-white">FENERBAHÇE DOĞUŞ</span>
           </span>
           <span className="block">
