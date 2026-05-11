@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useRef } from 'react'
 
-const HERO_IMAGE = 'https://sparc5665.com/wp-content/uploads/2024/03/24_02_09_SparcRobotikTakimi-16-scaled.jpg'
+const HERO_IMAGE = 'https://sparc5665.com/wp-content/uploads/2025/02/9021A39C-2367-47A0-99DC-0DFEEFEB4430.jpg'
 
 interface Props {
   tagline: string
@@ -35,12 +35,12 @@ export default function Hero({ tagline }: Props) {
           priority
           sizes="100vw"
         />
-        {/* Dark overlay gradient */}
+        {/* Subtle overlay so text stays readable */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(to bottom, rgba(7,11,21,0.72) 0%, rgba(10,15,30,0.65) 50%, rgba(7,11,21,0.88) 100%)',
+              'linear-gradient(to bottom, rgba(7,11,21,0.45) 0%, rgba(10,15,30,0.35) 50%, rgba(7,11,21,0.75) 100%)',
           }}
         />
       </div>

@@ -16,12 +16,22 @@ export default function AdminLoginPage() {
     setError('')
     setLoading(true)
     const supabase = createClient()
-    const { error: authError } = await supabase.auth.signInWithPassword({ email, password })
-    setLoading(false)
-    if (authError) {
-      setError(authError.message)
-    } else {
-      router.push('/admin/dashboard')
+    try {
+      const { error: authError } = await supabase.auth.signInWithPassword({ email, password })
+      setLoading(false)
+      if (authError) {
+        setError(authError.message)
+      } else {
+        router.push('/admin/dashboard')
+      }
+    } catch (err) {
+      setLoading(false)
+      const msg = err instanceof Error ? err.message : String(err)
+      if (msg.includes('fetch') || msg.includes('network') || msg.includes('Failed')) {
+        setError('Cannot reach Supabase. Stop the dev server, run npm run dev again, then try logging in. If it still fails, check your Supabase URL in .env.local.')
+      } else {
+        setError(msg)
+      }
     }
   }
 

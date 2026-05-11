@@ -50,24 +50,17 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           <Link
             href={`/${locale}`}
-            className="shrink-0 select-none flex items-center gap-2.5"
+            className="shrink-0 select-none"
             aria-label="SPARC 5665 Home"
           >
             <Image
               src={LOGO_URL}
               alt="SPARC 5665"
-              width={38}
-              height={30}
+              width={48}
+              height={37}
               className="object-contain"
               priority
             />
-            <span
-              className="text-lg font-black tracking-tight hidden sm:inline"
-              style={{ color: "#FFCD00" }}
-            >
-              SPARC
-            </span>
-            <span className="text-lg font-medium text-white hidden sm:inline">5665</span>
           </Link>
 
           <div className="hidden md:flex items-center gap-0.5">

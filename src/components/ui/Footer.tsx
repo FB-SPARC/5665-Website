@@ -103,13 +103,7 @@ export default async function Footer({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
           <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <Image src={LOGO_URL} alt="SPARC 5665" width={44} height={34} className="object-contain" />
-              <div>
-                <span className="text-xl font-black tracking-tight" style={{ color: "#FFCD00" }}>SPARC</span>
-                <span className="text-xl font-semibold text-white">5665</span>
-              </div>
-            </div>
+            <Image src={LOGO_URL} alt="SPARC 5665" width={60} height={46} className="object-contain" />
             <p className="text-sm leading-relaxed" style={{ color: "#9CA3AF" }}>
               Fenerbahçe Doğuş SPARC Robotics
             </p>
