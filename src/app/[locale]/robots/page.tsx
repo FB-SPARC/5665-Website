@@ -4,8 +4,6 @@ import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import { Link } from "@/i18n/navigation";
 import type { Robot } from "@/types";
-
-export const revalidate = 3600;
 import type { Metadata } from "next";
 
 async function getRobots() {

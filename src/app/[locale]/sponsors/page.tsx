@@ -4,8 +4,6 @@ import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
-
-export const revalidate = 3600;
 import type { Sponsor } from "@/types";
 import type { Metadata } from "next";
 

@@ -1,7 +1,5 @@
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-
-export const revalidate = 3600;
 import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase-public";
 import type { Award, Countdown, Project, Sponsor, SiteSetting } from "@/types";

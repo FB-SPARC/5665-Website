@@ -5,8 +5,6 @@ import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import type { Project } from "@/types";
-
-export const revalidate = 3600;
 import type { Metadata } from "next";
 
 async function getProjects() {
