@@ -26,7 +26,7 @@ async function getSponsorSettings() {
   const { data } = await supabase
     .from("site_settings")
     .select("key, value_en, value_tr")
-    .in("key", ["sponsor_cta_title", "sponsor_cta_body", "contact_email"]);
+    .in("key", ["sponsor_cta_title", "sponsor_cta_body", "contact_email", "sponsor_cta_enabled"]);
   return (data ?? []) as { key: string; value_en: string | null; value_tr: string | null }[];
 }
 
@@ -128,6 +128,7 @@ export default async function SponsorsPage({
     return (locale === "tr" ? row.value_tr : row.value_en) ?? "";
   }
 
+  const ctaEnabled = getSetting("sponsor_cta_enabled") !== "false";
   const ctaTitle = getSetting("sponsor_cta_title") || t("become");
   const ctaBody = getSetting("sponsor_cta_body") || t("become_body");
 
@@ -230,7 +231,7 @@ export default async function SponsorsPage({
         )}
 
         {/* Become a Sponsor CTA */}
-        <section>
+        {ctaEnabled && <section>
           <AnimateOnScroll>
             <div
               className="rounded-3xl p-10 sm:p-14 flex flex-col sm:flex-row items-center justify-between gap-8 relative overflow-hidden"
@@ -277,7 +278,7 @@ export default async function SponsorsPage({
               </Link>
             </div>
           </AnimateOnScroll>
-        </section>
+        </section>}
       </div>
     </div>
   );

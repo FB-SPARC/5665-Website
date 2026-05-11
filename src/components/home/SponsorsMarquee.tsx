@@ -53,30 +53,43 @@ function SponsorItem({ sponsor }: { sponsor: Sponsor }) {
   return inner;
 }
 
-export default async function SponsorsMarquee({
-  sponsors,
-  sponsorsTitle,
-}: Props) {
+const SectionHeader = ({ title }: { title: string }) => (
+  <div className="text-center mb-12">
+    <p className="display-eyebrow text-xs font-bold mb-3" style={{ color: "#FFCD00" }}>
+      Our Sponsors
+    </p>
+    <div className="w-12 h-0.5 mx-auto mb-5 rounded-full" style={{ backgroundColor: "#FFCD00" }} />
+    <h2 className="display-title text-3xl md:text-5xl text-white">{title}</h2>
+  </div>
+);
+
+export default async function SponsorsMarquee({ sponsors, sponsorsTitle }: Props) {
   if (sponsors.length === 0) return null;
 
-  const doubled = [...sponsors, ...sponsors];
+  // Static centered layout for a small number of sponsors
+  if (sponsors.length < 4) {
+    return (
+      <section className="w-full py-20 section-mid section-shell">
+        <div className="max-w-6xl mx-auto px-4">
+          <SectionHeader title={sponsorsTitle} />
+          <div className="flex flex-wrap justify-center gap-6">
+            {sponsors.map((sponsor) => (
+              <SponsorItem key={sponsor.id} sponsor={sponsor} />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Marquee for 4+ sponsors — duplicate list so the loop looks full
+  const copies = sponsors.length < 8 ? [...sponsors, ...sponsors] : sponsors;
+  const doubled = [...copies, ...copies];
 
   return (
     <section className="w-full py-20 overflow-hidden section-mid section-shell">
-      <div className="max-w-6xl mx-auto px-4 mb-12 text-center">
-        <p
-          className="display-eyebrow text-xs font-bold mb-3"
-          style={{ color: "#FFCD00" }}
-        >
-          Our Sponsors
-        </p>
-        <div
-          className="w-12 h-0.5 mx-auto mb-5 rounded-full"
-          style={{ backgroundColor: "#FFCD00" }}
-        />
-        <h2 className="display-title text-3xl md:text-5xl text-white">
-          {sponsorsTitle}
-        </h2>
+      <div className="max-w-6xl mx-auto px-4 mb-12">
+        <SectionHeader title={sponsorsTitle} />
       </div>
 
       <div

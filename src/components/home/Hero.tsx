@@ -23,7 +23,10 @@ export default function Hero({ tagline, imageSrc }: Props) {
   }, [])
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
+    <section
+      className="relative flex flex-col items-center justify-center overflow-hidden"
+      style={{ minHeight: 'calc(100dvh - 4rem)' }}
+    >
       {/* Parallax background */}
       <div ref={imgRef} className="absolute inset-0 scale-110 will-change-transform">
         <Image

@@ -6,17 +6,24 @@ import { routing } from "@/i18n/routing";
 import { Suspense } from "react";
 import Navbar from "@/components/nav/Navbar";
 import Footer from "@/components/ui/Footer";
+import AnnouncementBanner from "@/components/home/AnnouncementBanner";
 import { createPublicClient } from "@/lib/supabase-public";
 
-async function getFooterSettings() {
+async function getLayoutSettings() {
   "use cache";
-  cacheLife("days");
+  cacheLife("hours");
   const supabase = createPublicClient();
   const { data } = await supabase
     .from("site_settings")
-    .select("key, value_en")
-    .in("key", ["instagram_url", "youtube_url", "twitter_url"]);
-  return data ?? [];
+    .select("key, value_en, value_tr")
+    .in("key", [
+      "instagram_url",
+      "youtube_url",
+      "twitter_url",
+      "announcement_enabled",
+      "announcement_text",
+    ]);
+  return (data ?? []) as { key: string; value_en: string | null; value_tr: string | null }[];
 }
 
 export function generateStaticParams() {
@@ -39,20 +46,28 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   const messages = (await import(`../../../messages/${locale}.json`)).default;
-  const settings = await getFooterSettings();
+  const settings = await getLayoutSettings();
 
   const get = (key: string): string => {
-    const row = settings.find(
-      (s: { key: string; value_en: string | null }) => s.key === key,
-    );
+    const row = settings.find((s) => s.key === key);
     return row?.value_en ?? "";
   };
+
+  const getLocale = (key: string): string => {
+    const row = settings.find((s) => s.key === key);
+    if (!row) return "";
+    return (locale === "tr" ? row.value_tr : row.value_en) ?? "";
+  };
+
+  const announcementEnabled = get("announcement_enabled") === "true";
+  const announcementText = announcementEnabled ? getLocale("announcement_text") : "";
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
       <Suspense>
         <Navbar />
       </Suspense>
+      <AnnouncementBanner text={announcementText} />
       <main className="flex-1 pt-16">{children}</main>
       <Suspense>
         <Footer

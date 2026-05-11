@@ -7,11 +7,13 @@ import type { SiteSetting } from "@/types";
 // hasTr=true  → two inputs (EN + TR columns)
 // hasTr=false → one input (saved to both value_en and value_tr)
 // multiline   → textarea
+// toggle      → on/off switch stored as "true"/"false"
 type SettingDef = {
   key: string;
   label: string;
   hasTr: boolean;
   multiline?: boolean;
+  toggle?: boolean;
 };
 
 type Section = {
@@ -25,23 +27,21 @@ const SECTIONS: Section[] = [
     settings: [
       { key: "hero_tagline_en", label: "Hero Tagline (English)", hasTr: false },
       { key: "hero_tagline_tr", label: "Hero Tagline (Turkish)", hasTr: false },
-      {
-        key: "hero_image_url",
-        label: "Hero Background Image URL",
-        hasTr: false,
-      },
+      { key: "hero_image_url", label: "Hero Background Image URL", hasTr: false },
+    ],
+  },
+  {
+    title: "Announcement Banner",
+    settings: [
+      { key: "announcement_enabled", label: "Show Announcement Banner", hasTr: false, toggle: true },
+      { key: "announcement_text", label: "Announcement Text", hasTr: true },
     ],
   },
   {
     title: "About / Our Story",
     settings: [
       { key: "about_title", label: "About Title", hasTr: true },
-      {
-        key: "about_body",
-        label: "About Body",
-        hasTr: true,
-        multiline: true,
-      },
+      { key: "about_body", label: "About Body", hasTr: true, multiline: true },
       { key: "about_founded", label: "Founded Year", hasTr: false },
       { key: "about_member_count", label: "Member Count", hasTr: false },
       { key: "about_award_count", label: "Award Count", hasTr: false },
@@ -52,13 +52,9 @@ const SECTIONS: Section[] = [
   {
     title: "Sponsor CTA",
     settings: [
+      { key: "sponsor_cta_enabled", label: "Show Sponsor CTA Section", hasTr: false, toggle: true },
       { key: "sponsor_cta_title", label: "Sponsor CTA Title", hasTr: true },
-      {
-        key: "sponsor_cta_body",
-        label: "Sponsor CTA Body",
-        hasTr: true,
-        multiline: true,
-      },
+      { key: "sponsor_cta_body", label: "Sponsor CTA Body", hasTr: true, multiline: true },
     ],
   },
   {
@@ -140,6 +136,18 @@ export default function SettingsAdminPage() {
     return { key, value_en: v, value_tr: v };
   };
 
+  const handleToggleSave = async (key: string, enabled: boolean) => {
+    const v = enabled ? "true" : "false";
+    setValues((prev) => ({ ...prev, [key]: { value_en: v, value_tr: v } }));
+    setSaving((prev) => ({ ...prev, [key]: true }));
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert({ key, value_en: v, value_tr: v }, { onConflict: "key" });
+    setSaving((prev) => ({ ...prev, [key]: false }));
+    if (error) notify(key, error.message, false);
+    else notify(key, "Saved!", true);
+  };
+
   const handleSave = async (key: string, hasTr: boolean) => {
     setSaving((prev) => ({ ...prev, [key]: true }));
     const { error } = await supabase
@@ -201,10 +209,43 @@ export default function SettingsAdminPage() {
               {section.title}
             </h2>
             <div className="space-y-4">
-              {section.settings.map(({ key, label, hasTr, multiline }) => {
+              {section.settings.map(({ key, label, hasTr, multiline, toggle }) => {
                 const val = values[key] ?? { value_en: "", value_tr: "" };
                 const fb = feedback[key];
                 const isSaving = saving[key];
+                const isOn = val.value_en === "true";
+
+                if (toggle) {
+                  return (
+                    <div
+                      key={key}
+                      className="bg-white rounded-xl border border-gray-200 p-5 flex items-center justify-between"
+                    >
+                      <div>
+                        <h3 className="text-sm font-semibold text-gray-900">{label}</h3>
+                        <p className="text-xs font-mono text-gray-400">{key}</p>
+                        {fb && (
+                          <span className={`text-xs font-medium ${fb.ok ? "text-green-600" : "text-red-600"}`}>
+                            {fb.msg}
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        role="switch"
+                        aria-checked={isOn}
+                        onClick={() => handleToggleSave(key, !isOn)}
+                        disabled={isSaving}
+                        className="relative w-11 h-6 rounded-full transition-colors shrink-0 disabled:opacity-50"
+                        style={{ backgroundColor: isOn ? "#2563EB" : "#D1D5DB" }}
+                      >
+                        <span
+                          className="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform"
+                          style={{ transform: isOn ? "translateX(20px)" : "translateX(0)" }}
+                        />
+                      </button>
+                    </div>
+                  );
+                }
 
                 return (
                   <div
