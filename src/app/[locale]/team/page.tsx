@@ -127,7 +127,7 @@ export default async function TeamPage({
         style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
         <div className="max-w-7xl mx-auto">
-          <h1 className="text-6xl sm:text-7xl lg:text-8xl font-black tracking-tight leading-none mb-3">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-none mb-3">
             {t("title")}
           </h1>
           {allMembers.length > 0 && (

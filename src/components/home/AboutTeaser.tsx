@@ -45,10 +45,10 @@ export default function AboutTeaser({ title, body }: Props) {
         </AnimateOnScroll>
 
         <AnimateOnScroll direction="right" delay={0.12}>
-          <div className="grid grid-cols-2 gap-x-10 gap-y-10">
+          <div className="grid grid-cols-2 gap-x-10 gap-y-8">
             {STATS.map(({ label, value }) => (
               <div key={label} className="flex flex-col gap-1.5">
-                <span className="text-5xl md:text-6xl font-black text-white leading-none tabular-nums">
+                <span className="text-4xl md:text-5xl font-black text-white leading-none tabular-nums">
                   {value}
                 </span>
                 <span

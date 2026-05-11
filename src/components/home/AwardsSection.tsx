@@ -11,11 +11,11 @@ export default function AwardsSection({ awards, locale, viewAllLabel }: Props) {
   const displayed = awards.slice(0, 6);
 
   return (
-    <section className="w-full py-20 px-4 section-mid section-shell">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex items-baseline justify-between mb-2 flex-wrap gap-4">
-          <h2 className="text-xl font-bold text-white">
-            {locale === "tr" ? "Son Ödüller" : "Recent Awards"}
+    <section className="w-full py-16 px-4 section-mid section-shell">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex items-baseline justify-between mb-8 flex-wrap gap-4">
+          <h2 className="text-2xl font-bold text-white">
+            {locale === "tr" ? "Ödüller" : "Awards"}
           </h2>
           <Link
             href="/awards"
@@ -31,29 +31,32 @@ export default function AwardsSection({ awards, locale, viewAllLabel }: Props) {
             {locale === "tr" ? "Henüz ödül eklenmemiş." : "No awards to display yet."}
           </p>
         ) : (
-          <div>
-            {displayed.map((award, i) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {displayed.map((award) => {
               const title = locale === "tr" ? award.title_tr : award.title_en;
               const event = locale === "tr" ? award.event_tr : award.event_en;
               return (
                 <div
                   key={award.id}
-                  className="flex gap-5 py-4 -mx-1 px-1 transition-colors hover:bg-white/[0.025] rounded"
+                  className="flex flex-col gap-1.5 p-4 rounded-xl"
                   style={{
-                    borderTop: "1px solid rgba(255,255,255,0.06)",
-                    borderBottom: i === displayed.length - 1 ? "1px solid rgba(255,255,255,0.06)" : "none",
+                    backgroundColor: "#111827",
+                    borderLeft: "3px solid #FFCD00",
+                    border: "1px solid rgba(255,255,255,0.06)",
+                    borderLeftColor: "#FFCD00",
+                    borderLeftWidth: "3px",
                   }}
                 >
-                  <span
-                    className="shrink-0 tabular-nums text-sm font-bold w-9 pt-0.5"
-                    style={{ color: "#FFCD00" }}
-                  >
-                    {award.year}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-white leading-snug">{title}</p>
-                    <p className="text-xs mt-0.5" style={{ color: "#9CA3AF" }}>{event}</p>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-semibold text-white leading-snug flex-1">{title}</p>
+                    <span
+                      className="shrink-0 text-xs font-bold tabular-nums"
+                      style={{ color: "#FFCD00" }}
+                    >
+                      {award.year}
+                    </span>
                   </div>
+                  <p className="text-xs" style={{ color: "#9CA3AF" }}>{event}</p>
                 </div>
               );
             })}

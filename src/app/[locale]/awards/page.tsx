@@ -69,7 +69,7 @@ export default async function AwardsPage({
         style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
         <div className="max-w-5xl mx-auto flex flex-wrap items-end justify-between gap-6">
-          <h1 className="text-6xl sm:text-7xl lg:text-8xl font-black tracking-tight leading-none uppercase">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-none uppercase">
             {locale === "tr" ? "Ödüller" : "Awards"}
           </h1>
           <div className="flex items-baseline gap-2 pb-1">
