@@ -8,6 +8,8 @@ import Navbar from "@/components/nav/Navbar";
 import Footer from "@/components/ui/Footer";
 import AnnouncementBanner from "@/components/home/AnnouncementBanner";
 import { createPublicClient } from "@/lib/supabase-public";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 async function getLayoutSettings() {
   "use cache";
@@ -77,6 +79,8 @@ export default async function LocaleLayout({
           locale={locale}
         />
       </Suspense>
+      <Analytics />
+      <SpeedInsights />
     </NextIntlClientProvider>
   );
 }
