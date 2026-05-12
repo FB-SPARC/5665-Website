@@ -5,6 +5,9 @@ import Image from "next/image";
 import { createClient } from "@/lib/supabase-browser";
 import { useConfirm } from "@/hooks/useConfirm";
 import type { TeamMember } from "@/types";
+import { swapDisplayOrder } from "@/lib/admin-reorder";
+import OrderButtons from "@/components/admin/OrderButtons";
+import ImageUpload from "@/components/admin/ImageUpload";
 
 const emptyForm = {
   name: "",
@@ -19,6 +22,11 @@ const emptyForm = {
 export default function TeamAdminPage() {
   const supabase = createClient();
   const { confirm, modal } = useConfirm();
+
+  const handleMove = async (id: string, direction: "up" | "down") => {
+    await swapDisplayOrder(supabase, "team_members", members, id, direction);
+    fetchMembers();
+  };
 
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [loading, setLoading] = useState(true);
@@ -138,7 +146,7 @@ export default function TeamAdminPage() {
           <h1 className="text-2xl font-bold text-gray-900">Team</h1>
           <p className="text-gray-500 text-sm mt-0.5">Manage team members and mentors.</p>
         </div>
-        <button onClick={() => { resetForm(); setShowForm(true); }}
+        <button onClick={() => { resetForm(); setForm((f) => ({ ...f, display_order: members.length })); setShowForm(true); }}
           className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg">
           + Add Member
         </button>
@@ -170,9 +178,8 @@ export default function TeamAdminPage() {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Photo URL</label>
-              <input type="url" value={form.photo_url} onChange={(e) => setForm({ ...form, photo_url: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="https://" />
+              <label className="block text-sm font-medium text-gray-700 mb-1">Photo</label>
+              <ImageUpload value={form.photo_url} onChange={(url) => setForm({ ...form, photo_url: url })} folder="team" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Role (EN)</label>
@@ -260,7 +267,14 @@ export default function TeamAdminPage() {
                       {m.is_mentor ? "Mentor" : "Member"}
                     </button>
                   </td>
-                  <td className="px-4 py-3 text-center text-gray-600">{m.display_order}</td>
+                  <td className="px-4 py-3 text-center">
+                    <OrderButtons
+                      onUp={() => handleMove(m.id, "up")}
+                      onDown={() => handleMove(m.id, "down")}
+                      disableUp={members[0].id === m.id}
+                      disableDown={members[members.length - 1].id === m.id}
+                    />
+                  </td>
                   <td className="px-4 py-3 text-center">
                     <button onClick={() => handleToggle(m, "is_active")}
                       className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${m.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>

@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { createClient } from "@/lib/supabase-browser";
 import { useConfirm } from "@/hooks/useConfirm";
 import type { Award } from "@/types";
+import { swapDisplayOrder } from "@/lib/admin-reorder";
+import OrderButtons from "@/components/admin/OrderButtons";
 
 // ── types ────────────────────────────────────────────────────────────────────
 
@@ -49,6 +51,11 @@ function isDuplicate(tba: TBAAward, existing: Award[]) {
 export default function AwardsAdminPage() {
   const supabase = createClient();
   const { confirm, modal } = useConfirm();
+
+  const handleMove = async (id: string, direction: "up" | "down") => {
+    await swapDisplayOrder(supabase, "awards", awards, id, direction, (a) => a.year);
+    fetchAwards();
+  };
 
   const [awards, setAwards] = useState<Award[]>([]);
   const [loading, setLoading] = useState(true);
@@ -381,6 +388,7 @@ export default function AwardsAdminPage() {
                   <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">Event</th>
                   <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">Year</th>
                   <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">Category</th>
+                  <th className="text-center px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">Order</th>
                   <th className="text-center px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">Active</th>
                   <th className="text-right px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">Actions</th>
                 </tr>
@@ -396,6 +404,20 @@ export default function AwardsAdminPage() {
                     <td className="px-4 py-3 text-gray-600 max-w-[160px] truncate">{award.event_en}</td>
                     <td className="px-4 py-3 text-gray-600 font-medium">{award.year}</td>
                     <td className="px-4 py-3 text-gray-500">{award.category_en ?? "—"}</td>
+                    <td className="px-4 py-3 text-center">
+                      {(() => {
+                        const sameGroup = awards.filter(x => x.year === award.year);
+                        const groupIdx = sameGroup.findIndex(x => x.id === award.id);
+                        return (
+                          <OrderButtons
+                            onUp={() => handleMove(award.id, "up")}
+                            onDown={() => handleMove(award.id, "down")}
+                            disableUp={groupIdx === 0}
+                            disableDown={groupIdx === sameGroup.length - 1}
+                          />
+                        );
+                      })()}
+                    </td>
                     <td className="px-4 py-3 text-center">
                       <button onClick={() => handleToggleActive(award)}
                         className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${award.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>

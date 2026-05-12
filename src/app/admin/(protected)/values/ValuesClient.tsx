@@ -6,6 +6,8 @@ import { renderIcon } from "@/lib/resource-icons";
 import IconPicker from "@/components/admin/IconPicker";
 import { useConfirm } from "@/hooks/useConfirm";
 import type { AboutValue } from "@/types";
+import { swapDisplayOrder } from "@/lib/admin-reorder";
+import OrderButtons from "@/components/admin/OrderButtons";
 
 const emptyForm = {
   label_en: "",
@@ -18,6 +20,11 @@ const emptyForm = {
 export default function ValuesAdminPage() {
   const supabase = createClient();
   const { confirm, modal } = useConfirm();
+
+  const handleMove = async (id: string, direction: "up" | "down") => {
+    await swapDisplayOrder(supabase, "about_values", values, id, direction);
+    fetchValues();
+  };
 
   const [values, setValues] = useState<AboutValue[]>([]);
   const [loading, setLoading] = useState(true);
@@ -115,7 +122,7 @@ export default function ValuesAdminPage() {
           <h1 className="text-2xl font-bold text-gray-900">Our Values</h1>
           <p className="text-gray-500 text-sm mt-0.5">Cards shown in the Values section of the About page.</p>
         </div>
-        <button onClick={() => { resetForm(); setShowForm(true); }}
+        <button onClick={() => { resetForm(); setForm((f) => ({ ...f, display_order: values.length })); setShowForm(true); }}
           className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg">
           + Add Value
         </button>
@@ -208,7 +215,14 @@ export default function ValuesAdminPage() {
                   <td className="px-4 py-3 text-gray-600 text-xl">{renderIcon(v.icon)}</td>
                   <td className="px-4 py-3 font-medium text-gray-900">{v.label_en}</td>
                   <td className="px-4 py-3 text-gray-600">{v.label_tr}</td>
-                  <td className="px-4 py-3 text-gray-500 text-center">{v.display_order}</td>
+                  <td className="px-4 py-3 text-center">
+                    <OrderButtons
+                      onUp={() => handleMove(v.id, "up")}
+                      onDown={() => handleMove(v.id, "down")}
+                      disableUp={values[0].id === v.id}
+                      disableDown={values[values.length - 1].id === v.id}
+                    />
+                  </td>
                   <td className="px-4 py-3 text-center">
                     <button onClick={() => handleToggleActive(v)}
                       className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${v.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>

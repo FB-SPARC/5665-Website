@@ -5,6 +5,9 @@ import Image from "next/image";
 import { createClient } from "@/lib/supabase-browser";
 import { useConfirm } from "@/hooks/useConfirm";
 import type { Sponsor } from "@/types";
+import { swapDisplayOrder } from "@/lib/admin-reorder";
+import OrderButtons from "@/components/admin/OrderButtons";
+import ImageUpload from "@/components/admin/ImageUpload";
 
 type Tier = "featured" | "title" | "gold" | "silver" | "bronze";
 const TIERS: Tier[] = ["featured", "title", "gold", "silver", "bronze"];
@@ -32,6 +35,11 @@ const tierBadge = (tier: Tier) => {
 export default function SponsorsAdminPage() {
   const supabase = createClient();
   const { confirm, modal } = useConfirm();
+
+  const handleMove = async (id: string, direction: "up" | "down") => {
+    await swapDisplayOrder(supabase, "sponsors", sponsors, id, direction, (s) => s.tier);
+    fetchSponsors();
+  };
 
   const [sponsors, setSponsors] = useState<Sponsor[]>([]);
   const [loading, setLoading] = useState(true);
@@ -163,9 +171,8 @@ export default function SponsorsAdminPage() {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Logo URL</label>
-              <input type="url" required value={form.logo_url} onChange={(e) => setForm({ ...form, logo_url: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="https://" />
+              <label className="block text-sm font-medium text-gray-700 mb-1">Logo</label>
+              <ImageUpload value={form.logo_url} onChange={(url) => setForm({ ...form, logo_url: url })} folder="sponsors" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Website URL</label>
@@ -240,7 +247,20 @@ export default function SponsorsAdminPage() {
                   <td className="px-4 py-3">
                     <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${tierBadge(s.tier)}`}>{s.tier}</span>
                   </td>
-                  <td className="px-4 py-3 text-gray-600">{s.display_order}</td>
+                  <td className="px-4 py-3 text-center">
+                    {(() => {
+                      const sameGroup = sponsors.filter(x => x.tier === s.tier);
+                      const groupIdx = sameGroup.findIndex(x => x.id === s.id);
+                      return (
+                        <OrderButtons
+                          onUp={() => handleMove(s.id, "up")}
+                          onDown={() => handleMove(s.id, "down")}
+                          disableUp={groupIdx === 0}
+                          disableDown={groupIdx === sameGroup.length - 1}
+                        />
+                      );
+                    })()}
+                  </td>
                   <td className="px-4 py-3 text-center">
                     <button onClick={() => handleToggleActive(s)}
                       className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${s.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>

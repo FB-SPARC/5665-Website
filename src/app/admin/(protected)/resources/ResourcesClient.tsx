@@ -7,6 +7,8 @@ import IconPicker from "@/components/admin/IconPicker";
 import { safeExternalHref } from "@/lib/safe-href";
 import { useConfirm } from "@/hooks/useConfirm";
 import type { Resource } from "@/types";
+import { swapDisplayOrder } from "@/lib/admin-reorder";
+import OrderButtons from "@/components/admin/OrderButtons";
 
 type Category = Resource["category"];
 const CATEGORIES: Category[] = ["technical", "media", "external"];
@@ -26,6 +28,11 @@ const emptyForm = {
 export default function ResourcesAdminPage() {
   const supabase = createClient();
   const { confirm, modal } = useConfirm();
+
+  const handleMove = async (id: string, direction: "up" | "down") => {
+    await swapDisplayOrder(supabase, "resources", resources, id, direction, (r) => r.category);
+    fetchResources();
+  };
 
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
@@ -270,7 +277,20 @@ export default function ResourcesAdminPage() {
                             <span className="text-xs text-gray-400 italic">Coming soon</span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-gray-600 text-center">{r.display_order}</td>
+                        <td className="px-4 py-3 text-center">
+                          {(() => {
+                            const sameGroup = resources.filter(x => x.category === r.category);
+                            const groupIdx = sameGroup.findIndex(x => x.id === r.id);
+                            return (
+                              <OrderButtons
+                                onUp={() => handleMove(r.id, "up")}
+                                onDown={() => handleMove(r.id, "down")}
+                                disableUp={groupIdx === 0}
+                                disableDown={groupIdx === sameGroup.length - 1}
+                              />
+                            );
+                          })()}
+                        </td>
                         <td className="px-4 py-3 text-center">
                           <button onClick={() => handleToggleActive(r)}
                             className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${r.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>

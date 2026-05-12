@@ -6,6 +6,8 @@ import { renderIcon } from "@/lib/resource-icons";
 import IconPicker from "@/components/admin/IconPicker";
 import { safeExternalHref } from "@/lib/safe-href";
 import { useConfirm } from "@/hooks/useConfirm";
+import { swapDisplayOrder } from "@/lib/admin-reorder";
+import OrderButtons from "@/components/admin/OrderButtons";
 import type { Program } from "@/types";
 
 const emptyForm = {
@@ -104,6 +106,11 @@ export default function ProgramsAdminPage() {
     if (err) notify(err.message, true); else fetchPrograms();
   };
 
+  const handleMove = async (id: string, direction: "up" | "down") => {
+    await swapDisplayOrder(supabase, "programs", programs, id, direction);
+    fetchPrograms();
+  };
+
   const handleDelete = async (id: string) => {
     if (!await confirm({ title: "Delete program", message: "Permanently delete this program? This cannot be undone." })) return;
     const { error: err } = await supabase.from("programs").delete().eq("id", id);
@@ -130,7 +137,7 @@ export default function ProgramsAdminPage() {
           <h1 className="text-2xl font-bold text-gray-900">Programs</h1>
           <p className="text-gray-500 text-sm mt-0.5">Manage community and outreach programs.</p>
         </div>
-        <button onClick={() => { resetForm(); setShowForm(true); }}
+        <button onClick={() => { resetForm(); setForm(f => ({ ...f, display_order: programs.length })); setShowForm(true); }}
           className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg">
           + Add Program
         </button>
@@ -220,7 +227,14 @@ export default function ProgramsAdminPage() {
                         <span className="text-xs text-gray-400 italic">Coming soon</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-gray-600 text-center">{p.display_order}</td>
+                    <td className="px-4 py-3 text-center">
+                      <OrderButtons
+                        onUp={() => handleMove(p.id, "up")}
+                        onDown={() => handleMove(p.id, "down")}
+                        disableUp={programs[0].id === p.id}
+                        disableDown={programs[programs.length - 1].id === p.id}
+                      />
+                    </td>
                     <td className="px-4 py-3 text-center">
                       <button onClick={() => handleToggleActive(p)}
                         className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${p.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>

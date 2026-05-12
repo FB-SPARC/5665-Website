@@ -6,6 +6,9 @@ import { createClient } from "@/lib/supabase-browser";
 import MarkdownEditor from "@/components/admin/MarkdownEditor";
 import { useConfirm } from "@/hooks/useConfirm";
 import type { Project } from "@/types";
+import { swapDisplayOrder } from "@/lib/admin-reorder";
+import OrderButtons from "@/components/admin/OrderButtons";
+import ImageUpload from "@/components/admin/ImageUpload";
 
 const emptyForm = {
   slug: "",
@@ -14,12 +17,18 @@ const emptyForm = {
   description_en: "",
   description_tr: "",
   cover_image_url: "",
+  display_order: 0,
   is_active: true,
 };
 
 export default function ProjectsAdminPage() {
   const supabase = createClient();
   const { confirm, modal } = useConfirm();
+
+  const handleMove = async (id: string, direction: "up" | "down") => {
+    await swapDisplayOrder(supabase, "projects", projects as unknown as { id: string; display_order: number }[], id, direction);
+    fetchProjects();
+  };
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,7 +43,7 @@ export default function ProjectsAdminPage() {
 
   const fetchProjects = useCallback(async () => {
     setLoading(true);
-    const { data, error: err } = await supabase.from("projects").select("*").order("created_at", { ascending: false });
+    const { data, error: err } = await supabase.from("projects").select("*").order("display_order", { ascending: true }).order("created_at", { ascending: false });
     if (err) setError(err.message);
     else setProjects(data ?? []);
     setSelected(new Set());
@@ -76,7 +85,7 @@ export default function ProjectsAdminPage() {
     const payload = {
       slug: form.slug, title_en: form.title_en, title_tr: form.title_tr,
       description_en: form.description_en || null, description_tr: form.description_tr || null,
-      cover_image_url: form.cover_image_url || null, is_active: form.is_active,
+      cover_image_url: form.cover_image_url || null, display_order: Number(form.display_order), is_active: form.is_active,
     };
     if (editingId) {
       const { error: err } = await supabase.from("projects").update(payload).eq("id", editingId);
@@ -105,7 +114,7 @@ export default function ProjectsAdminPage() {
     setForm({
       slug: p.slug, title_en: p.title_en, title_tr: p.title_tr,
       description_en: p.description_en ?? "", description_tr: p.description_tr ?? "",
-      cover_image_url: p.cover_image_url ?? "", is_active: p.is_active,
+      cover_image_url: p.cover_image_url ?? "", display_order: (p as Project & { display_order?: number }).display_order ?? 0, is_active: p.is_active,
     });
     setShowForm(true);
   };
@@ -123,7 +132,7 @@ export default function ProjectsAdminPage() {
           <h1 className="text-2xl font-bold text-gray-900">Projects</h1>
           <p className="text-gray-500 text-sm mt-0.5">Manage community and engineering projects.</p>
         </div>
-        <button onClick={() => { resetForm(); setShowForm(true); }}
+        <button onClick={() => { resetForm(); setForm((f) => ({ ...f, display_order: projects.length })); setShowForm(true); }}
           className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg">
           + Add Project
         </button>
@@ -172,9 +181,8 @@ export default function ProjectsAdminPage() {
                 <p className="text-xs text-gray-400 mt-1">URL: /projects/<span className="font-mono">{form.slug || toSlug(form.title_en) || "…"}</span></p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Cover Image URL</label>
-                <input type="url" value={form.cover_image_url} onChange={(e) => setForm({ ...form, cover_image_url: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="https://" />
+                <label className="block text-sm font-medium text-gray-700 mb-1">Cover Image</label>
+                <ImageUpload value={form.cover_image_url} onChange={(url) => setForm({ ...form, cover_image_url: url })} folder="projects" />
               </div>
             </div>
             <MarkdownEditor label="Description (EN)" value={form.description_en} onChange={(val) => setForm({ ...form, description_en: val })} />
@@ -236,9 +244,15 @@ export default function ProjectsAdminPage() {
                   <p className="text-xs text-gray-500 mb-1">{p.title_tr}</p>
                   <p className="text-xs font-mono text-gray-400 mb-3">/{p.slug}</p>
                   {p.description_en && <p className="text-xs text-gray-500 line-clamp-2 mb-3">{p.description_en}</p>}
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2">
                     <button onClick={() => startEdit(p)} className="px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50 rounded-lg border border-blue-200">Edit</button>
                     <button onClick={() => handleDelete(p.id)} className="px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg border border-red-200">Delete</button>
+                    <OrderButtons
+                      onUp={() => handleMove(p.id, "up")}
+                      onDown={() => handleMove(p.id, "down")}
+                      disableUp={projects[0].id === p.id}
+                      disableDown={projects[projects.length - 1].id === p.id}
+                    />
                   </div>
                 </div>
               </div>
