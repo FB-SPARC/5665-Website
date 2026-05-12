@@ -48,7 +48,12 @@ export default async function StatsBar() {
     { ...parseStatValue(get("about_member_count"), 94),   labelKey: "stats_members" },
   ];
 
-  const streakRank = get("award_streak_rank") ?? "2nd";
+  const streak = parseStatValue(get("award_streak_rank") ?? "2nd", 2);
+
+  const ALL_STATS = [
+    ...STATS.map((s) => ({ ...s })),
+    { ...streak, labelKey: "stats_streak" as LabelKey },
+  ];
 
   return (
     <section
@@ -60,15 +65,20 @@ export default async function StatsBar() {
       }}
     >
       <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-5 gap-8 md:gap-4">
-        {STATS.map((stat) => (
+        {ALL_STATS.map((stat, i) => (
           <div
             key={stat.labelKey}
-            className="flex flex-col items-center text-center"
-            style={{ borderRight: "1px solid rgba(255,255,255,0.06)" }}
+            className={`flex flex-col items-center text-center${i === ALL_STATS.length - 1 ? " col-span-2 md:col-span-1" : ""}`}
+            style={
+              i < ALL_STATS.length - 1
+                ? { borderRight: "1px solid rgba(255,255,255,0.06)" }
+                : undefined
+            }
           >
             <CountUp
               to={stat.to}
               suffix={stat.suffix}
+              duration={Math.min(1.8, Math.max(0.5, stat.to * 0.06))}
               className="display-title text-5xl md:text-6xl leading-none mb-2 tabular-nums"
               style={{ color: "#FFCD00" }}
             />
@@ -80,21 +90,6 @@ export default async function StatsBar() {
             </span>
           </div>
         ))}
-        {/* Streak rank — static text, not a CountUp */}
-        <div className="col-span-2 md:col-span-1 flex flex-col items-center text-center">
-          <span
-            className="display-title text-5xl md:text-6xl leading-none mb-2"
-            style={{ color: "#FFCD00" }}
-          >
-            {streakRank}
-          </span>
-          <span
-            className="text-xs font-bold tracking-widest uppercase"
-            style={{ color: "#9CA3AF" }}
-          >
-            {t("stats_streak")}
-          </span>
-        </div>
       </div>
     </section>
   );

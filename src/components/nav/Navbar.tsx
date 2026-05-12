@@ -22,6 +22,7 @@ const NAV_LINKS = [
 const WORK_LINKS = [
   { key: "robots", href: "/robots" },
   { key: "resources", href: "/resources" },
+  { key: "weekly", href: "/weekly" },
 ] as const;
 
 export default function Navbar() {
@@ -288,7 +289,7 @@ export default function Navbar() {
 
             <div
               className="overflow-hidden transition-[max-height] duration-200 pl-4"
-              style={{ maxHeight: workOpen || isWorkActive ? "200px" : "0px" }}
+              style={{ maxHeight: workOpen || isWorkActive ? "300px" : "0px" }}
             >
               {WORK_LINKS.map(({ key, href }) => {
                 const active = isActive(href);

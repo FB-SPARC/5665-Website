@@ -121,3 +121,14 @@ export interface AboutValue {
   is_active: boolean;
   created_at: string;
 }
+
+export interface Weekly {
+  id: string;
+  title_en: string;
+  title_tr: string;
+  week_date: string; // ISO date string e.g. "2025-05-12"
+  pdf_url: string | null;
+  display_order: number;
+  is_active: boolean;
+  created_at: string;
+}

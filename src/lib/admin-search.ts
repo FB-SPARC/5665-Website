@@ -18,6 +18,7 @@ export const SEARCH_INDEX: SearchItem[] = [
   { href: "/admin/programs",   label: "Programs",   icon: "🚀", keywords: "outreach community activities" },
   { href: "/admin/values",     label: "Values",     icon: "✅", keywords: "about values teamwork trust unity" },
   { href: "/admin/awards",     label: "Awards",     icon: "🏆", keywords: "trophy prize win achievement" },
+  { href: "/admin/weeklies",   label: "Weeklies",   icon: "📄", keywords: "weekly update pdf bulletin newsletter" },
   { href: "/admin/settings",   label: "Settings",   icon: "⚙", keywords: "config site" },
 
   // ── Settings sections ──────────────────────────────────────────────────────

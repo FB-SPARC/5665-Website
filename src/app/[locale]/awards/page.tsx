@@ -25,7 +25,11 @@ async function getStreakSettings() {
   const { data } = await supabase
     .from("site_settings")
     .select("key, value_en")
-    .in("key", ["award_streak_rank", "award_streak_desc_en", "award_streak_desc_tr"]);
+    .in("key", [
+      "award_streak_rank",
+      "award_streak_desc_en",
+      "award_streak_desc_tr",
+    ]);
   const get = (k: string) => data?.find((d) => d.key === k)?.value_en ?? null;
   return {
     rank: get("award_streak_rank") ?? "2nd",
@@ -64,7 +68,10 @@ export default async function AwardsPage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "awards" });
 
-  const [allAwards, streakRank] = await Promise.all([getAwards(), getStreakRank()]);
+  const [allAwards, streak] = await Promise.all([
+    getAwards(),
+    getStreakSettings(),
+  ]);
 
   const grouped = allAwards.reduce(
     (acc: Record<number, Award[]>, award: Award) => {
@@ -84,18 +91,21 @@ export default async function AwardsPage({
       style={{ backgroundColor: "#121f3a", color: "#fff", minHeight: "100vh" }}
     >
       {/* Hero */}
-      <section
-        className="pt-32 pb-14 px-4 sm:px-6 lg:px-8"
-      >
+      <section className="pt-32 pb-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto flex flex-wrap items-end justify-between gap-6">
           <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl font-black leading-none">
             {locale === "tr" ? "Ödüller" : "Awards"}
           </h1>
           <div className="flex items-baseline gap-2 pb-1">
-            <span className="display-title text-5xl font-black tabular-nums" style={{ color: "#FFCD00" }}>
+            <span
+              className="display-title text-5xl font-black tabular-nums"
+              style={{ color: "#FFCD00" }}
+            >
               {allAwards.length || 26}
             </span>
-            <span className="text-sm" style={{ color: "#9CA3AF" }}>{t("total")}</span>
+            <span className="text-sm" style={{ color: "#9CA3AF" }}>
+              {t("total")}
+            </span>
           </div>
         </div>
       </section>
@@ -105,29 +115,21 @@ export default async function AwardsPage({
         <div
           className="flex items-center gap-4 rounded-2xl px-6 py-5"
           style={{
-            background: "linear-gradient(135deg, rgba(255,205,0,0.08) 0%, rgba(0,51,153,0.12) 100%)",
+            background:
+              "linear-gradient(135deg, rgba(255,205,0,0.08) 0%, rgba(0,51,153,0.12) 100%)",
             border: "1px solid rgba(255,205,0,0.25)",
           }}
         >
           <span className="text-3xl shrink-0">🏆</span>
-          <p className="text-sm sm:text-base leading-relaxed" style={{ color: "#D1D5DB" }}>
-            {locale === "tr" ? (
-              <>
-                FRC tarihinde{" "}
-                <span className="font-bold" style={{ color: "#FFCD00" }}>
-                  en uzun ardışık etkinlik ödül serisinde {streakRank} sıradayız
-                </span>
-                {" "}— her yarıştığımız etkinlikte ödül kazanma geleneğimizin bir kanıtı.
-              </>
-            ) : (
-              <>
-                We hold the{" "}
-                <span className="font-bold" style={{ color: "#FFCD00" }}>
-                  {streakRank} longest consecutive event award streak in FRC history
-                </span>
-                {" "}— a testament to our tradition of winning an award at every event we compete in.
-              </>
-            )}
+          <p
+            className="text-sm sm:text-base leading-relaxed"
+            style={{ color: "#D1D5DB" }}
+          >
+            {locale === "tr"
+              ? streak.descTr ||
+                `FRC tarihinde en uzun ardışık etkinlik ödül serisinde ${streak.rank} sıradayız — her yarıştığımız etkinlikte ödül kazanma geleneğimizin bir kanıtı.`
+              : streak.descEn ||
+                `We hold the ${streak.rank} longest consecutive event award streak in FRC history — a testament to our tradition of winning an award at every event we compete in.`}
           </p>
         </div>
       </div>

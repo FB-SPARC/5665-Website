@@ -136,14 +136,18 @@ export default function AwardsAdminPage() {
   const saveStreakDesc = async () => {
     setStreakSaving(true);
     await Promise.all([
-      supabase.from("site_settings").upsert(
-        { key: "award_streak_desc_en", value_en: streakDescEn },
-        { onConflict: "key" },
-      ),
-      supabase.from("site_settings").upsert(
-        { key: "award_streak_desc_tr", value_en: streakDescTr },
-        { onConflict: "key" },
-      ),
+      supabase
+        .from("site_settings")
+        .upsert(
+          { key: "award_streak_desc_en", value_en: streakDescEn },
+          { onConflict: "key" },
+        ),
+      supabase
+        .from("site_settings")
+        .upsert(
+          { key: "award_streak_desc_tr", value_en: streakDescTr },
+          { onConflict: "key" },
+        ),
     ]);
     setStreakSaving(false);
     setStreakDirty(false);
@@ -529,8 +533,12 @@ export default function AwardsAdminPage() {
       <div className="bg-white rounded-xl border border-gray-200 p-5 mb-6">
         <div className="flex items-center justify-between mb-3">
           <div>
-            <h2 className="text-sm font-semibold text-gray-900">🏆 Streak Callout Text</h2>
-            <p className="text-xs text-gray-400 mt-0.5">Shown as a banner on the public Awards page.</p>
+            <h2 className="text-sm font-semibold text-gray-900">
+              🏆 Streak Callout Text
+            </h2>
+            <p className="text-xs text-gray-400 mt-0.5">
+              Shown as a banner on the public Awards page.
+            </p>
           </div>
           <button
             onClick={saveStreakDesc}
@@ -542,21 +550,31 @@ export default function AwardsAdminPage() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">English</label>
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              English
+            </label>
             <textarea
               rows={2}
               value={streakDescEn}
-              onChange={(e) => { setStreakDescEn(e.target.value); setStreakDirty(true); }}
+              onChange={(e) => {
+                setStreakDescEn(e.target.value);
+                setStreakDirty(true);
+              }}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
               placeholder="We hold the 2nd longest consecutive event award streak in FRC history…"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">Turkish</label>
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              Turkish
+            </label>
             <textarea
               rows={2}
               value={streakDescTr}
-              onChange={(e) => { setStreakDescTr(e.target.value); setStreakDirty(true); }}
+              onChange={(e) => {
+                setStreakDescTr(e.target.value);
+                setStreakDirty(true);
+              }}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
               placeholder="FRC tarihinde en uzun ardışık etkinlik ödül serisinde 2. sıradayız…"
             />
