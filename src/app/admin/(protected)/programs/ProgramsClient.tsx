@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase-browser";
 import { renderIcon } from "@/lib/resource-icons";
 import IconPicker from "@/components/admin/IconPicker";
 import { safeExternalHref } from "@/lib/safe-href";
+import { useConfirm } from "@/hooks/useConfirm";
 import type { Program } from "@/types";
 
 const emptyForm = {
@@ -20,6 +21,7 @@ const labelClass = "block text-sm font-medium text-gray-700 mb-1";
 
 export default function ProgramsAdminPage() {
   const supabase = createClient();
+  const { confirm, modal } = useConfirm();
 
   const [programs, setPrograms] = useState<Program[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,7 +72,7 @@ export default function ProgramsAdminPage() {
 
   const bulkDelete = async () => {
     const ids = [...selected];
-    if (!confirm(`Delete ${ids.length} selected program${ids.length !== 1 ? "s" : ""}?`)) return;
+    if (!await confirm({ title: "Delete programs", message: `Permanently delete ${ids.length} selected program${ids.length !== 1 ? "s" : ""}? This cannot be undone.` })) return;
     const { error: err } = await supabase.from("programs").delete().in("id", ids);
     if (err) notify(err.message, true);
     else { notify(`Deleted ${ids.length} program${ids.length !== 1 ? "s" : ""}.`); fetchPrograms(); }
@@ -103,7 +105,7 @@ export default function ProgramsAdminPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this program?")) return;
+    if (!await confirm({ title: "Delete program", message: "Permanently delete this program? This cannot be undone." })) return;
     const { error: err } = await supabase.from("programs").delete().eq("id", id);
     if (err) notify(err.message, true); else { notify("Deleted."); fetchPrograms(); }
   };
@@ -238,6 +240,7 @@ export default function ProgramsAdminPage() {
           </div>
         )}
       </div>
+      {modal}
     </div>
   );
 }

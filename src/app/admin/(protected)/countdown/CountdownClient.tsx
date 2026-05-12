@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase-browser";
+import { useConfirm } from "@/hooks/useConfirm";
 import type { Countdown } from "@/types";
 
 const emptyForm = {
@@ -11,6 +12,7 @@ const emptyForm = {
 };
 
 export default function CountdownAdminPage() {
+  const { confirm, modal } = useConfirm();
   const [existing, setExisting] = useState<Countdown | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -92,8 +94,7 @@ export default function CountdownAdminPage() {
   };
 
   const handleDelete = async () => {
-    if (!confirm("Remove the countdown? It will no longer show on the site."))
-      return;
+    if (!await confirm({ title: "Remove countdown", message: "This will remove the countdown. It will no longer show on the site." })) return;
     setDeleting(true);
     const { error: err } = await supabase
       .from("countdown")
@@ -218,6 +219,7 @@ export default function CountdownAdminPage() {
           </span>
         </p>
       )}
+      {modal}
     </div>
   );
 }

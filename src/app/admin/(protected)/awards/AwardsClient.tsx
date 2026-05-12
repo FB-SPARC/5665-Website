@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { createClient } from "@/lib/supabase-browser";
+import { useConfirm } from "@/hooks/useConfirm";
 import type { Award } from "@/types";
 
 // ── types ────────────────────────────────────────────────────────────────────
@@ -47,6 +48,7 @@ function isDuplicate(tba: TBAAward, existing: Award[]) {
 
 export default function AwardsAdminPage() {
   const supabase = createClient();
+  const { confirm, modal } = useConfirm();
 
   const [awards, setAwards] = useState<Award[]>([]);
   const [loading, setLoading] = useState(true);
@@ -121,7 +123,7 @@ export default function AwardsAdminPage() {
 
   const bulkDelete = async () => {
     const ids = [...selected];
-    if (!confirm(`Delete ${ids.length} selected award${ids.length !== 1 ? "s" : ""}?`)) return;
+    if (!await confirm({ title: "Delete awards", message: `Permanently delete ${ids.length} selected award${ids.length !== 1 ? "s" : ""}? This cannot be undone.` })) return;
     const { error: err } = await supabase.from("awards").delete().in("id", ids);
     if (err) notify(err.message, true);
     else { notify(`Deleted ${ids.length} award${ids.length !== 1 ? "s" : ""}.`); fetchAwards(); }
@@ -158,7 +160,7 @@ export default function AwardsAdminPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this award?")) return;
+    if (!await confirm({ title: "Delete award", message: "Permanently delete this award? This cannot be undone." })) return;
     const { error: err } = await supabase.from("awards").delete().eq("id", id);
     if (err) notify(err.message, true); else { notify("Deleted."); fetchAwards(); }
   };
@@ -413,6 +415,7 @@ export default function AwardsAdminPage() {
           </div>
         )}
       </div>
+      {modal}
     </div>
   );
 }

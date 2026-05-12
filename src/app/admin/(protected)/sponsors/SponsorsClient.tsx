@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase-browser";
+import { useConfirm } from "@/hooks/useConfirm";
 import type { Sponsor } from "@/types";
 
 type Tier = "featured" | "title" | "gold" | "silver" | "bronze";
@@ -30,6 +31,7 @@ const tierBadge = (tier: Tier) => {
 
 export default function SponsorsAdminPage() {
   const supabase = createClient();
+  const { confirm, modal } = useConfirm();
 
   const [sponsors, setSponsors] = useState<Sponsor[]>([]);
   const [loading, setLoading] = useState(true);
@@ -80,7 +82,7 @@ export default function SponsorsAdminPage() {
 
   const bulkDelete = async () => {
     const ids = [...selected];
-    if (!confirm(`Delete ${ids.length} selected sponsor${ids.length !== 1 ? "s" : ""}?`)) return;
+    if (!await confirm({ title: "Delete sponsors", message: `Permanently delete ${ids.length} selected sponsor${ids.length !== 1 ? "s" : ""}? This cannot be undone.` })) return;
     const { error: err } = await supabase.from("sponsors").delete().in("id", ids);
     if (err) notify(err.message, true);
     else { notify(`Deleted ${ids.length} sponsor${ids.length !== 1 ? "s" : ""}.`); fetchSponsors(); }
@@ -111,7 +113,7 @@ export default function SponsorsAdminPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this sponsor?")) return;
+    if (!await confirm({ title: "Delete sponsor", message: "Permanently delete this sponsor? This cannot be undone." })) return;
     const { error: err } = await supabase.from("sponsors").delete().eq("id", id);
     if (err) notify(err.message, true); else { notify("Deleted."); fetchSponsors(); }
   };
@@ -257,6 +259,7 @@ export default function SponsorsAdminPage() {
           </table>
         )}
       </div>
+      {modal}
     </div>
   );
 }

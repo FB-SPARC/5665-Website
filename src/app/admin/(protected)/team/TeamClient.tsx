@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase-browser";
+import { useConfirm } from "@/hooks/useConfirm";
 import type { TeamMember } from "@/types";
 
 const emptyForm = {
@@ -17,6 +18,7 @@ const emptyForm = {
 
 export default function TeamAdminPage() {
   const supabase = createClient();
+  const { confirm, modal } = useConfirm();
 
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [loading, setLoading] = useState(true);
@@ -74,7 +76,7 @@ export default function TeamAdminPage() {
 
   const bulkDelete = async () => {
     const ids = [...selected];
-    if (!confirm(`Delete ${ids.length} selected member${ids.length !== 1 ? "s" : ""}?`)) return;
+    if (!await confirm({ title: "Delete members", message: `Permanently delete ${ids.length} selected member${ids.length !== 1 ? "s" : ""}? This cannot be undone.` })) return;
     const { error: err } = await supabase.from("team_members").delete().in("id", ids);
     if (err) notify(err.message, true);
     else { notify(`Deleted ${ids.length} member${ids.length !== 1 ? "s" : ""}.`); fetchMembers(); }
@@ -112,7 +114,7 @@ export default function TeamAdminPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this team member?")) return;
+    if (!await confirm({ title: "Delete member", message: "Permanently delete this team member? This cannot be undone." })) return;
     const { error: err } = await supabase.from("team_members").delete().eq("id", id);
     if (err) notify(err.message, true); else { notify("Deleted."); fetchMembers(); }
   };
@@ -277,6 +279,7 @@ export default function TeamAdminPage() {
           </table>
         )}
       </div>
+      {modal}
     </div>
   );
 }

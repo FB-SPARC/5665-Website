@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase-browser";
 import MarkdownEditor from "@/components/admin/MarkdownEditor";
+import { useConfirm } from "@/hooks/useConfirm";
 import type { Robot } from "@/types";
 
 import type { RobotSpec } from "@/types";
@@ -33,6 +34,7 @@ const emptySpec: SpecRow = {
 };
 
 export default function RobotsAdminPage() {
+  const { confirm, modal } = useConfirm();
   const [robots, setRobots] = useState<Robot[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -130,7 +132,7 @@ export default function RobotsAdminPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this robot?")) return;
+    if (!await confirm({ title: "Delete robot", message: "Permanently delete this robot? This cannot be undone." })) return;
     const { error: err } = await supabase.from("robots").delete().eq("id", id);
     if (err) notify(err.message, true);
     else {
@@ -508,6 +510,7 @@ export default function RobotsAdminPage() {
           ))}
         </div>
       )}
+      {modal}
     </div>
   );
 }

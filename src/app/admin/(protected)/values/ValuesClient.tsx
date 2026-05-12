@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { createClient } from "@/lib/supabase-browser";
 import { renderIcon } from "@/lib/resource-icons";
 import IconPicker from "@/components/admin/IconPicker";
+import { useConfirm } from "@/hooks/useConfirm";
 import type { AboutValue } from "@/types";
 
 const emptyForm = {
@@ -16,6 +17,7 @@ const emptyForm = {
 
 export default function ValuesAdminPage() {
   const supabase = createClient();
+  const { confirm, modal } = useConfirm();
 
   const [values, setValues] = useState<AboutValue[]>([]);
   const [loading, setLoading] = useState(true);
@@ -66,7 +68,7 @@ export default function ValuesAdminPage() {
 
   const bulkDelete = async () => {
     const ids = [...selected];
-    if (!confirm(`Delete ${ids.length} selected value${ids.length !== 1 ? "s" : ""}?`)) return;
+    if (!await confirm({ title: "Delete values", message: `Permanently delete ${ids.length} selected value${ids.length !== 1 ? "s" : ""}? This cannot be undone.` })) return;
     const { error: err } = await supabase.from("about_values").delete().in("id", ids);
     if (err) notify(err.message, true);
     else { notify(`Deleted ${ids.length} value${ids.length !== 1 ? "s" : ""}.`); fetchValues(); }
@@ -93,7 +95,7 @@ export default function ValuesAdminPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this value?")) return;
+    if (!await confirm({ title: "Delete value", message: "Permanently delete this value? This cannot be undone." })) return;
     const { error: err } = await supabase.from("about_values").delete().eq("id", id);
     if (err) notify(err.message, true); else { notify("Deleted."); fetchValues(); }
   };
@@ -225,6 +227,7 @@ export default function ValuesAdminPage() {
           </table>
         </div>
       )}
+      {modal}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase-browser";
 import { renderIcon } from "@/lib/resource-icons";
 import IconPicker from "@/components/admin/IconPicker";
 import { safeExternalHref } from "@/lib/safe-href";
+import { useConfirm } from "@/hooks/useConfirm";
 import type { Resource } from "@/types";
 
 type Category = Resource["category"];
@@ -24,6 +25,7 @@ const emptyForm = {
 
 export default function ResourcesAdminPage() {
   const supabase = createClient();
+  const { confirm, modal } = useConfirm();
 
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
@@ -75,7 +77,7 @@ export default function ResourcesAdminPage() {
 
   const bulkDelete = async () => {
     const ids = [...selected];
-    if (!confirm(`Delete ${ids.length} selected resource${ids.length !== 1 ? "s" : ""}?`)) return;
+    if (!await confirm({ title: "Delete resources", message: `Permanently delete ${ids.length} selected resource${ids.length !== 1 ? "s" : ""}? This cannot be undone.` })) return;
     const { error: err } = await supabase.from("resources").delete().in("id", ids);
     if (err) notify(err.message, true);
     else { notify(`Deleted ${ids.length} resource${ids.length !== 1 ? "s" : ""}.`); fetchResources(); }
@@ -108,7 +110,7 @@ export default function ResourcesAdminPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this resource?")) return;
+    if (!await confirm({ title: "Delete resource", message: "Permanently delete this resource? This cannot be undone." })) return;
     const { error: err } = await supabase.from("resources").delete().eq("id", id);
     if (err) notify(err.message, true); else { notify("Deleted."); fetchResources(); }
   };
@@ -290,6 +292,7 @@ export default function ResourcesAdminPage() {
           )}
         </div>
       )}
+      {modal}
     </div>
   );
 }

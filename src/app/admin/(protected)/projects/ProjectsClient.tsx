@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase-browser";
 import MarkdownEditor from "@/components/admin/MarkdownEditor";
+import { useConfirm } from "@/hooks/useConfirm";
 import type { Project } from "@/types";
 
 const emptyForm = {
@@ -18,6 +19,7 @@ const emptyForm = {
 
 export default function ProjectsAdminPage() {
   const supabase = createClient();
+  const { confirm, modal } = useConfirm();
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,7 +63,7 @@ export default function ProjectsAdminPage() {
 
   const bulkDelete = async () => {
     const ids = [...selected];
-    if (!confirm(`Delete ${ids.length} selected project${ids.length !== 1 ? "s" : ""}?`)) return;
+    if (!await confirm({ title: "Delete projects", message: `Permanently delete ${ids.length} selected project${ids.length !== 1 ? "s" : ""}? This cannot be undone.` })) return;
     const { error: err } = await supabase.from("projects").delete().in("id", ids);
     if (err) notify(err.message, true);
     else { notify(`Deleted ${ids.length} project${ids.length !== 1 ? "s" : ""}.`); fetchProjects(); }
@@ -93,7 +95,7 @@ export default function ProjectsAdminPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this project?")) return;
+    if (!await confirm({ title: "Delete project", message: "Permanently delete this project? This cannot be undone." })) return;
     const { error: err } = await supabase.from("projects").delete().eq("id", id);
     if (err) notify(err.message, true); else { notify("Deleted."); fetchProjects(); }
   };
@@ -244,6 +246,7 @@ export default function ProjectsAdminPage() {
           </div>
         </>
       )}
+      {modal}
     </div>
   );
 }
