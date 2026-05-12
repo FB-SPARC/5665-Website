@@ -178,12 +178,19 @@ export default function TeamAdminPage() {
     m: TeamMember,
     field: "is_active" | "is_mentor",
   ) => {
+    setMembers((prev) =>
+      prev.map((i) => (i.id === m.id ? { ...i, [field]: !m[field] } : i)),
+    );
     const { error: err } = await supabase
       .from("team_members")
       .update({ [field]: !m[field] })
       .eq("id", m.id);
-    if (err) notify(err.message, true);
-    else fetchMembers();
+    if (err) {
+      setMembers((prev) =>
+        prev.map((i) => (i.id === m.id ? { ...i, [field]: m[field] } : i)),
+      );
+      notify(err.message, true);
+    }
   };
 
   const handleDelete = async (id: string) => {

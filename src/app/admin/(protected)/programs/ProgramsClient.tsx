@@ -173,12 +173,19 @@ export default function ProgramsAdminPage() {
   };
 
   const handleToggleActive = async (p: Program) => {
+    setPrograms((prev) =>
+      prev.map((i) => (i.id === p.id ? { ...i, is_active: !p.is_active } : i)),
+    );
     const { error: err } = await supabase
       .from("programs")
       .update({ is_active: !p.is_active })
       .eq("id", p.id);
-    if (err) notify(err.message, true);
-    else fetchPrograms();
+    if (err) {
+      setPrograms((prev) =>
+        prev.map((i) => (i.id === p.id ? { ...i, is_active: p.is_active } : i)),
+      );
+      notify(err.message, true);
+    }
   };
 
   const sensors = useSensors(useSensor(PointerSensor));
@@ -444,6 +451,7 @@ export default function ProgramsAdminPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
+            <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200 bg-gray-50">
@@ -485,7 +493,6 @@ export default function ProgramsAdminPage() {
                   </th>
                 </tr>
               </thead>
-              <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
                 <SortableContext
                   items={programs.map((i) => i.id)}
                   strategy={verticalListSortingStrategy}
@@ -570,8 +577,8 @@ export default function ProgramsAdminPage() {
                     ))}
                   </tbody>
                 </SortableContext>
-              </DndContext>
             </table>
+            </DndContext>
           </div>
         )}
       </div>

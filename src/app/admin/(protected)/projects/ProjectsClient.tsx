@@ -308,12 +308,19 @@ export default function ProjectsAdminPage() {
   };
 
   const handleToggleActive = async (p: Project) => {
+    setProjects((prev) =>
+      prev.map((i) => (i.id === p.id ? { ...i, is_active: !p.is_active } : i)),
+    );
     const { error: err } = await supabase
       .from("projects")
       .update({ is_active: !p.is_active })
       .eq("id", p.id);
-    if (err) notify(err.message, true);
-    else fetchProjects();
+    if (err) {
+      setProjects((prev) =>
+        prev.map((i) => (i.id === p.id ? { ...i, is_active: p.is_active } : i)),
+      );
+      notify(err.message, true);
+    }
   };
 
   const handleDelete = async (id: string) => {

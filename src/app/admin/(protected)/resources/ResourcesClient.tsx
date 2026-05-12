@@ -198,12 +198,19 @@ export default function ResourcesAdminPage() {
   };
 
   const handleToggleActive = async (r: Resource) => {
+    setResources((prev) =>
+      prev.map((i) => (i.id === r.id ? { ...i, is_active: !r.is_active } : i)),
+    );
     const { error: err } = await supabase
       .from("resources")
       .update({ is_active: !r.is_active })
       .eq("id", r.id);
-    if (err) notify(err.message, true);
-    else fetchResources();
+    if (err) {
+      setResources((prev) =>
+        prev.map((i) => (i.id === r.id ? { ...i, is_active: r.is_active } : i)),
+      );
+      notify(err.message, true);
+    }
   };
 
   const handleDelete = async (id: string) => {

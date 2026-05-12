@@ -166,12 +166,19 @@ export default function ValuesAdminPage() {
   };
 
   const handleToggleActive = async (v: AboutValue) => {
+    setValues((prev) =>
+      prev.map((i) => (i.id === v.id ? { ...i, is_active: !v.is_active } : i)),
+    );
     const { error: err } = await supabase
       .from("about_values")
       .update({ is_active: !v.is_active })
       .eq("id", v.id);
-    if (err) notify(err.message, true);
-    else fetchValues();
+    if (err) {
+      setValues((prev) =>
+        prev.map((i) => (i.id === v.id ? { ...i, is_active: v.is_active } : i)),
+      );
+      notify(err.message, true);
+    }
   };
 
   const handleDelete = async (id: string) => {

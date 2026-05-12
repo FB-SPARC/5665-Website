@@ -195,12 +195,19 @@ export default function SponsorsAdminPage() {
   };
 
   const handleToggleActive = async (s: Sponsor) => {
+    setSponsors((prev) =>
+      prev.map((i) => (i.id === s.id ? { ...i, is_active: !s.is_active } : i)),
+    );
     const { error: err } = await supabase
       .from("sponsors")
       .update({ is_active: !s.is_active })
       .eq("id", s.id);
-    if (err) notify(err.message, true);
-    else fetchSponsors();
+    if (err) {
+      setSponsors((prev) =>
+        prev.map((i) => (i.id === s.id ? { ...i, is_active: s.is_active } : i)),
+      );
+      notify(err.message, true);
+    }
   };
 
   const handleDelete = async (id: string) => {

@@ -225,24 +225,46 @@ export default function AwardsAdminPage() {
   };
 
   const handleToggleActive = async (award: Award) => {
+    setAwards((prev) =>
+      prev.map((a) =>
+        a.id === award.id ? { ...a, is_active: !award.is_active } : a,
+      ),
+    );
     const { error: err } = await supabase
       .from("awards")
       .update({ is_active: !award.is_active })
       .eq("id", award.id);
-    if (err) notify(err.message, true);
-    else fetchAwards();
+    if (err) {
+      setAwards((prev) =>
+        prev.map((a) =>
+          a.id === award.id ? { ...a, is_active: award.is_active } : a,
+        ),
+      );
+      notify(err.message, true);
+    }
   };
 
   const handleToggleHome = async (award: Award) => {
     if (award.home_order !== null) {
-      // Remove from home — clear this slot and shift others down
       const slot = award.home_order;
+      // Optimistic: clear this slot and compact others down
+      setAwards((prev) =>
+        prev.map((a) => {
+          if (a.id === award.id) return { ...a, home_order: null };
+          if (a.home_order !== null && a.home_order > slot)
+            return { ...a, home_order: a.home_order - 1 };
+          return a;
+        }),
+      );
       const { error: err } = await supabase
         .from("awards")
         .update({ home_order: null })
         .eq("id", award.id);
-      if (err) { notify(err.message, true); return; }
-      // Compact: shift any slots above this one down by 1
+      if (err) {
+        notify(err.message, true);
+        fetchAwards(); // revert on error
+        return;
+      }
       const toShift = awards.filter(
         (a) => a.home_order !== null && a.home_order > slot,
       );
@@ -254,9 +276,7 @@ export default function AwardsAdminPage() {
             .eq("id", a.id),
         ),
       );
-      fetchAwards();
     } else {
-      // Add to home — assign next available slot (max 6)
       const used = awards
         .map((a) => a.home_order)
         .filter((o): o is number => o !== null);
@@ -265,12 +285,24 @@ export default function AwardsAdminPage() {
         return;
       }
       const nextSlot = Math.max(0, ...used) + 1;
+      // Optimistic
+      setAwards((prev) =>
+        prev.map((a) =>
+          a.id === award.id ? { ...a, home_order: nextSlot } : a,
+        ),
+      );
       const { error: err } = await supabase
         .from("awards")
         .update({ home_order: nextSlot })
         .eq("id", award.id);
-      if (err) notify(err.message, true);
-      else fetchAwards();
+      if (err) {
+        setAwards((prev) =>
+          prev.map((a) =>
+            a.id === award.id ? { ...a, home_order: null } : a,
+          ),
+        );
+        notify(err.message, true);
+      }
     }
   };
 
@@ -877,9 +909,15 @@ export default function AwardsAdminPage() {
                                       ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-200"
                                       : "bg-gray-100 text-gray-400 hover:bg-gray-200"
                                   }`}
-                                  title={award.home_order !== null ? `Home slot ${award.home_order} — click to remove` : "Add to home page"}
+                                  title={
+                                    award.home_order !== null
+                                      ? `Home slot ${award.home_order} — click to remove`
+                                      : "Add to home page"
+                                  }
                                 >
-                                  {award.home_order !== null ? award.home_order : "—"}
+                                  {award.home_order !== null
+                                    ? award.home_order
+                                    : "—"}
                                 </button>
                               </td>
                               <td className="px-4 py-3 text-right">

@@ -123,12 +123,19 @@ export default function RobotsAdminPage() {
   };
 
   const handleToggleActive = async (r: Robot) => {
+    setRobots((prev) =>
+      prev.map((i) => (i.id === r.id ? { ...i, is_active: !r.is_active } : i)),
+    );
     const { error: err } = await supabase
       .from("robots")
       .update({ is_active: !r.is_active })
       .eq("id", r.id);
-    if (err) notify(err.message, true);
-    else fetchRobots();
+    if (err) {
+      setRobots((prev) =>
+        prev.map((i) => (i.id === r.id ? { ...i, is_active: r.is_active } : i)),
+      );
+      notify(err.message, true);
+    }
   };
 
   const handleDelete = async (id: string) => {
