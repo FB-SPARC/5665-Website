@@ -21,6 +21,7 @@ const NAV_LINKS = [
   { key: "projects", href: "/projects" },
   { key: "robots", href: "/robots" },
   { key: "awards", href: "/awards" },
+  { key: "weekly", href: "/weekly" },
   { key: "sponsors", href: "/sponsors" },
   { key: "resources", href: "/resources" },
   { key: "contact", href: "/contact" },
