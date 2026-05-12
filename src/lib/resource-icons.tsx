@@ -63,6 +63,17 @@ export const ICON_MAP: Record<string, React.ReactNode> = {
 
 export const ICON_KEYS = Object.keys(ICON_MAP);
 
+/** Strip dangerous content from an SVG string before rendering */
+function sanitizeSVG(svg: string): string {
+  const trimmed = svg.trim();
+  if (!trimmed.toLowerCase().startsWith("<svg")) return "";
+  return trimmed
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/\s+on\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*)/gi, "")
+    .replace(/(?:href|xlink:href|src)\s*=\s*["']?\s*javascript:[^"'\s>]*/gi, "")
+    .replace(/(?:href|xlink:href|src)\s*=\s*["']?\s*data:[^"'\s>]*/gi, "");
+}
+
 /** Render a stored icon value — named key, raw SVG markup, image URL, or emoji fallback */
 export function renderIcon(icon: string, className?: string): React.ReactNode {
   const named = ICON_MAP[icon];
@@ -70,6 +81,17 @@ export function renderIcon(icon: string, className?: string): React.ReactNode {
     return className
       ? React.cloneElement(named as React.ReactElement<{ className?: string }>, { className })
       : named;
+  }
+  if (icon.trim().startsWith("<svg")) {
+    const clean = sanitizeSVG(icon);
+    if (!clean) return <span className={className}>□</span>;
+    return (
+      <span
+        className={className}
+        // sanitizeSVG strips <script>, event handlers, and javascript:/data: URIs
+        dangerouslySetInnerHTML={{ __html: clean }}
+      />
+    );
   }
   if (icon.startsWith("https://")) {
     // eslint-disable-next-line @next/next/no-img-element
