@@ -80,6 +80,7 @@ export interface Award {
   category_tr: string | null
   is_active: boolean
   display_order: number
+  home_order: number | null
   created_at: string
 }
 

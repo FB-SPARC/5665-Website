@@ -47,8 +47,8 @@ async function getHomeData() {
       supabase
         .from("awards")
         .select("*")
-        .eq("is_active", true)
-        .order("display_order")
+        .not("home_order", "is", null)
+        .order("home_order")
         .limit(6),
     ]);
   return {

@@ -233,6 +233,47 @@ export default function AwardsAdminPage() {
     else fetchAwards();
   };
 
+  const handleToggleHome = async (award: Award) => {
+    if (award.home_order !== null) {
+      // Remove from home — clear this slot and shift others down
+      const slot = award.home_order;
+      const { error: err } = await supabase
+        .from("awards")
+        .update({ home_order: null })
+        .eq("id", award.id);
+      if (err) { notify(err.message, true); return; }
+      // Compact: shift any slots above this one down by 1
+      const toShift = awards.filter(
+        (a) => a.home_order !== null && a.home_order > slot,
+      );
+      await Promise.all(
+        toShift.map((a) =>
+          supabase
+            .from("awards")
+            .update({ home_order: a.home_order! - 1 })
+            .eq("id", a.id),
+        ),
+      );
+      fetchAwards();
+    } else {
+      // Add to home — assign next available slot (max 6)
+      const used = awards
+        .map((a) => a.home_order)
+        .filter((o): o is number => o !== null);
+      if (used.length >= 6) {
+        notify("Maximum 6 awards can be shown on the home page.", true);
+        return;
+      }
+      const nextSlot = Math.max(0, ...used) + 1;
+      const { error: err } = await supabase
+        .from("awards")
+        .update({ home_order: nextSlot })
+        .eq("id", award.id);
+      if (err) notify(err.message, true);
+      else fetchAwards();
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (
       !(await confirm({
@@ -781,6 +822,9 @@ export default function AwardsAdminPage() {
                             <th className="text-center px-4 py-2 text-xs text-gray-500 font-medium w-20">
                               Active
                             </th>
+                            <th className="text-center px-4 py-2 text-xs text-gray-500 font-medium w-16">
+                              Home
+                            </th>
                             <th className="text-right px-4 py-2 text-xs text-gray-500 font-medium">
                               Actions
                             </th>
@@ -823,6 +867,19 @@ export default function AwardsAdminPage() {
                                   className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${award.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}
                                 >
                                   {award.is_active ? "Active" : "Inactive"}
+                                </button>
+                              </td>
+                              <td className="px-4 py-3 text-center">
+                                <button
+                                  onClick={() => handleToggleHome(award)}
+                                  className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold transition-colors ${
+                                    award.home_order !== null
+                                      ? "bg-yellow-100 text-yellow-700 hover:bg-yellow-200"
+                                      : "bg-gray-100 text-gray-400 hover:bg-gray-200"
+                                  }`}
+                                  title={award.home_order !== null ? `Home slot ${award.home_order} — click to remove` : "Add to home page"}
+                                >
+                                  {award.home_order !== null ? award.home_order : "—"}
                                 </button>
                               </td>
                               <td className="px-4 py-3 text-right">
