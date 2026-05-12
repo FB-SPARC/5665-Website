@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { Component, useState, useRef, useEffect } from "react";
+import type { ReactNode } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -10,11 +11,55 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   import.meta.url,
 ).toString();
 
+// Catches synchronous errors thrown by PDF.js when the component unmounts
+// mid-render (e.g. locale switch). Without this, the crash propagates up and
+// kills the whole page.
+class PdfErrorBoundary extends Component<
+  { children: ReactNode; fallback: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch() {}
+  render() {
+    return this.state.hasError ? this.props.fallback : this.props.children;
+  }
+}
+
 interface Props {
   title: string;
-  date: string;   // already formatted for display
+  date: string; // already formatted for display
   pdfUrl: string | null;
   openLabel: string;
+}
+
+function ErrorPlaceholder() {
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="48"
+        height="48"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="rgba(239,68,68,0.6)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <line x1="16" y1="13" x2="8" y2="13" />
+        <line x1="16" y1="17" x2="8" y2="17" />
+        <polyline points="10 9 9 9 8 9" />
+      </svg>
+      <span className="text-xs" style={{ color: "#6B7280" }}>
+        Preview unavailable
+      </span>
+    </div>
+  );
 }
 
 export default function WeeklyCard({ title, date, pdfUrl, openLabel }: Props) {
@@ -62,44 +107,26 @@ export default function WeeklyCard({ title, date, pdfUrl, openLabel }: Props) {
         )}
 
         {error || !pdfUrl ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="48"
-              height="48"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="rgba(239,68,68,0.6)"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <polyline points="14 2 14 8 20 8" />
-              <line x1="16" y1="13" x2="8" y2="13" />
-              <line x1="16" y1="17" x2="8" y2="17" />
-              <polyline points="10 9 9 9 8 9" />
-            </svg>
-            <span className="text-xs" style={{ color: "#6B7280" }}>
-              Preview unavailable
-            </span>
-          </div>
+          <ErrorPlaceholder />
         ) : (
-          <Document
-            file={pdfUrl}
-            onLoadSuccess={() => setLoaded(true)}
-            onLoadError={() => setError(true)}
-            loading={null}
-            error={null}
-          >
-            <Page
-              pageNumber={1}
-              width={width || 400}
-              renderAnnotationLayer={false}
-              renderTextLayer={false}
-              onRenderSuccess={() => setLoaded(true)}
-            />
-          </Document>
+          <PdfErrorBoundary fallback={<ErrorPlaceholder />}>
+            <Document
+              file={pdfUrl}
+              onLoadSuccess={() => setLoaded(true)}
+              onLoadError={() => setError(true)}
+              loading={null}
+              error={null}
+            >
+              <Page
+                pageNumber={1}
+                width={width || 400}
+                renderAnnotationLayer={false}
+                renderTextLayer={false}
+                onRenderSuccess={() => setLoaded(true)}
+                onRenderError={() => setError(true)}
+              />
+            </Document>
+          </PdfErrorBoundary>
         )}
 
         {/* Hover overlay */}
