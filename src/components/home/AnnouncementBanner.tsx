@@ -45,7 +45,7 @@ export default function AnnouncementBanner({ text }: Props) {
   return (
     <div
       className="fixed top-16 left-0 right-0 z-40 flex items-center gap-3 px-4 sm:px-6 py-2.5"
-      style={{ backgroundColor: '#FFCD00', color: '#0A0F1E' }}
+      style={{ backgroundColor: '#FFCD00', color: '#121f3a' }}
     >
       <p className="text-sm font-semibold flex-1 text-center leading-snug">
         {parseInline(text)}

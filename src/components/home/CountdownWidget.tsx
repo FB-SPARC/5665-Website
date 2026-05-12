@@ -89,7 +89,7 @@ export default function CountdownWidget({ countdown, locale }: Props) {
                 className="reveal-up flex flex-col items-center rounded-xl px-5 py-4"
                 style={{
                   animationDelay: `${delay}ms`,
-                  backgroundColor: "#0A0F1E",
+                  backgroundColor: "#121f3a",
                   border: "1px solid rgba(255,205,0,0.15)",
                   minWidth: "88px",
                 }}

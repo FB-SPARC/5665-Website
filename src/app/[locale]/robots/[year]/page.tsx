@@ -58,7 +58,7 @@ export default async function RobotDetailPage({
 
   return (
     <div
-      style={{ backgroundColor: "#0A0F1E", color: "#fff", minHeight: "100vh" }}
+      style={{ backgroundColor: "#121f3a", color: "#fff", minHeight: "100vh" }}
     >
       {/* Hero */}
       <section
@@ -104,7 +104,7 @@ export default async function RobotDetailPage({
             <div
               className="rounded-2xl p-8 sm:p-10"
               style={{
-                backgroundColor: "#111827",
+                backgroundColor: "#1b2d4a",
                 border: "1px solid rgba(255,255,255,0.06)",
               }}
             >
@@ -173,7 +173,7 @@ export default async function RobotDetailPage({
               <div
                 className="rounded-2xl overflow-hidden"
                 style={{
-                  backgroundColor: "#111827",
+                  backgroundColor: "#1b2d4a",
                   border: "1px solid rgba(255,255,255,0.06)",
                 }}
               >

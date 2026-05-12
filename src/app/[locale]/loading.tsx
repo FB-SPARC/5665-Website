@@ -2,7 +2,7 @@ export default function Loading() {
   return (
     <div
       className="min-h-[60vh] flex items-center justify-center"
-      style={{ backgroundColor: "var(--color-bg, #0A0F1E)" }}
+      style={{ backgroundColor: "var(--color-bg, #121f3a)" }}
     >
       <div
         className="w-10 h-10 rounded-full border-2 animate-spin"

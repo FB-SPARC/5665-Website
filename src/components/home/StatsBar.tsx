@@ -24,7 +24,7 @@ export default async function StatsBar() {
     <section
       className="w-full py-10 px-4"
       style={{
-        backgroundColor: "#070b15",
+        backgroundColor: "#0e1a30",
         borderTop: "1px solid rgba(255,205,0,0.12)",
         borderBottom: "1px solid rgba(255,205,0,0.08)",
       }}

@@ -61,7 +61,7 @@ export default async function AwardsPage({
 
   return (
     <div
-      style={{ backgroundColor: "#0A0F1E", color: "#fff", minHeight: "100vh" }}
+      style={{ backgroundColor: "#121f3a", color: "#fff", minHeight: "100vh" }}
     >
       {/* Hero */}
       <section
@@ -143,7 +143,7 @@ export default async function AwardsPage({
                         <div
                           className="award-card group flex flex-col gap-3 rounded-2xl p-5 h-full transition-all duration-300 hover:-translate-y-1"
                           style={{
-                            backgroundColor: "#111827",
+                            backgroundColor: "#1b2d4a",
                             border: "1px solid rgba(255,205,0,0.15)",
                           }}
                         >

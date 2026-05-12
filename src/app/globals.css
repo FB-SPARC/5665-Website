@@ -3,8 +3,8 @@
 @theme {
   --color-sparc-yellow: #ffcd00;
   --color-sparc-navy: #003399;
-  --color-sparc-bg: #0a0f1e;
-  --color-sparc-surface: #111827;
+  --color-sparc-bg: #121f3a;
+  --color-sparc-surface: #1b2d4a;
   --color-sparc-surface-2: #0f172b;
   --color-sparc-muted: #9ca3af;
   --color-sparc-soft: #d4dae7;
@@ -23,7 +23,7 @@
       transparent 33%
     ),
     radial-gradient(circle at 82% 0%, rgba(0, 51, 153, 0.24), transparent 40%),
-    linear-gradient(180deg, #070b15 0%, #0a0f1e 45%, #0b1222 100%);
+    linear-gradient(180deg, #0e1a30 0%, #121f3a 45%, #101d36 100%);
 }
 
 * {
@@ -32,7 +32,7 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #070b15;
+  background-color: #0e1a30;
 }
 
 body {
@@ -50,7 +50,7 @@ body {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0f1e;
+  background: #121f3a;
 }
 ::-webkit-scrollbar-thumb {
   background: #003399;

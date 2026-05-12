@@ -48,7 +48,7 @@ export default async function RobotsPage({
 
   return (
     <div
-      style={{ backgroundColor: "#0A0F1E", color: "#fff", minHeight: "100vh" }}
+      style={{ backgroundColor: "#121f3a", color: "#fff", minHeight: "100vh" }}
     >
       {/* Hero */}
       <section
@@ -77,7 +77,7 @@ export default async function RobotsPage({
                   <article
                     className="rounded-2xl overflow-hidden flex flex-col transition-all duration-300 group-hover:-translate-y-1"
                     style={{
-                      backgroundColor: "#111827",
+                      backgroundColor: "#1b2d4a",
                       border: "1px solid rgba(255,255,255,0.06)",
                     }}
                   >
@@ -86,7 +86,7 @@ export default async function RobotsPage({
                       className="relative flex items-center justify-center py-10 overflow-hidden"
                       style={{
                         background:
-                          "linear-gradient(135deg, #0d1530 0%, #111827 100%)",
+                          "linear-gradient(135deg, #162845 0%, #1b2d4a 100%)",
                       }}
                     >
                       {/* Large faded year */}

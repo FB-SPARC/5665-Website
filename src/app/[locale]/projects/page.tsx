@@ -57,7 +57,7 @@ function ProjectCard({
       <article
         className="rounded-2xl overflow-hidden flex flex-col h-full transition-transform duration-300 group-hover:-translate-y-1"
         style={{
-          backgroundColor: "#111827",
+          backgroundColor: "#1b2d4a",
           border: "1px solid rgba(255,255,255,0.06)",
         }}
       >
@@ -140,7 +140,7 @@ export default async function ProjectsPage({
 
   return (
     <div
-      style={{ backgroundColor: "#0A0F1E", color: "#fff", minHeight: "100vh" }}
+      style={{ backgroundColor: "#121f3a", color: "#fff", minHeight: "100vh" }}
     >
       {/* Hero */}
       <section

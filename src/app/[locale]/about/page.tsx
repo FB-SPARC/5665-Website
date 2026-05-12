@@ -84,7 +84,7 @@ export default async function AboutPage({
 
   return (
     <div
-      style={{ backgroundColor: "#0A0F1E", color: "#fff", minHeight: "100vh" }}
+      style={{ backgroundColor: "#121f3a", color: "#fff", minHeight: "100vh" }}
     >
       {/* Page Hero */}
       <section
@@ -149,7 +149,7 @@ export default async function AboutPage({
                   key={i}
                   className="rounded-2xl p-6 flex flex-col gap-2"
                   style={{
-                    backgroundColor: "#111827",
+                    backgroundColor: "#1b2d4a",
                     border: "1px solid rgba(255,255,255,0.06)",
                   }}
                 >
@@ -183,7 +183,7 @@ export default async function AboutPage({
               <div
                 className="rounded-2xl p-6 flex flex-col gap-3 h-full"
                 style={{
-                  backgroundColor: "#111827",
+                  backgroundColor: "#1b2d4a",
                   border: "1px solid rgba(255,255,255,0.06)",
                 }}
               >
@@ -204,7 +204,7 @@ export default async function AboutPage({
         className="py-20"
         style={{
           background:
-            "linear-gradient(180deg, #0A0F1E 0%, #0d1530 50%, #0A0F1E 100%)",
+            "linear-gradient(180deg, #121f3a 0%, #162845 50%, #121f3a 100%)",
         }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -217,7 +217,7 @@ export default async function AboutPage({
                 <div
                   className="rounded-2xl p-6 flex flex-col gap-3"
                   style={{
-                    backgroundColor: "#111827",
+                    backgroundColor: "#1b2d4a",
                     border: "1px solid rgba(255,255,255,0.06)",
                   }}
                 >

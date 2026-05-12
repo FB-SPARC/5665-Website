@@ -31,7 +31,7 @@ function ProjectCard({ project, locale }: { project: Project; locale: string }) 
         ) : (
           <div
             className="absolute inset-0 flex items-center justify-center"
-            style={{ background: 'linear-gradient(135deg, #003399, #0A0F1E)' }}
+            style={{ background: 'linear-gradient(135deg, #003399, #121f3a)' }}
           >
             <span className="text-4xl font-black text-white opacity-20 select-none">SPARC</span>
           </div>
@@ -39,7 +39,7 @@ function ProjectCard({ project, locale }: { project: Project; locale: string }) 
         <div className="absolute top-3 left-3">
           <span
             className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md"
-            style={{ backgroundColor: '#FFCD00', color: '#0A0F1E' }}
+            style={{ backgroundColor: '#FFCD00', color: '#121f3a' }}
           >
             Project
           </span>

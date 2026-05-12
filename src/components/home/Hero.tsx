@@ -45,7 +45,7 @@ export default function Hero({ tagline, imageSrc }: Props) {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(to bottom, rgba(7,11,21,0.45) 0%, rgba(10,15,30,0.35) 50%, rgba(7,11,21,0.75) 100%)",
+              "linear-gradient(to bottom, rgba(14,26,48,0.45) 0%, rgba(18,31,58,0.35) 50%, rgba(14,26,48,0.75) 100%)",
           }}
         />
       </div>

@@ -132,7 +132,7 @@ export default function ContactForm() {
         type="submit"
         disabled={status === 'sending'}
         className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full text-base font-bold transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed hover:scale-105"
-        style={{ backgroundColor: '#FFCD00', color: '#0A0F1E' }}
+        style={{ backgroundColor: '#FFCD00', color: '#121f3a' }}
       >
         {status === 'sending' ? (
           <>

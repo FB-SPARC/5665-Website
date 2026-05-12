@@ -58,7 +58,7 @@ export default async function ProjectDetailPage({
 
   return (
     <div
-      style={{ backgroundColor: "#0A0F1E", color: "#fff", minHeight: "100vh" }}
+      style={{ backgroundColor: "#121f3a", color: "#fff", minHeight: "100vh" }}
     >
       {/* Hero image or gradient */}
       <div className="relative w-full pt-16" style={{ minHeight: "55vh" }}>
@@ -76,7 +76,7 @@ export default async function ProjectDetailPage({
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(to bottom, rgba(10,15,30,0.3) 0%, rgba(10,15,30,0.85) 70%, #0A0F1E 100%)",
+                  "linear-gradient(to bottom, rgba(18,31,58,0.3) 0%, rgba(18,31,58,0.85) 70%, #121f3a 100%)",
               }}
             />
           </>
@@ -84,7 +84,7 @@ export default async function ProjectDetailPage({
           <div
             className="absolute inset-0"
             style={{
-              background: "linear-gradient(135deg, #003399 0%, #0A0F1E 60%)",
+              background: "linear-gradient(135deg, #003399 0%, #121f3a 60%)",
             }}
           />
         )}
@@ -109,7 +109,7 @@ export default async function ProjectDetailPage({
           <div
             className="rounded-2xl p-8 sm:p-10"
             style={{
-              backgroundColor: "#111827",
+              backgroundColor: "#1b2d4a",
               border: "1px solid rgba(255,255,255,0.06)",
             }}
           >

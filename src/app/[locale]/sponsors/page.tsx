@@ -54,9 +54,9 @@ function TierBadgeStyle(tier: Sponsor["tier"]) {
     case "title":
       return { color: "#fff", backgroundColor: "#003399" };
     case "gold":
-      return { color: "#0A0F1E", backgroundColor: "#FFCD00" };
+      return { color: "#121f3a", backgroundColor: "#FFCD00" };
     case "silver":
-      return { color: "#0A0F1E", backgroundColor: "#C0C0C0" };
+      return { color: "#121f3a", backgroundColor: "#C0C0C0" };
     case "bronze":
       return { color: "#fff", backgroundColor: "#CD7F32" };
   }
@@ -67,7 +67,7 @@ function SponsorLogo({ sponsor }: { sponsor: Sponsor }) {
     <div
       className="rounded-2xl overflow-hidden flex items-center justify-center p-6 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
       style={{
-        backgroundColor: "#111827",
+        backgroundColor: "#1b2d4a",
         border: "1px solid rgba(255,255,255,0.06)",
         minHeight: "120px",
       }}
@@ -158,7 +158,7 @@ export default async function SponsorsPage({
 
   return (
     <div
-      style={{ backgroundColor: "#0A0F1E", color: "#fff", minHeight: "100vh" }}
+      style={{ backgroundColor: "#121f3a", color: "#fff", minHeight: "100vh" }}
     >
       {/* Hero */}
       <section
@@ -223,7 +223,7 @@ export default async function SponsorsPage({
             <div
               className="rounded-3xl p-10 sm:p-14 flex flex-col sm:flex-row items-center justify-between gap-8 relative overflow-hidden"
               style={{
-                backgroundColor: "#111827",
+                backgroundColor: "#1b2d4a",
                 border: "1px solid rgba(255,205,0,0.15)",
               }}
             >
@@ -246,7 +246,7 @@ export default async function SponsorsPage({
               <Link
                 href="/contact"
                 className="relative z-10 flex-shrink-0 inline-flex items-center gap-2 px-8 py-4 rounded-full text-base font-bold transition-all duration-300 hover:scale-105"
-                style={{ backgroundColor: "#FFCD00", color: "#0A0F1E" }}
+                style={{ backgroundColor: "#FFCD00", color: "#121f3a" }}
               >
                 {locale === "tr" ? "İletişime Geçin" : "Get in Touch"}
                 <svg

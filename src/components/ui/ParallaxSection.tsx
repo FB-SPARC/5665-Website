@@ -34,7 +34,7 @@ export default function ParallaxSection({
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255,205,0,0.12) 0%, transparent 70%), #0A0F1E',
+                'radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255,205,0,0.12) 0%, transparent 70%), #121f3a',
             }}
           />
         ) : (
@@ -47,7 +47,7 @@ export default function ParallaxSection({
             onError={() => setImgError(true)}
           />
         )}
-        <div className="absolute inset-0" style={{ backgroundColor: 'rgba(10,15,30,0.80)' }} />
+        <div className="absolute inset-0" style={{ backgroundColor: 'rgba(18,31,58,0.80)' }} />
       </motion.div>
       <div className="relative z-10">{children}</div>
     </div>
