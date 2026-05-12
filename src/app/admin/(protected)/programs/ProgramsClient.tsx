@@ -452,47 +452,47 @@ export default function ProgramsAdminPage() {
         ) : (
           <div className="overflow-x-auto">
             <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
-                  <th className="w-8 px-2 py-3" />
-                  {selectMode && (
-                    <th className="px-4 py-3 w-10">
-                      <input
-                        ref={allCheckRef}
-                        type="checkbox"
-                        checked={
-                          selected.size === programs.length &&
-                          programs.length > 0
-                        }
-                        onChange={toggleAll}
-                        className="w-4 h-4 text-blue-600 rounded"
-                      />
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-gray-200 bg-gray-50">
+                    <th className="w-8 px-2 py-3" />
+                    {selectMode && (
+                      <th className="px-4 py-3 w-10">
+                        <input
+                          ref={allCheckRef}
+                          type="checkbox"
+                          checked={
+                            selected.size === programs.length &&
+                            programs.length > 0
+                          }
+                          onChange={toggleAll}
+                          className="w-4 h-4 text-blue-600 rounded"
+                        />
+                      </th>
+                    )}
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                      Icon
                     </th>
-                  )}
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                    Icon
-                  </th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                    Name EN
-                  </th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                    Name TR
-                  </th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide hidden sm:table-cell">
-                    Description
-                  </th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide hidden md:table-cell">
-                    URL
-                  </th>
-                  <th className="text-center px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                    Active
-                  </th>
-                  <th className="text-right px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                      Name EN
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                      Name TR
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide hidden sm:table-cell">
+                      Description
+                    </th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide hidden md:table-cell">
+                      URL
+                    </th>
+                    <th className="text-center px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                      Active
+                    </th>
+                    <th className="text-right px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
                 <SortableContext
                   items={programs.map((i) => i.id)}
                   strategy={verticalListSortingStrategy}
@@ -577,7 +577,7 @@ export default function ProgramsAdminPage() {
                     ))}
                   </tbody>
                 </SortableContext>
-            </table>
+              </table>
             </DndContext>
           </div>
         )}

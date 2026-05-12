@@ -81,6 +81,7 @@ export interface Award {
   is_active: boolean;
   display_order: number;
   home_order: number | null;
+  golden_border: boolean;
   created_at: string;
 }
 

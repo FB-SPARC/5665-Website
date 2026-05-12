@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
 import MarkdownEditor from "@/components/admin/MarkdownEditor";
-import type { SiteSetting } from "@/types";
 
 type SettingDef = {
   key: string;
@@ -68,6 +67,7 @@ export const SECTIONS: (Section & { id: string })[] = [
       { key: "about_award_count", label: "Award Count", hasTr: false },
       { key: "about_robot_count", label: "Robot Count", hasTr: false },
       { key: "about_graduate_count", label: "Graduate Count", hasTr: false },
+      { key: "award_streak_rank", label: "Award Streak Rank (e.g. 2nd)", hasTr: false },
       {
         key: "about_values_enabled",
         label: "Show Our Values Section",

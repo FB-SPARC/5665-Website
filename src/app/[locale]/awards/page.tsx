@@ -18,6 +18,22 @@ async function getAwards() {
   return (data ?? []) as Award[];
 }
 
+async function getStreakSettings() {
+  "use cache";
+  cacheLife("hours");
+  const supabase = createPublicClient();
+  const { data } = await supabase
+    .from("site_settings")
+    .select("key, value_en")
+    .in("key", ["award_streak_rank", "award_streak_desc_en", "award_streak_desc_tr"]);
+  const get = (k: string) => data?.find((d) => d.key === k)?.value_en ?? null;
+  return {
+    rank: get("award_streak_rank") ?? "2nd",
+    descEn: get("award_streak_desc_en"),
+    descTr: get("award_streak_desc_tr"),
+  };
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -48,7 +64,7 @@ export default async function AwardsPage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "awards" });
 
-  const allAwards = await getAwards();
+  const [allAwards, streakRank] = await Promise.all([getAwards(), getStreakRank()]);
 
   const grouped = allAwards.reduce(
     (acc: Record<number, Award[]>, award: Award) => {
@@ -83,6 +99,38 @@ export default async function AwardsPage({
           </div>
         </div>
       </section>
+
+      {/* Streak callout */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-14">
+        <div
+          className="flex items-center gap-4 rounded-2xl px-6 py-5"
+          style={{
+            background: "linear-gradient(135deg, rgba(255,205,0,0.08) 0%, rgba(0,51,153,0.12) 100%)",
+            border: "1px solid rgba(255,205,0,0.25)",
+          }}
+        >
+          <span className="text-3xl shrink-0">🏆</span>
+          <p className="text-sm sm:text-base leading-relaxed" style={{ color: "#D1D5DB" }}>
+            {locale === "tr" ? (
+              <>
+                FRC tarihinde{" "}
+                <span className="font-bold" style={{ color: "#FFCD00" }}>
+                  en uzun ardışık etkinlik ödül serisinde {streakRank} sıradayız
+                </span>
+                {" "}— her yarıştığımız etkinlikte ödül kazanma geleneğimizin bir kanıtı.
+              </>
+            ) : (
+              <>
+                We hold the{" "}
+                <span className="font-bold" style={{ color: "#FFCD00" }}>
+                  {streakRank} longest consecutive event award streak in FRC history
+                </span>
+                {" "}— a testament to our tradition of winning an award at every event we compete in.
+              </>
+            )}
+          </p>
+        </div>
+      </div>
 
       {/* Timeline grouped by year */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
@@ -147,7 +195,12 @@ export default async function AwardsPage({
                           className="award-card group flex flex-col gap-3 rounded-2xl p-5 h-full transition-all duration-300 hover:-translate-y-1"
                           style={{
                             backgroundColor: "#1b2d4a",
-                            border: "1px solid rgba(255,205,0,0.15)",
+                            border: award.golden_border
+                              ? "1.5px solid rgba(255,205,0,0.75)"
+                              : "1px solid rgba(255,205,0,0.15)",
+                            boxShadow: award.golden_border
+                              ? "0 0 16px rgba(255,205,0,0.15)"
+                              : undefined,
                           }}
                         >
                           <h3 className="text-base font-bold text-white leading-snug flex-1">

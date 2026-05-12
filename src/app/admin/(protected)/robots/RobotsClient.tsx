@@ -139,7 +139,13 @@ export default function RobotsAdminPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!await confirm({ title: "Delete robot", message: "Permanently delete this robot? This cannot be undone." })) return;
+    if (
+      !(await confirm({
+        title: "Delete robot",
+        message: "Permanently delete this robot? This cannot be undone.",
+      }))
+    )
+      return;
     const { error: err } = await supabase.from("robots").delete().eq("id", id);
     if (err) notify(err.message, true);
     else {

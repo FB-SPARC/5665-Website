@@ -93,6 +93,12 @@ export default function AwardsAdminPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const allCheckRef = useRef<HTMLInputElement>(null);
 
+  // streak callout
+  const [streakDescEn, setStreakDescEn] = useState("");
+  const [streakDescTr, setStreakDescTr] = useState("");
+  const [streakSaving, setStreakSaving] = useState(false);
+  const [streakDirty, setStreakDirty] = useState(false);
+
   // TBA
   const [showTBA, setShowTBA] = useState(false);
   const [tbaYear, setTbaYear] = useState(new Date().getFullYear());
@@ -117,9 +123,37 @@ export default function AwardsAdminPage() {
     setLoading(false);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const fetchStreakDesc = useCallback(async () => {
+    const { data } = await supabase
+      .from("site_settings")
+      .select("key, value_en")
+      .in("key", ["award_streak_desc_en", "award_streak_desc_tr"]);
+    const get = (k: string) => data?.find((d) => d.key === k)?.value_en ?? "";
+    setStreakDescEn(get("award_streak_desc_en"));
+    setStreakDescTr(get("award_streak_desc_tr"));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const saveStreakDesc = async () => {
+    setStreakSaving(true);
+    await Promise.all([
+      supabase.from("site_settings").upsert(
+        { key: "award_streak_desc_en", value_en: streakDescEn },
+        { onConflict: "key" },
+      ),
+      supabase.from("site_settings").upsert(
+        { key: "award_streak_desc_tr", value_en: streakDescTr },
+        { onConflict: "key" },
+      ),
+    ]);
+    setStreakSaving(false);
+    setStreakDirty(false);
+    notify("Streak callout saved.");
+  };
+
   useEffect(() => {
     fetchAwards();
-  }, [fetchAwards]);
+    fetchStreakDesc();
+  }, [fetchAwards, fetchStreakDesc]);
 
   useEffect(() => {
     if (allCheckRef.current) {
@@ -244,6 +278,26 @@ export default function AwardsAdminPage() {
     }
   };
 
+  const handleToggleGolden = async (award: Award) => {
+    setAwards((prev) =>
+      prev.map((a) =>
+        a.id === award.id ? { ...a, golden_border: !award.golden_border } : a,
+      ),
+    );
+    const { error: err } = await supabase
+      .from("awards")
+      .update({ golden_border: !award.golden_border })
+      .eq("id", award.id);
+    if (err) {
+      setAwards((prev) =>
+        prev.map((a) =>
+          a.id === award.id ? { ...a, golden_border: award.golden_border } : a,
+        ),
+      );
+      notify(err.message, true);
+    }
+  };
+
   const handleToggleHome = async (award: Award) => {
     if (award.home_order !== null) {
       const slot = award.home_order;
@@ -297,9 +351,7 @@ export default function AwardsAdminPage() {
         .eq("id", award.id);
       if (err) {
         setAwards((prev) =>
-          prev.map((a) =>
-            a.id === award.id ? { ...a, home_order: null } : a,
-          ),
+          prev.map((a) => (a.id === award.id ? { ...a, home_order: null } : a)),
         );
         notify(err.message, true);
       }
@@ -472,6 +524,45 @@ export default function AwardsAdminPage() {
           {success}
         </p>
       )}
+
+      {/* Streak callout editor */}
+      <div className="bg-white rounded-xl border border-gray-200 p-5 mb-6">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h2 className="text-sm font-semibold text-gray-900">🏆 Streak Callout Text</h2>
+            <p className="text-xs text-gray-400 mt-0.5">Shown as a banner on the public Awards page.</p>
+          </div>
+          <button
+            onClick={saveStreakDesc}
+            disabled={streakSaving || !streakDirty}
+            className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-gray-200 disabled:text-gray-400 rounded-lg transition-colors"
+          >
+            {streakSaving ? "Saving…" : "Save"}
+          </button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">English</label>
+            <textarea
+              rows={2}
+              value={streakDescEn}
+              onChange={(e) => { setStreakDescEn(e.target.value); setStreakDirty(true); }}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+              placeholder="We hold the 2nd longest consecutive event award streak in FRC history…"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">Turkish</label>
+            <textarea
+              rows={2}
+              value={streakDescTr}
+              onChange={(e) => { setStreakDescTr(e.target.value); setStreakDirty(true); }}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+              placeholder="FRC tarihinde en uzun ardışık etkinlik ödül serisinde 2. sıradayız…"
+            />
+          </div>
+        </div>
+      </div>
 
       {/* Select all across groups */}
       {selectMode && !loading && awards.length > 0 && (
@@ -857,6 +948,9 @@ export default function AwardsAdminPage() {
                             <th className="text-center px-4 py-2 text-xs text-gray-500 font-medium w-16">
                               Home
                             </th>
+                            <th className="text-center px-4 py-2 text-xs text-gray-500 font-medium w-16">
+                              Gold
+                            </th>
                             <th className="text-right px-4 py-2 text-xs text-gray-500 font-medium">
                               Actions
                             </th>
@@ -919,6 +1013,15 @@ export default function AwardsAdminPage() {
                                     ? award.home_order
                                     : "—"}
                                 </button>
+                              </td>
+                              <td className="px-4 py-3 text-center">
+                                <input
+                                  type="checkbox"
+                                  checked={award.golden_border}
+                                  onChange={() => handleToggleGolden(award)}
+                                  className="w-4 h-4 rounded accent-yellow-500"
+                                  title="Golden border on public card"
+                                />
                               </td>
                               <td className="px-4 py-3 text-right">
                                 <div className="flex justify-end gap-2">
