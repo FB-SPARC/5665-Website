@@ -1,36 +1,17 @@
 "use client";
 
-import { Component, useState, useRef, useEffect } from "react";
-import type { ReactNode } from "react";
-import { Document, Page, pdfjs } from "react-pdf";
-import "react-pdf/dist/Page/AnnotationLayer.css";
-import "react-pdf/dist/Page/TextLayer.css";
+import { useEffect, useRef, useState } from "react";
+import * as pdfjs from "pdfjs-dist";
+import type { RenderTask } from "pdfjs-dist";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
   import.meta.url,
 ).toString();
 
-// Catches synchronous errors thrown by PDF.js when the component unmounts
-// mid-render (e.g. locale switch). Without this, the crash propagates up and
-// kills the whole page.
-class PdfErrorBoundary extends Component<
-  { children: ReactNode; fallback: ReactNode },
-  { hasError: boolean }
-> {
-  state = { hasError: false };
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-  componentDidCatch() {}
-  render() {
-    return this.state.hasError ? this.props.fallback : this.props.children;
-  }
-}
-
 interface Props {
   title: string;
-  date: string; // already formatted for display
+  date: string;
   pdfUrl: string | null;
   openLabel: string;
 }
@@ -64,20 +45,55 @@ function ErrorPlaceholder() {
 
 export default function WeeklyCard({ title, date, pdfUrl, openLabel }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(400);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
 
-  // Measure card width on mount + resize
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      setWidth(entry.contentRect.width);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+    if (!pdfUrl) return;
+
+    let cancelled = false;
+    let renderTask: RenderTask | null = null;
+    const loadingTask = pdfjs.getDocument(pdfUrl);
+
+    loadingTask.promise
+      .then((pdf) => {
+        if (cancelled) return pdf.destroy();
+        return pdf.getPage(1).then((page) => {
+          if (cancelled) return;
+
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+
+          const containerWidth = containerRef.current?.clientWidth ?? 400;
+          const scale = containerWidth / page.getViewport({ scale: 1 }).width;
+          const viewport = page.getViewport({ scale });
+
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+
+          renderTask = page.render({ canvas, viewport });
+          return renderTask.promise;
+        });
+      })
+      .then(() => {
+        if (!cancelled) setLoaded(true);
+      })
+      .catch((err: unknown) => {
+        // Swallow cancellation — happens on unmount during locale switch
+        if (cancelled) return;
+        const name = (err as { name?: string })?.name;
+        if (name === "RenderingCancelledException") return;
+        setError(true);
+      });
+
+    return () => {
+      cancelled = true;
+      renderTask?.cancel();
+      // Destroy the loading task to disconnect the worker cleanly
+      loadingTask.destroy().catch(() => {});
+    };
+  }, [pdfUrl]);
 
   return (
     <a
@@ -95,10 +111,7 @@ export default function WeeklyCard({ title, date, pdfUrl, openLabel }: Props) {
       <div
         ref={containerRef}
         className="relative overflow-hidden"
-        style={{
-          aspectRatio: "1 / 1.414", // A4 ratio
-          backgroundColor: "#0e1a30",
-        }}
+        style={{ aspectRatio: "1 / 1.414", backgroundColor: "#0e1a30" }}
       >
         {!loaded && !error && (
           <div className="absolute inset-0 flex items-center justify-center">
@@ -109,24 +122,11 @@ export default function WeeklyCard({ title, date, pdfUrl, openLabel }: Props) {
         {error || !pdfUrl ? (
           <ErrorPlaceholder />
         ) : (
-          <PdfErrorBoundary fallback={<ErrorPlaceholder />}>
-            <Document
-              file={pdfUrl}
-              onLoadSuccess={() => setLoaded(true)}
-              onLoadError={() => setError(true)}
-              loading={null}
-              error={null}
-            >
-              <Page
-                pageNumber={1}
-                width={width || 400}
-                renderAnnotationLayer={false}
-                renderTextLayer={false}
-                onRenderSuccess={() => setLoaded(true)}
-                onRenderError={() => setError(true)}
-              />
-            </Document>
-          </PdfErrorBoundary>
+          <canvas
+            ref={canvasRef}
+            className="w-full h-full object-contain"
+            style={{ display: loaded ? "block" : "none" }}
+          />
         )}
 
         {/* Hover overlay */}
@@ -137,10 +137,7 @@ export default function WeeklyCard({ title, date, pdfUrl, openLabel }: Props) {
           >
             <span
               className="px-5 py-2 rounded-xl text-sm font-bold"
-              style={{
-                backgroundColor: "#FFCD00",
-                color: "#0e1a30",
-              }}
+              style={{ backgroundColor: "#FFCD00", color: "#0e1a30" }}
             >
               {openLabel}
             </span>
