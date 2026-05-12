@@ -148,7 +148,7 @@ export default async function ProjectsPage({
         style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
         <div className="max-w-7xl mx-auto">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-none">
+          <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl font-black leading-none">
             {t("title")}
           </h1>
         </div>

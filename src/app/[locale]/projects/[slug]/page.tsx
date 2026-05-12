@@ -96,7 +96,7 @@ export default async function ProjectDetailPage({
               className="w-12 h-1 rounded-full mb-5"
               style={{ backgroundColor: "#FFCD00" }}
             />
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+            <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">
               {title}
             </h1>
           </AnimateOnScroll>

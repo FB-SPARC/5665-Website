@@ -90,7 +90,7 @@ export default async function RobotDetailPage({
             >
               {robot.year}
             </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+            <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">
               {robot.name}
             </h1>
           </AnimateOnScroll>
@@ -132,7 +132,7 @@ export default async function RobotDetailPage({
                   className="w-8 h-1 rounded-full"
                   style={{ backgroundColor: "#FFCD00" }}
                 />
-                <h2 className="text-2xl sm:text-3xl font-extrabold">
+                <h2 className="display-title text-2xl sm:text-3xl font-black">
                   {t("gallery")}
                 </h2>
               </div>
@@ -164,7 +164,7 @@ export default async function RobotDetailPage({
                   className="w-8 h-1 rounded-full"
                   style={{ backgroundColor: "#FFCD00" }}
                 />
-                <h2 className="text-2xl sm:text-3xl font-extrabold">
+                <h2 className="display-title text-2xl sm:text-3xl font-black">
                   {t("specs")}
                 </h2>
               </div>

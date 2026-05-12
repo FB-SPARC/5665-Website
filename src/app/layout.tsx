@@ -23,6 +23,10 @@ export const metadata: Metadata = {
   description:
     "Fenerbahçe Doğuş SPARC Robotics – FRC Team 5665. Inspiring the next generation of engineers through robotics competition and STEM education.",
   metadataBase: new URL("https://sparc5665.com"),
+  icons: {
+    icon: "/images/sparc-logo.png",
+    apple: "/images/sparc-logo.png",
+  },
 };
 
 export default function RootLayout({

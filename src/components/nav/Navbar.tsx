@@ -7,7 +7,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import LocaleSwitcher from "./LocaleSwitcher";
 
-const LOGO_URL = "https://sparc5665.com/wp-content/uploads/2025/02/cropped-FB-SPARC-Logo-114x88.png";
+const LOGO_URL = "/images/sparc-logo.png";
 
 const NAV_LINKS = [
   { key: "home", href: "/" },

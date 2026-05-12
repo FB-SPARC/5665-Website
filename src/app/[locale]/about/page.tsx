@@ -4,9 +4,6 @@ import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import type { Metadata } from "next";
 import type { Program } from "@/types";
-
-export const revalidate = 3600;
-
 async function getAboutData() {
   "use cache";
   cacheLife("hours");
@@ -95,7 +92,7 @@ export default async function AboutPage({
         style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
         <div className="max-w-7xl mx-auto">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-none text-white">
+          <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl font-black leading-none text-white">
             {aboutTitle}
           </h1>
         </div>
@@ -157,7 +154,7 @@ export default async function AboutPage({
                   }}
                 >
                   <span
-                    className="text-4xl font-extrabold"
+                    className="display-title text-4xl font-black"
                     style={{ color: "#FFCD00" }}
                   >
                     {value}
@@ -177,7 +174,7 @@ export default async function AboutPage({
 
       {/* Values */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <h2 className="text-2xl font-bold mb-10">
+        <h2 className="display-title text-2xl font-black mb-10">
           {t("values_title")}
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
@@ -211,7 +208,7 @@ export default async function AboutPage({
         }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold mb-10">
+          <h2 className="display-title text-2xl font-black mb-10">
             {t("programs_title")}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">

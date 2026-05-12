@@ -124,8 +124,7 @@ export default async function HomePage({
       : "A robotics team inspiring the next generation of engineers.";
   const tagline = getHeroSetting(taglineKey) || taglineFallback;
   const imageSrc =
-    getHeroSetting("hero_image_url") ||
-    "https://sparc5665.com/wp-content/uploads/2025/02/9021A39C-2367-47A0-99DC-0DFEEFEB4430.jpg";
+    getHeroSetting("hero_image_url") || "/images/hero-bg.jpg";
 
   return (
     <>

@@ -83,7 +83,7 @@ export default function ProjectsTeaser({ projects, locale, viewAllLabel }: Props
     <section className="w-full py-24 px-4 section-dark section-shell">
       <div className="max-w-6xl mx-auto">
         <div className="flex items-baseline justify-between mb-12 flex-wrap gap-4">
-          <h2 className="text-xl font-bold text-white">
+          <h2 className="display-title text-xl font-black text-white">
             {locale === 'tr' ? 'Projelerimiz' : 'Our Projects'}
           </h2>
           <Link

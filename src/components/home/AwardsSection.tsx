@@ -23,7 +23,7 @@ export default function AwardsSection({ awards, locale, viewAllLabel }: Props) {
               >
                 {locale === "tr" ? "Başarılar" : "Achievements"}
               </p>
-              <h2 className="display-title text-3xl md:text-5xl text-white">
+              <h2 className="display-title text-3xl md:text-5xl font-black text-white">
                 {locale === "tr"
                   ? "Ödüller ve Tanınma"
                   : "Awards & Recognition"}
@@ -78,7 +78,7 @@ export default function AwardsSection({ awards, locale, viewAllLabel }: Props) {
                     }}
                   >
                     <span
-                      className="text-3xl font-black leading-none"
+                      className="display-title text-3xl font-black leading-none"
                       style={{ color: "#FFCD00" }}
                     >
                       {award.year}

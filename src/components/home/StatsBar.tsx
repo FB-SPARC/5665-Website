@@ -33,12 +33,13 @@ export default async function StatsBar() {
         {STATS.map((stat, i) => (
           <div
             key={stat.labelKey}
-            className="flex flex-col items-center text-center"
-            style={
-              i < STATS.length - 1
+            className="reveal-up flex flex-col items-center text-center"
+            style={{
+              animationDelay: `${i * 80}ms`,
+              ...(i < STATS.length - 1
                 ? { borderRight: "1px solid rgba(255,255,255,0.06)" }
-                : undefined
-            }
+                : {}),
+            }}
           >
             <span
               className="display-title text-5xl md:text-6xl leading-none mb-2 tabular-nums"

@@ -69,11 +69,11 @@ export default async function AwardsPage({
         style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
         <div className="max-w-5xl mx-auto flex flex-wrap items-end justify-between gap-6">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-none uppercase">
+          <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl font-black leading-none">
             {locale === "tr" ? "Ödüller" : "Awards"}
           </h1>
           <div className="flex items-baseline gap-2 pb-1">
-            <span className="text-5xl font-black tabular-nums" style={{ color: "#FFCD00" }}>
+            <span className="display-title text-5xl font-black tabular-nums" style={{ color: "#FFCD00" }}>
               {allAwards.length || 26}
             </span>
             <span className="text-sm" style={{ color: "#9CA3AF" }}>{t("total")}</span>
@@ -101,7 +101,7 @@ export default async function AwardsPage({
                 <AnimateOnScroll>
                   <div className="flex items-center gap-4 mb-8">
                     <span
-                      className="text-4xl md:text-5xl font-black leading-none"
+                      className="display-title text-4xl md:text-5xl font-black leading-none"
                       style={{ color: "#FFCD00" }}
                     >
                       {year}

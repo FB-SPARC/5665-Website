@@ -56,7 +56,7 @@ export default async function RobotsPage({
         style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
         <div className="max-w-7xl mx-auto flex flex-wrap items-baseline justify-between gap-4">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-none">
+          <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl font-black leading-none">
             {t("title")}
           </h1>
           {allRobots.length > 0 && (
@@ -98,7 +98,7 @@ export default async function RobotsPage({
                       </span>
                       {/* Visible year */}
                       <span
-                        className="relative text-5xl font-extrabold tracking-tight"
+                        className="display-title relative text-5xl font-black"
                         style={{ color: "#FFCD00" }}
                       >
                         {robot.year}

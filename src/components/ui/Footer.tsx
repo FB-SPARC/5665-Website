@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import Image from "next/image";
 
-const LOGO_URL = "https://sparc5665.com/wp-content/uploads/2025/02/cropped-FB-SPARC-Logo-114x88.png";
+const LOGO_URL = "/images/sparc-logo.png";
 
 interface Props {
   instagram?: string;

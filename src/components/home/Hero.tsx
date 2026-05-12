@@ -1,34 +1,37 @@
-'use client'
+"use client";
 
-import Image from 'next/image'
-import { useEffect, useRef } from 'react'
+import Image from "next/image";
+import { useEffect, useRef } from "react";
 
 interface Props {
-  tagline: string
-  imageSrc: string
+  tagline: string;
+  imageSrc: string;
 }
 
 export default function Hero({ tagline, imageSrc }: Props) {
-  const imgRef = useRef<HTMLDivElement>(null)
+  const imgRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const el = imgRef.current
-    if (!el) return
+    const el = imgRef.current;
+    if (!el) return;
     const onScroll = () => {
-      const y = window.scrollY * 0.35
-      el.style.transform = `translateY(${y}px)`
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+      const y = window.scrollY * 0.35;
+      el.style.transform = `translateY(${y}px)`;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <section
       className="relative flex flex-col items-center justify-center overflow-hidden"
-      style={{ minHeight: 'calc(100dvh - 4rem)' }}
+      style={{ minHeight: "calc(100dvh - 4rem)" }}
     >
       {/* Parallax background */}
-      <div ref={imgRef} className="absolute inset-0 scale-110 will-change-transform">
+      <div
+        ref={imgRef}
+        className="absolute inset-0 scale-110 will-change-transform"
+      >
         <Image
           src={imageSrc}
           alt="SPARC 5665 Team"
@@ -42,7 +45,7 @@ export default function Hero({ tagline, imageSrc }: Props) {
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(to bottom, rgba(7,11,21,0.45) 0%, rgba(10,15,30,0.35) 50%, rgba(7,11,21,0.75) 100%)',
+              "linear-gradient(to bottom, rgba(7,11,21,0.45) 0%, rgba(10,15,30,0.35) 50%, rgba(7,11,21,0.75) 100%)",
           }}
         />
       </div>
@@ -51,24 +54,23 @@ export default function Hero({ tagline, imageSrc }: Props) {
       <div className="relative z-10 text-center px-4 max-w-6xl mx-auto">
         <p
           className="display-eyebrow reveal-up text-sm md:text-base font-semibold mb-6 tracking-[0.3em]"
-          style={{ color: '#FFCD00', animationDelay: '0ms' }}
+          style={{ color: "#FFCD00", animationDelay: "0ms" }}
         >
           FRC Team 5665
         </p>
 
         <h1
-          className="reveal-up font-black uppercase leading-none tracking-tight mb-6"
+          className="display-title reveal-up font-black leading-none mb-6"
           style={{
-            fontFamily: 'var(--font-oswald), Impact, sans-serif',
-            fontSize: 'clamp(2.8rem, 9vw, 9rem)',
-            animationDelay: '80ms',
+            fontSize: "clamp(2.8rem, 9vw, 9rem)",
+            animationDelay: "80ms",
           }}
         >
-          <span className="block" style={{ paddingBottom: '0.22em' }}>
+          <span className="block" style={{ paddingBottom: "0.22em" }}>
             <span className="text-white">FENERBAHÇE DOĞUŞ</span>
           </span>
           <span className="block">
-            <span style={{ color: '#FFCD00' }}>SPARC</span>
+            <span style={{ color: "#FFCD00" }}>SPARC</span>
             <span className="text-white"> 5665</span>
           </span>
         </h1>
@@ -76,17 +78,17 @@ export default function Hero({ tagline, imageSrc }: Props) {
         <div
           className="reveal-up mx-auto mb-6"
           style={{
-            width: '80px',
-            height: '3px',
-            backgroundColor: '#FFCD00',
-            borderRadius: '2px',
-            animationDelay: '160ms',
+            width: "80px",
+            height: "3px",
+            backgroundColor: "#FFCD00",
+            borderRadius: "2px",
+            animationDelay: "160ms",
           }}
         />
 
         <p
           className="reveal-up text-base md:text-xl font-light max-w-2xl mx-auto"
-          style={{ color: '#D4DAE7', animationDelay: '220ms' }}
+          style={{ color: "#D4DAE7", animationDelay: "220ms" }}
         >
           {tagline}
         </p>
@@ -95,7 +97,7 @@ export default function Hero({ tagline, imageSrc }: Props) {
       {/* Scroll indicator */}
       <div
         className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
-        style={{ animation: 'hero-float 1.8s ease-in-out infinite' }}
+        style={{ animation: "hero-float 1.8s ease-in-out infinite" }}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -116,8 +118,8 @@ export default function Hero({ tagline, imageSrc }: Props) {
       {/* Yellow bottom line */}
       <div
         className="absolute bottom-0 left-0 right-0"
-        style={{ height: '2px', backgroundColor: '#FFCD00', opacity: 0.5 }}
+        style={{ height: "2px", backgroundColor: "#FFCD00", opacity: 0.5 }}
       />
     </section>
-  )
+  );
 }

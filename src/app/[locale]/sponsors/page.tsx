@@ -166,7 +166,7 @@ export default async function SponsorsPage({
         style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
         <div className="max-w-7xl mx-auto">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-none">
+          <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl font-black leading-none">
             {t("title")}
           </h1>
         </div>
@@ -183,7 +183,7 @@ export default async function SponsorsPage({
                     className="w-8 h-1 rounded-full"
                     style={{ backgroundColor: "#FFCD00" }}
                   />
-                  <h2 className="text-2xl sm:text-3xl font-extrabold">
+                  <h2 className="display-title text-2xl sm:text-3xl font-black">
                     {tierLabels[tier]}
                   </h2>
                   <span
@@ -236,7 +236,7 @@ export default async function SponsorsPage({
                 }}
               />
               <div className="flex flex-col gap-3 relative z-10 max-w-lg">
-                <h2 className="text-3xl sm:text-4xl font-extrabold">
+                <h2 className="display-title text-3xl sm:text-4xl font-black">
                   {ctaTitle}
                 </h2>
                 <p className="text-base leading-7" style={{ color: "#9CA3AF" }}>

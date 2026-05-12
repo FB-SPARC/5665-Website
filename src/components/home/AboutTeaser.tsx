@@ -19,7 +19,7 @@ export default function AboutTeaser({ title, body }: Props) {
       <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
         <AnimateOnScroll direction="left">
           <div className="flex flex-col gap-6">
-            <h2 className="text-4xl md:text-5xl font-black text-white leading-tight">
+            <h2 className="display-title text-4xl md:text-5xl font-black text-white leading-tight">
               {title}
             </h2>
             <p className="text-base md:text-lg leading-relaxed" style={{ color: "#D4DAE7" }}>
@@ -48,7 +48,7 @@ export default function AboutTeaser({ title, body }: Props) {
           <div className="grid grid-cols-2 gap-x-10 gap-y-8">
             {STATS.map(({ label, value }) => (
               <div key={label} className="flex flex-col gap-1.5">
-                <span className="text-4xl md:text-5xl font-black text-white leading-none tabular-nums">
+                <span className="display-title text-4xl md:text-5xl font-black text-white leading-none tabular-nums">
                   {value}
                 </span>
                 <span

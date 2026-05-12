@@ -55,7 +55,7 @@ function SponsorItem({ sponsor }: { sponsor: Sponsor }) {
 
 const SectionHeader = ({ title }: { title: string }) => (
   <div className="mb-10">
-    <h2 className="text-xl font-bold text-white">{title}</h2>
+    <h2 className="display-title text-xl font-black text-white">{title}</h2>
   </div>
 );
 

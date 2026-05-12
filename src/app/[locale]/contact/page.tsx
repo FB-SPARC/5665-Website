@@ -3,9 +3,6 @@ import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import type { Metadata } from "next";
-
-export const revalidate = 3600;
-
 async function getContactSettings() {
   "use cache";
   cacheLife("hours");
@@ -164,7 +161,7 @@ export default async function ContactPage({
               className="w-16 h-1 rounded-full mb-6"
               style={{ backgroundColor: "#FFCD00" }}
             />
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-none">
+            <h1 className="display-title text-5xl sm:text-6xl lg:text-7xl font-black leading-none">
               {t("title")}
             </h1>
           </AnimateOnScroll>
