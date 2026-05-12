@@ -483,6 +483,7 @@ export default function SponsorsAdminPage() {
                     {tierItems.length !== 1 ? "s" : ""}
                   </span>
                 </div>
+                <div className="overflow-x-auto">
                 <DndContext
                   sensors={sensors}
                   onDragEnd={(e) => handleDragEnd(tierItems, e)}
@@ -577,6 +578,7 @@ export default function SponsorsAdminPage() {
                     </table>
                   </SortableContext>
                 </DndContext>
+                </div>
               </div>
             );
           })}

@@ -935,6 +935,7 @@ export default function AwardsAdminPage() {
                       {yearItems.length !== 1 ? "s" : ""}
                     </span>
                   </div>
+                  <div className="overflow-x-auto">
                   <DndContext
                     sensors={sensors}
                     onDragEnd={(e) => handleDragEnd(yearItems, e)}
@@ -1063,6 +1064,7 @@ export default function AwardsAdminPage() {
                       </table>
                     </SortableContext>
                   </DndContext>
+                  </div>
                 </div>
               );
             })}

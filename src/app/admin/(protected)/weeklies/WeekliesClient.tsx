@@ -432,6 +432,7 @@ export default function WeekliesAdminPage() {
             </div>
           )}
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="overflow-x-auto">
           <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
             <SortableContext
               items={weeklies.map((w) => w.id)}
@@ -541,6 +542,7 @@ export default function WeekliesAdminPage() {
               </table>
             </SortableContext>
           </DndContext>
+          </div>
         </div>
         </>
       )}

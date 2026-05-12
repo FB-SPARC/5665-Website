@@ -522,6 +522,7 @@ export default function ResourcesAdminPage() {
                     {CATEGORY_LABELS[cat]}
                   </h2>
                 </div>
+                <div className="overflow-x-auto">
                 <DndContext
                   sensors={sensors}
                   onDragEnd={(e) => handleDragEnd(items, e)}
@@ -635,6 +636,7 @@ export default function ResourcesAdminPage() {
                     </table>
                   </SortableContext>
                 </DndContext>
+                </div>
               </div>
             ),
           )}

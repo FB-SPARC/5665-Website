@@ -511,6 +511,7 @@ export default function TeamAdminPage() {
                     {group.length}
                   </span>
                 </div>
+                <div className="overflow-x-auto">
                 <DndContext
                   sensors={sensors}
                   onDragEnd={(e) => handleGroupDragEnd(e, group)}
@@ -628,6 +629,7 @@ export default function TeamAdminPage() {
                     </table>
                   </SortableContext>
                 </DndContext>
+                </div>
               </div>
             ),
           )}

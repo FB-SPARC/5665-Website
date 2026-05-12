@@ -412,6 +412,7 @@ export default function ValuesAdminPage() {
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="overflow-x-auto">
           <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
             <SortableContext
               items={values.map((v) => v.id)}
@@ -505,6 +506,7 @@ export default function ValuesAdminPage() {
               </table>
             </SortableContext>
           </DndContext>
+          </div>
         </div>
       )}
       {modal}
