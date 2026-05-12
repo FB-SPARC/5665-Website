@@ -18,6 +18,7 @@ export default function AdminSidebar() {
   const [publishResult, setPublishResult] = useState<"ok" | "error" | null>(
     null,
   );
+  const [showPublishTip, setShowPublishTip] = useState(false);
 
   const handlePublish = useCallback(async () => {
     setPublishing(true);
@@ -147,73 +148,101 @@ export default function AdminSidebar() {
 
       {/* User + Sign Out */}
       <div className="px-4 py-4 border-t border-gray-200 space-y-2">
-        <button
-          onClick={handlePublish}
-          disabled={publishing}
-          className={`w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border transition-colors disabled:opacity-60 ${
-            publishResult === "ok"
-              ? "bg-green-50 border-green-200 text-green-700"
-              : publishResult === "error"
-                ? "bg-red-50 border-red-200 text-red-700"
-                : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
-          }`}
-        >
-          {publishing ? (
-            <>
-              <svg
-                className="animate-spin"
-                xmlns="http://www.w3.org/2000/svg"
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-              </svg>
-              Publishing…
-            </>
-          ) : publishResult === "ok" ? (
-            <>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-              Published!
-            </>
-          ) : publishResult === "error" ? (
-            "Failed — retry?"
-          ) : (
-            <>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-              Publish Changes
-            </>
-          )}
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={handlePublish}
+            disabled={publishing}
+            className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border transition-colors disabled:opacity-60 ${
+              publishResult === "ok"
+                ? "bg-green-50 border-green-200 text-green-700"
+                : publishResult === "error"
+                  ? "bg-red-50 border-red-200 text-red-700"
+                  : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+            }`}
+          >
+            {publishing ? (
+              <>
+                <svg
+                  className="animate-spin"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                </svg>
+                Publishing…
+              </>
+            ) : publishResult === "ok" ? (
+              <>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                Published!
+              </>
+            ) : publishResult === "error" ? (
+              "Failed — retry?"
+            ) : (
+              <>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+                Publish Changes
+              </>
+            )}
+          </button>
+
+          {/* Info tooltip */}
+          <div
+            className="relative shrink-0"
+            onMouseEnter={() => setShowPublishTip(true)}
+            onMouseLeave={() => setShowPublishTip(false)}
+          >
+            <button
+              tabIndex={-1}
+              className="w-7 h-[34px] flex items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-colors text-xs font-bold"
+            >
+              ?
+            </button>
+            {showPublishTip && (
+              <div className="absolute bottom-full right-0 mb-2 w-60 bg-gray-900 text-white text-xs rounded-xl p-3.5 shadow-xl z-50 pointer-events-none leading-relaxed">
+                <p className="font-semibold mb-1">Publish Changes</p>
+                <p className="text-gray-300">
+                  Clears the site cache so your latest edits appear on the
+                  public site. Run this after saving any content — nothing goes
+                  live until you publish.
+                </p>
+                {/* Caret */}
+                <div className="absolute top-full right-3 border-4 border-transparent border-t-gray-900" />
+              </div>
+            )}
+          </div>
+        </div>
         <p className="text-xs text-gray-500 truncate">{email}</p>
         <button
           onClick={handleSignOut}
