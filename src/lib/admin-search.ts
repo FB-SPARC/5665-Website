@@ -20,6 +20,7 @@ export const SEARCH_INDEX: SearchItem[] = [
   { href: "/admin/awards",     label: "Awards",     icon: "🏆", keywords: "trophy prize win achievement" },
   { href: "/admin/weeklies",   label: "Weeklies",   icon: "📄", keywords: "weekly update pdf bulletin newsletter" },
   { href: "/admin/settings",   label: "Settings",   icon: "⚙", keywords: "config site" },
+  { href: "/admin/help",       label: "Help",       icon: "?", keywords: "guide docs reference how to" },
 
   // ── Settings sections ──────────────────────────────────────────────────────
   {
