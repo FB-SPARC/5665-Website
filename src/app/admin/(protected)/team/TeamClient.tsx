@@ -225,13 +225,25 @@ export default function TeamAdminPage() {
     setShowForm(false);
   };
 
-  const handleDragEnd = async (event: DragEndEvent) => {
+  const mentors = members.filter((m) => m.is_mentor);
+  const students = members.filter((m) => !m.is_mentor);
+
+  const handleGroupDragEnd = async (
+    event: DragEndEvent,
+    group: TeamMember[],
+  ) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
-    const oldIdx = members.findIndex((m) => m.id === active.id);
-    const newIdx = members.findIndex((m) => m.id === over.id);
-    const reordered = arrayMove(members, oldIdx, newIdx);
-    setMembers(reordered);
+    const oldIdx = group.findIndex((m) => m.id === active.id);
+    const newIdx = group.findIndex((m) => m.id === over.id);
+    const reordered = arrayMove(group, oldIdx, newIdx);
+    // Rebuild flat members list preserving the other group's order
+    const otherGroup = members.filter((m) => !group.some((g) => g.id === m.id));
+    setMembers(
+      group[0]?.is_mentor
+        ? [...reordered, ...otherGroup]
+        : [...otherGroup, ...reordered],
+    );
     await saveOrder(supabase, "team_members", reordered);
   };
 
@@ -434,140 +446,186 @@ export default function TeamAdminPage() {
         </div>
       )}
 
-      {/* Table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        {loading ? (
-          <div className="p-8 text-center text-gray-500 text-sm">Loading…</div>
-        ) : members.length === 0 ? (
-          <div className="p-8 text-center text-gray-500 text-sm">
-            No team members yet.
-          </div>
-        ) : (
-          <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-            <SortableContext
-              items={members.map((m) => m.id)}
-              strategy={verticalListSortingStrategy}
-            >
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50">
-                    <th className="w-8" />
-                    {selectMode && (
-                      <th className="px-4 py-3 w-10">
-                        <input
-                          ref={allCheckRef}
-                          type="checkbox"
-                          checked={
-                            selected.size === members.length &&
-                            members.length > 0
-                          }
-                          onChange={toggleAll}
-                          className="w-4 h-4 text-blue-600 rounded"
-                        />
-                      </th>
-                    )}
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                      Photo
-                    </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                      Name
-                    </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                      Role (EN)
-                    </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                      Role (TR)
-                    </th>
-                    <th className="text-center px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                      Mentor
-                    </th>
-                    <th className="text-center px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                      Active
-                    </th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {members.map((m) => (
-                    <SortableRow
-                      key={m.id}
-                      id={m.id}
-                      className={selected.has(m.id) ? "bg-blue-50" : ""}
-                    >
-                      {selectMode && (
-                        <td className="px-4 py-3">
-                          <input
-                            type="checkbox"
-                            checked={selected.has(m.id)}
-                            onChange={() => toggleSelect(m.id)}
-                            className="w-4 h-4 text-blue-600 rounded"
-                          />
-                        </td>
-                      )}
-                      <td className="px-4 py-3">
-                        {m.photo_url ? (
-                          <div className="w-9 h-9 relative rounded-full overflow-hidden">
-                            <Image
-                              src={m.photo_url}
-                              alt={m.name}
-                              fill
-                              className="object-cover"
-                              unoptimized
-                            />
-                          </div>
-                        ) : (
-                          <div className="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 text-xs font-bold">
-                            {m.name[0]}
-                          </div>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-gray-900 font-medium">
-                        {m.name}
-                      </td>
-                      <td className="px-4 py-3 text-gray-600">{m.role_en}</td>
-                      <td className="px-4 py-3 text-gray-600">{m.role_tr}</td>
-                      <td className="px-4 py-3 text-center">
-                        <button
-                          onClick={() => handleToggle(m, "is_mentor")}
-                          className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${m.is_mentor ? "bg-purple-100 text-purple-700" : "bg-gray-100 text-gray-500"}`}
-                        >
-                          {m.is_mentor ? "Mentor" : "Member"}
-                        </button>
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <button
-                          onClick={() => handleToggle(m, "is_active")}
-                          className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${m.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}
-                        >
-                          {m.is_active ? "Active" : "Inactive"}
-                        </button>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex justify-end gap-2">
-                          <button
-                            onClick={() => startEdit(m)}
-                            className="px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50 rounded-lg"
+      {/* Tables */}
+      {loading ? (
+        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500 text-sm">
+          Loading…
+        </div>
+      ) : members.length === 0 ? (
+        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500 text-sm">
+          No team members yet.
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {selectMode && members.length > 0 && (
+            <div className="flex items-center gap-3 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg">
+              <input
+                ref={allCheckRef}
+                type="checkbox"
+                checked={selected.size === members.length && members.length > 0}
+                onChange={toggleAll}
+                className="w-4 h-4 text-blue-600 rounded"
+              />
+              <span className="text-sm text-gray-500">Select all members</span>
+            </div>
+          )}
+
+          {(
+            [
+              { group: mentors, label: "Mentors", accent: "purple" },
+              { group: students, label: "Students", accent: "gray" },
+            ] as const
+          ).map(({ group, label, accent }) =>
+            group.length === 0 ? null : (
+              <div
+                key={label}
+                className="bg-white rounded-xl border border-gray-200 overflow-hidden"
+              >
+                {/* Group header */}
+                <div
+                  className={`px-4 py-2.5 border-b border-gray-100 flex items-center gap-2 ${
+                    accent === "purple" ? "bg-purple-50" : "bg-gray-50"
+                  }`}
+                >
+                  <span
+                    className={`text-xs font-semibold uppercase tracking-wide ${
+                      accent === "purple" ? "text-purple-700" : "text-gray-600"
+                    }`}
+                  >
+                    {label}
+                  </span>
+                  <span
+                    className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                      accent === "purple"
+                        ? "bg-purple-100 text-purple-700"
+                        : "bg-gray-200 text-gray-600"
+                    }`}
+                  >
+                    {group.length}
+                  </span>
+                </div>
+                <DndContext
+                  sensors={sensors}
+                  onDragEnd={(e) => handleGroupDragEnd(e, group)}
+                >
+                  <SortableContext
+                    items={group.map((m) => m.id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-gray-200 bg-gray-50">
+                          <th className="w-8" />
+                          {selectMode && <th className="px-4 py-2 w-10" />}
+                          <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                            Photo
+                          </th>
+                          <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                            Name
+                          </th>
+                          <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                            Role (EN)
+                          </th>
+                          <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                            Role (TR)
+                          </th>
+                          <th className="text-center px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                            Mentor
+                          </th>
+                          <th className="text-center px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                            Active
+                          </th>
+                          <th className="text-right px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                            Actions
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {group.map((m) => (
+                          <SortableRow
+                            key={m.id}
+                            id={m.id}
+                            className={selected.has(m.id) ? "bg-blue-50" : ""}
                           >
-                            Edit
-                          </button>
-                          <button
-                            onClick={() => handleDelete(m.id)}
-                            className="px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </SortableRow>
-                  ))}
-                </tbody>
-              </table>
-            </SortableContext>
-          </DndContext>
-        )}
-      </div>
+                            {selectMode && (
+                              <td className="px-4 py-3">
+                                <input
+                                  type="checkbox"
+                                  checked={selected.has(m.id)}
+                                  onChange={() => toggleSelect(m.id)}
+                                  className="w-4 h-4 text-blue-600 rounded"
+                                />
+                              </td>
+                            )}
+                            <td className="px-4 py-3">
+                              {m.photo_url ? (
+                                <div className="w-9 h-9 relative rounded-full overflow-hidden">
+                                  <Image
+                                    src={m.photo_url}
+                                    alt={m.name}
+                                    fill
+                                    className="object-cover"
+                                    unoptimized
+                                  />
+                                </div>
+                              ) : (
+                                <div className="w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 text-xs font-bold">
+                                  {m.name[0]}
+                                </div>
+                              )}
+                            </td>
+                            <td className="px-4 py-3 text-gray-900 font-medium">
+                              {m.name}
+                            </td>
+                            <td className="px-4 py-3 text-gray-600">
+                              {m.role_en}
+                            </td>
+                            <td className="px-4 py-3 text-gray-600">
+                              {m.role_tr}
+                            </td>
+                            <td className="px-4 py-3 text-center">
+                              <button
+                                onClick={() => handleToggle(m, "is_mentor")}
+                                className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${m.is_mentor ? "bg-purple-100 text-purple-700" : "bg-gray-100 text-gray-500"}`}
+                              >
+                                {m.is_mentor ? "Mentor" : "Member"}
+                              </button>
+                            </td>
+                            <td className="px-4 py-3 text-center">
+                              <button
+                                onClick={() => handleToggle(m, "is_active")}
+                                className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${m.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}
+                              >
+                                {m.is_active ? "Active" : "Inactive"}
+                              </button>
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              <div className="flex justify-end gap-2">
+                                <button
+                                  onClick={() => startEdit(m)}
+                                  className="px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50 rounded-lg"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  onClick={() => handleDelete(m.id)}
+                                  className="px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg"
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </td>
+                          </SortableRow>
+                        ))}
+                      </tbody>
+                    </table>
+                  </SortableContext>
+                </DndContext>
+              </div>
+            ),
+          )}
+        </div>
+      )}
       {modal}
     </div>
   );

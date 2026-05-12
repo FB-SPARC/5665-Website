@@ -17,12 +17,17 @@ async function getHomeData() {
   const supabase = createPublicClient();
   const [countdownRes, projectsRes, sponsorsRes, settingsRes, awardsRes] =
     await Promise.all([
-      supabase.from("countdown").select("*").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+      supabase
+        .from("countdown")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
       supabase
         .from("projects")
         .select("*")
         .eq("is_active", true)
-        .order("created_at", { ascending: false })
+        .order("display_order")
         .limit(6),
       supabase
         .from("sponsors")
@@ -101,7 +106,11 @@ async function HomeDynamic({ locale }: { locale: string }) {
         locale={locale}
         viewAllLabel={t("awards_view_all")}
       />
-      <AboutTeaser title={t("about_teaser_title")} body={aboutBody} stats={aboutStats} />
+      <AboutTeaser
+        title={t("about_teaser_title")}
+        body={aboutBody}
+        stats={aboutStats}
+      />
       <ProjectsTeaser
         projects={projects}
         locale={locale}
@@ -123,7 +132,11 @@ async function getHeroSettings() {
     .from("site_settings")
     .select("key, value_en, value_tr")
     .in("key", ["hero_tagline_en", "hero_tagline_tr", "hero_image_url"]);
-  return (data ?? []) as { key: string; value_en: string | null; value_tr: string | null }[];
+  return (data ?? []) as {
+    key: string;
+    value_en: string | null;
+    value_tr: string | null;
+  }[];
 }
 
 export default async function HomePage({
@@ -148,8 +161,7 @@ export default async function HomePage({
       ? "Geleceğin mühendislerini yetiştiren bir robotik takımı."
       : "A robotics team inspiring the next generation of engineers.";
   const tagline = getHeroSetting(taglineKey) || taglineFallback;
-  const imageSrc =
-    getHeroSetting("hero_image_url") || "/images/hero-bg.jpg";
+  const imageSrc = getHeroSetting("hero_image_url") || "/images/hero-bg.jpg";
 
   return (
     <>

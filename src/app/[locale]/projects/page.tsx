@@ -15,7 +15,7 @@ async function getProjects() {
     .from("projects")
     .select("*")
     .eq("is_active", true)
-    .order("created_at", { ascending: false });
+    .order("display_order");
   return (data ?? []) as Project[];
 }
 
