@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { createClient } from "@/lib/supabase-browser";
 import PdfUpload from "@/components/admin/PdfUpload";
 import { useConfirm } from "@/hooks/useConfirm";
@@ -56,6 +56,9 @@ export default function WeekliesAdminPage() {
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [selectMode, setSelectMode] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const allCheckRef = useRef<HTMLInputElement>(null);
 
   const fetchWeeklies = useCallback(async () => {
     setLoading(true);
@@ -66,12 +69,69 @@ export default function WeekliesAdminPage() {
       .order("week_date", { ascending: false });
     if (err) setError(err.message);
     else setWeeklies(data ?? []);
+    setSelected(new Set());
     setLoading(false);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     fetchWeeklies();
   }, [fetchWeeklies]);
+
+  useEffect(() => {
+    if (allCheckRef.current) {
+      allCheckRef.current.indeterminate =
+        selected.size > 0 && selected.size < weeklies.length;
+    }
+  }, [selected, weeklies.length]);
+
+  const toggleSelect = (id: string) =>
+    setSelected((prev) => {
+      const n = new Set(prev);
+      n.has(id) ? n.delete(id) : n.add(id);
+      return n;
+    });
+
+  const toggleAll = () =>
+    setSelected(
+      selected.size === weeklies.length
+        ? new Set()
+        : new Set(weeklies.map((w) => w.id)),
+    );
+
+  const bulkSetActive = async (val: boolean) => {
+    const ids = [...selected];
+    const { error: err } = await supabase
+      .from("weeklies")
+      .update({ is_active: val })
+      .in("id", ids);
+    if (err) notify(err.message, true);
+    else {
+      notify(
+        `${ids.length} edition${ids.length !== 1 ? "s" : ""} ${val ? "activated" : "deactivated"}.`,
+      );
+      fetchWeeklies();
+    }
+  };
+
+  const bulkDelete = async () => {
+    const ids = [...selected];
+    if (
+      !(await confirm({
+        title: "Delete weeklies",
+        message: `Permanently delete ${ids.length} selected edition${ids.length !== 1 ? "s" : ""}? This cannot be undone.`,
+      }))
+    )
+      return;
+    const { error: err } = await supabase
+      .from("weeklies")
+      .delete()
+      .in("id", ids);
+    if (err) notify(err.message, true);
+    else {
+      notify(`Deleted ${ids.length} edition${ids.length !== 1 ? "s" : ""}.`);
+      fetchWeeklies();
+    }
+  };
 
   const notify = (msg: string, isError = false) => {
     if (isError) setError(msg);
@@ -188,16 +248,27 @@ export default function WeekliesAdminPage() {
             Weekly newspaper editions shown on the public Weekly page.
           </p>
         </div>
-        <button
-          onClick={() => {
-            resetForm();
-            setForm((f) => ({ ...f, display_order: weeklies.length }));
-            setShowForm(true);
-          }}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg"
-        >
-          + Add Weekly
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={() => {
+              if (selectMode) setSelected(new Set());
+              setSelectMode((s) => !s);
+            }}
+            className={`px-3 py-2 text-sm font-medium rounded-lg border ${selectMode ? "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200" : "text-gray-600 border-gray-200 hover:bg-gray-50"}`}
+          >
+            {selectMode ? "Done" : "Select"}
+          </button>
+          <button
+            onClick={() => {
+              resetForm();
+              setForm((f) => ({ ...f, display_order: weeklies.length }));
+              setShowForm(true);
+            }}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg"
+          >
+            + Add Weekly
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -209,6 +280,42 @@ export default function WeekliesAdminPage() {
         <p className="mb-4 text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-4 py-2">
           {success}
         </p>
+      )}
+
+      {selected.size > 0 && (
+        <div className="flex items-center gap-3 mb-4 px-4 py-2.5 bg-blue-50 border border-blue-200 rounded-lg">
+          <span className="text-sm font-medium text-blue-700">
+            {selected.size} selected
+          </span>
+          <div className="h-4 w-px bg-blue-200" />
+          <button
+            onClick={() => bulkSetActive(true)}
+            className="text-xs font-medium text-green-700 hover:text-green-900"
+          >
+            Activate
+          </button>
+          <button
+            onClick={() => bulkSetActive(false)}
+            className="text-xs font-medium text-gray-600 hover:text-gray-900"
+          >
+            Deactivate
+          </button>
+          <button
+            onClick={bulkDelete}
+            className="text-xs font-medium text-red-600 hover:text-red-800"
+          >
+            Delete
+          </button>
+          <button
+            onClick={() => {
+              setSelectMode(false);
+              setSelected(new Set());
+            }}
+            className="text-xs text-gray-400 hover:text-gray-600 ml-auto"
+          >
+            Clear
+          </button>
+        </div>
       )}
 
       {showForm && (
@@ -309,6 +416,21 @@ export default function WeekliesAdminPage() {
           No weekly updates yet.
         </div>
       ) : (
+        <>
+          {selectMode && weeklies.length > 0 && (
+            <div className="flex items-center gap-2 mb-3 px-1">
+              <input
+                ref={allCheckRef}
+                type="checkbox"
+                checked={selected.size === weeklies.length && weeklies.length > 0}
+                onChange={toggleAll}
+                className="w-4 h-4 text-blue-600 rounded"
+              />
+              <span className="text-xs text-gray-500">
+                Select all ({weeklies.length})
+              </span>
+            </div>
+          )}
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
             <SortableContext
@@ -319,6 +441,7 @@ export default function WeekliesAdminPage() {
                 <thead>
                   <tr className="border-b border-gray-200 bg-gray-50">
                     <th className="w-8" />
+                    {selectMode && <th className="px-4 py-3 w-10" />}
                     <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wide">
                       Title
                     </th>
@@ -338,7 +461,17 @@ export default function WeekliesAdminPage() {
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {weeklies.map((w) => (
-                    <SortableRow key={w.id} id={w.id}>
+                    <SortableRow key={w.id} id={w.id} className={selected.has(w.id) ? "bg-blue-50" : ""}>
+                      {selectMode && (
+                        <td className="px-4 py-3">
+                          <input
+                            type="checkbox"
+                            checked={selected.has(w.id)}
+                            onChange={() => toggleSelect(w.id)}
+                            className="w-4 h-4 text-blue-600 rounded"
+                          />
+                        </td>
+                      )}
                       <td className="px-4 py-3">
                         <p className="font-medium text-gray-900 truncate max-w-[180px]">
                           {w.title_en}
@@ -409,6 +542,7 @@ export default function WeekliesAdminPage() {
             </SortableContext>
           </DndContext>
         </div>
+        </>
       )}
       {modal}
     </div>

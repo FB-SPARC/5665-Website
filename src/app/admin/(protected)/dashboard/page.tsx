@@ -13,6 +13,7 @@ type Stats = {
   programCount: number;
   valueCount: number;
   awardCount: number;
+  weeklyCount: number;
   countdown: { title_en: string; target_date: string } | null;
 };
 
@@ -39,6 +40,7 @@ export default function DashboardPage() {
       getCount("programs"),
       getCount("about_values"),
       getCount("awards"),
+      getCount("weeklies"),
       supabase
         .from("countdown")
         .select("title_en, target_date")
@@ -55,6 +57,7 @@ export default function DashboardPage() {
         programCount,
         valueCount,
         awardCount,
+        weeklyCount,
         countdown,
       ]) => {
         setData({
@@ -66,6 +69,7 @@ export default function DashboardPage() {
           programCount,
           valueCount,
           awardCount,
+          weeklyCount,
           countdown,
         });
         setLoading(false);
@@ -131,6 +135,13 @@ export default function DashboardPage() {
           icon: "✅",
           accent: "#22c55e",
         },
+        {
+          href: "/admin/weeklies",
+          label: "Weeklies",
+          count: data.weeklyCount,
+          icon: "📰",
+          accent: "#64748b",
+        },
       ]
     : [];
 
@@ -144,6 +155,7 @@ export default function DashboardPage() {
     { href: "/admin/resources", label: "Resources", icon: "🔗" },
     { href: "/admin/programs", label: "Programs", icon: "🚀" },
     { href: "/admin/values", label: "Values", icon: "✅" },
+    { href: "/admin/weeklies", label: "Weeklies", icon: "📰" },
     { href: "/admin/settings", label: "Settings", icon: "⚙" },
   ];
 
@@ -253,7 +265,7 @@ export default function DashboardPage() {
             <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
               Content
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-3">
               {stats.map(({ href, label, count, icon, accent }) => (
                 <Link
                   key={href}
