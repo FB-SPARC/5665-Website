@@ -52,24 +52,17 @@ export default function Hero({ tagline, imageSrc }: Props) {
 
       {/* Content */}
       <div className="relative z-10 text-center px-4 max-w-6xl mx-auto">
-        <p
-          className="display-eyebrow reveal-up text-sm md:text-base font-semibold mb-6 tracking-[0.3em]"
-          style={{ color: "#FFCD00", animationDelay: "0ms" }}
-        >
-          FRC Team 5665
-        </p>
-
         <h1
           className="display-title reveal-up font-black leading-none mb-6"
           style={{
-            fontSize: "clamp(2.8rem, 9vw, 9rem)",
-            animationDelay: "80ms",
+            fontSize: "clamp(2.2rem, 5.8vw, 7rem)",
+            animationDelay: "0ms",
           }}
         >
-          <span className="block" style={{ paddingBottom: "0.22em" }}>
+          <span className="block whitespace-nowrap" style={{ paddingBottom: "0.22em" }}>
             <span className="text-white">FENERBAHÇE DOĞUŞ</span>
           </span>
-          <span className="block">
+          <span className="block whitespace-nowrap">
             <span style={{ color: "#FFCD00" }}>SPARC</span>
             <span className="text-white"> 5665</span>
           </span>
@@ -82,13 +75,13 @@ export default function Hero({ tagline, imageSrc }: Props) {
             height: "3px",
             backgroundColor: "#FFCD00",
             borderRadius: "2px",
-            animationDelay: "160ms",
+            animationDelay: "80ms",
           }}
         />
 
         <p
           className="reveal-up text-base md:text-xl font-light max-w-2xl mx-auto"
-          style={{ color: "#D4DAE7", animationDelay: "220ms" }}
+          style={{ color: "#D4DAE7", animationDelay: "160ms" }}
         >
           {tagline}
         </p>

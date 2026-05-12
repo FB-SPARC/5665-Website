@@ -3,7 +3,8 @@ import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import { Link } from "@/i18n/navigation";
-import Image from "next/image";
+import SponsorImage from "@/components/ui/SponsorImage";
+import { safeExternalHref } from "@/lib/safe-href";
 import type { Sponsor } from "@/types";
 import type { Metadata } from "next";
 
@@ -38,65 +39,65 @@ export async function generateMetadata({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "sponsors" });
+  const title = `${t("title")} — SPARC 5665`;
+  const description =
+    locale === "tr"
+      ? "SPARC 5665 FRC Takımını destekleyen sponsorlarımıza göz atın."
+      : "Meet the sponsors supporting SPARC 5665 FRC Robotics Team.";
   return {
-    title: `${t("title")} — SPARC 5665`,
-    description:
-      locale === "tr"
-        ? "SPARC 5665 FRC Takımını destekleyen sponsorlarımıza göz atın."
-        : "Meet the sponsors supporting SPARC 5665 FRC Robotics Team.",
+    title,
+    description,
+    openGraph: { title, description },
+    twitter: { title, description },
   };
 }
 
-const TIER_ORDER: Sponsor["tier"][] = ["title", "gold", "silver", "bronze"];
+const TIER_ORDER: Sponsor["tier"][] = ["featured", "title", "gold", "silver", "bronze"];
 
-function TierBadgeStyle(tier: Sponsor["tier"]) {
-  switch (tier) {
-    case "title":
-      return { color: "#fff", backgroundColor: "#003399" };
-    case "gold":
-      return { color: "#121f3a", backgroundColor: "#FFCD00" };
-    case "silver":
-      return { color: "#121f3a", backgroundColor: "#C0C0C0" };
-    case "bronze":
-      return { color: "#fff", backgroundColor: "#CD7F32" };
-  }
-}
+const TIER_LOGO_HEIGHT: Record<Sponsor["tier"], string> = {
+  featured: "h-28",
+  title:    "h-28",
+  gold:     "h-16",
+  silver:   "h-12",
+  bronze:   "h-10",
+};
 
-function SponsorLogo({ sponsor }: { sponsor: Sponsor }) {
+const TIER_LOGO_MAXW: Record<Sponsor["tier"], string> = {
+  featured: "max-w-[280px]",
+  title:    "max-w-[280px]",
+  gold:     "max-w-[180px]",
+  silver:   "max-w-[160px]",
+  bronze:   "max-w-[140px]",
+};
+
+function SponsorLogo({ sponsor, tier }: { sponsor: Sponsor; tier: Sponsor["tier"] }) {
   const card = (
     <div
-      className="rounded-2xl overflow-hidden flex items-center justify-center p-6 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
+      className="rounded-2xl overflow-hidden flex flex-col items-center justify-center gap-3 p-6 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
       style={{
         backgroundColor: "#1b2d4a",
         border: "1px solid rgba(255,255,255,0.06)",
         minHeight: "120px",
       }}
     >
-      {sponsor.logo_url ? (
-        <div className="relative w-full h-16">
-          <Image
-            src={sponsor.logo_url}
-            alt={sponsor.name}
-            fill
-            className="object-contain"
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-          />
-        </div>
-      ) : (
-        <span
-          className="text-base font-semibold text-center"
-          style={{ color: "#9CA3AF" }}
-        >
-          {sponsor.name}
-        </span>
-      )}
+      <div className={`w-full ${TIER_LOGO_HEIGHT[tier]} ${TIER_LOGO_MAXW[tier]} mx-auto`}>
+        <SponsorImage
+          src={sponsor.logo_url ?? ""}
+          name={sponsor.name}
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+        />
+      </div>
+      <span className="text-xs font-medium text-center" style={{ color: "#6B7280" }}>
+        {sponsor.name}
+      </span>
     </div>
   );
 
-  if (sponsor.website_url) {
+  const href = safeExternalHref(sponsor.website_url);
+  if (href) {
     return (
       <a
-        href={sponsor.website_url}
+        href={href}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${sponsor.name} website`}
@@ -137,10 +138,12 @@ export default async function SponsorsPage({
       acc[tier] = allSponsors.filter((s) => s.tier === tier);
       return acc;
     },
-    { title: [], gold: [], silver: [], bronze: [] },
+    { featured: [], title: [], gold: [], silver: [], bronze: [] },
   );
 
-  const tierLabels: Record<Sponsor["tier"], string> = {
+  // "featured" has no heading label
+  const tierLabels: Record<Sponsor["tier"], string | null> = {
+    featured: null,
     title: t("tier_title"),
     gold: t("tier_gold"),
     silver: t("tier_silver"),
@@ -148,10 +151,11 @@ export default async function SponsorsPage({
   };
 
   const tierColCount: Record<Sponsor["tier"], string> = {
-    title: "grid-cols-1 sm:grid-cols-2 max-w-2xl",
-    gold: "grid-cols-2 sm:grid-cols-3",
-    silver: "grid-cols-2 sm:grid-cols-4",
-    bronze: "grid-cols-2 sm:grid-cols-4 lg:grid-cols-5",
+    featured: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+    title:    "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+    gold:     "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
+    silver:   "grid-cols-2 sm:grid-cols-4 lg:grid-cols-5",
+    bronze:   "grid-cols-3 sm:grid-cols-4 lg:grid-cols-6",
   };
 
   const activeTiers = TIER_ORDER.filter((tier) => grouped[tier].length > 0);
@@ -163,7 +167,6 @@ export default async function SponsorsPage({
       {/* Hero */}
       <section
         className="pt-32 pb-14 px-4 sm:px-6 lg:px-8"
-        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
         <div className="max-w-7xl mx-auto">
           <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl font-black leading-none">
@@ -177,27 +180,23 @@ export default async function SponsorsPage({
         {activeTiers.length > 0 ? (
           activeTiers.map((tier) => (
             <section key={tier}>
-              <AnimateOnScroll>
-                <div className="flex items-center gap-4 mb-10">
-                  <div
-                    className="w-8 h-1 rounded-full"
-                    style={{ backgroundColor: "#FFCD00" }}
-                  />
-                  <h2 className="display-title text-2xl sm:text-3xl font-black">
-                    {tierLabels[tier]}
-                  </h2>
-                  <span
-                    className="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full"
-                    style={TierBadgeStyle(tier)}
-                  >
-                    {tier}
-                  </span>
-                </div>
-              </AnimateOnScroll>
+              {tierLabels[tier] && (
+                <AnimateOnScroll>
+                  <div className="flex items-center gap-4 mb-10">
+                    <div
+                      className="w-8 h-1 rounded-full"
+                      style={{ backgroundColor: "#FFCD00" }}
+                    />
+                    <h2 className="display-title text-2xl sm:text-3xl font-black">
+                      {tierLabels[tier]}
+                    </h2>
+                  </div>
+                </AnimateOnScroll>
+              )}
               <div className={`grid ${tierColCount[tier]} gap-5`}>
                 {grouped[tier].map((sponsor, i) => (
                   <AnimateOnScroll key={sponsor.id} delay={i * 0.06}>
-                    <SponsorLogo sponsor={sponsor} />
+                    <SponsorLogo sponsor={sponsor} tier={tier} />
                   </AnimateOnScroll>
                 ))}
               </div>

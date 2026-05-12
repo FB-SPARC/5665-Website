@@ -26,12 +26,16 @@ export async function generateMetadata({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "robots" });
+  const title = `${t("title")} — SPARC 5665`;
+  const description =
+    locale === "tr"
+      ? "SPARC 5665 FRC Takımının her sezon inşa ettiği robotları inceleyin."
+      : "Browse every robot built by SPARC 5665 FRC Robotics Team over the seasons.";
   return {
-    title: `${t("title")} — SPARC 5665`,
-    description:
-      locale === "tr"
-        ? "SPARC 5665 FRC Takımının her sezon inşa ettiği robotları inceleyin."
-        : "Browse every robot built by SPARC 5665 FRC Robotics Team over the seasons.",
+    title,
+    description,
+    openGraph: { title, description },
+    twitter: { title, description },
   };
 }
 
@@ -53,13 +57,12 @@ export default async function RobotsPage({
       {/* Hero */}
       <section
         className="pt-32 pb-14 px-4 sm:px-6 lg:px-8"
-        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
         <div className="max-w-7xl mx-auto flex flex-wrap items-baseline justify-between gap-4">
           <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl font-black leading-none">
             {t("title")}
           </h1>
-          {allRobots.length > 0 && (
+          {allRobots.length > 1 && allRobots[0].year !== allRobots[allRobots.length - 1].year && (
             <p className="text-sm tabular-nums" style={{ color: "#9CA3AF" }}>
               {allRobots[allRobots.length - 1].year}–{allRobots[0].year}
             </p>
@@ -73,7 +76,7 @@ export default async function RobotsPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {allRobots.map((robot, i) => (
               <AnimateOnScroll key={robot.id} delay={i * 0.07}>
-                <Link href={`/robots/${robot.year}`} className="group block">
+                <Link href={`/robots/${robot.slug}`} className="group block">
                   <article
                     className="rounded-2xl overflow-hidden flex flex-col transition-all duration-300 group-hover:-translate-y-1"
                     style={{

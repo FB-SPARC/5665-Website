@@ -27,13 +27,34 @@ export async function generateMetadata({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "projects" });
+  const title = `${t("title")} — SPARC 5665`;
+  const description =
+    locale === "tr"
+      ? "SPARC 5665 FRC Takımının projelerini keşfedin."
+      : "Explore the projects built by SPARC 5665 FRC Robotics Team.";
   return {
-    title: `${t("title")} — SPARC 5665`,
-    description:
-      locale === "tr"
-        ? "SPARC 5665 FRC Takımının projelerini keşfedin."
-        : "Explore the projects built by SPARC 5665 FRC Robotics Team.",
+    title,
+    description,
+    openGraph: { title, description },
+    twitter: { title, description },
   };
+}
+
+function stripMarkdown(md: string): string {
+  return md
+    .replace(/^#{1,6}\s+/gm, "") // headings
+    .replace(/\*\*(.+?)\*\*/g, "$1") // bold
+    .replace(/\*(.+?)\*/g, "$1") // italic
+    .replace(/~~(.+?)~~/g, "$1") // strikethrough
+    .replace(/`{1,3}[^`]*`{1,3}/g, "") // inline code / fenced
+    .replace(/!\[.*?\]\(.*?\)/g, "") // images
+    .replace(/\[(.+?)\]\(.*?\)/g, "$1") // links
+    .replace(/^[-*+]\s+/gm, "") // bullets
+    .replace(/^\d+\.\s+/gm, "") // numbered lists
+    .replace(/^>\s+/gm, "") // blockquotes
+    .replace(/---+/g, "") // hr
+    .replace(/\n{2,}/g, " ") // collapse blank lines
+    .trim();
 }
 
 function ProjectCard({
@@ -48,8 +69,9 @@ function ProjectCard({
   const title = locale === "tr" ? project.title_tr : project.title_en;
   const desc =
     locale === "tr" ? project.description_tr : project.description_en;
-  const truncated = desc
-    ? desc.slice(0, 120) + (desc.length > 120 ? "…" : "")
+  const plain = desc ? stripMarkdown(desc) : "";
+  const truncated = plain
+    ? plain.slice(0, 120) + (plain.length > 120 ? "…" : "")
     : "";
 
   return (
@@ -143,10 +165,7 @@ export default async function ProjectsPage({
       style={{ backgroundColor: "#121f3a", color: "#fff", minHeight: "100vh" }}
     >
       {/* Hero */}
-      <section
-        className="pt-32 pb-14 px-4 sm:px-6 lg:px-8"
-        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
-      >
+      <section className="pt-32 pb-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl font-black leading-none">
             {t("title")}
@@ -160,7 +179,11 @@ export default async function ProjectsPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {allProjects.map((project, i) => (
               <AnimateOnScroll key={project.id} delay={i * 0.06}>
-                <ProjectCard project={project} locale={locale} readMoreLabel={t("read_more")} />
+                <ProjectCard
+                  project={project}
+                  locale={locale}
+                  readMoreLabel={t("read_more")}
+                />
               </AnimateOnScroll>
             ))}
           </div>

@@ -7,7 +7,9 @@
     "robots": "Robots",
     "sponsors": "Sponsors",
     "awards": "Awards",
-    "contact": "Contact"
+    "contact": "Contact",
+    "our_work": "Our Work",
+    "resources": "Resources"
   },
   "home": {
     "hero_subtitle": "FRC Team 5665",
@@ -26,7 +28,14 @@
     "title": "About Us",
     "founded": "Founded",
     "values_title": "Our Values",
-    "values": ["Trust", "Unity", "Collaboration", "Curiosity", "Responsibility", "Teamwork"],
+    "values": [
+      "Trust",
+      "Unity",
+      "Collaboration",
+      "Curiosity",
+      "Responsibility",
+      "Teamwork"
+    ],
     "programs_title": "Our Programs"
   },
   "team": {
@@ -81,6 +90,34 @@
     "seconds": "Seconds",
     "time_until": "Time Until Event",
     "started": "Event has started!"
+  },
+  "resources": {
+    "title": "Resources",
+    "subtitle": "Open tools, code, and assets from Team 5665",
+    "cat_technical": "Technical",
+    "cat_media": "Media & Brand",
+    "cat_external": "External Links",
+    "github_label": "GitHub",
+    "github_desc": "All our software — robot code, vision systems, and web projects.",
+    "cad_label": "CAD Files",
+    "cad_desc": "Robot designs and mechanical drawings shared via Onshape.",
+    "docs_label": "Documentation",
+    "docs_desc": "Wiring diagrams, field setup guides, and engineering notebooks.",
+    "photos_label": "Photo Library",
+    "photos_desc": "High-resolution team and competition photos.",
+    "logos_label": "Logo Package",
+    "logos_desc": "Official SPARC 5665 logos in PNG, SVG, and vector formats.",
+    "presskit_label": "Press Kit",
+    "presskit_desc": "Team overview, bios, and media materials for press use.",
+    "first_label": "FIRST Robotics",
+    "first_desc": "Official FIRST website — rules, events, and competition info.",
+    "tba_label": "The Blue Alliance",
+    "tba_desc": "Match results, rankings, and stats for Team 5665.",
+    "frc_label": "FRC Team Wiki",
+    "frc_desc": "Community-maintained FRC knowledge base.",
+    "coming_soon": "Coming soon — check back later.",
+    "visit": "Visit",
+    "soon": "Soon"
   },
   "admin": {
     "login": "Admin Login",

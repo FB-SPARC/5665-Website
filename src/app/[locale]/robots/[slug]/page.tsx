@@ -1,60 +1,89 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import type { ComponentPropsWithoutRef } from "react";
+
+const mdComponents = {
+  a: ({ href, children, ...props }: ComponentPropsWithoutRef<"a">) => {
+    const safe = href && !/^javascript:/i.test(href.trim());
+    if (!safe) return <span>{children}</span>;
+    return <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>;
+  },
+};
 import type { Robot } from "@/types";
 import type { Metadata } from "next";
 
-async function getRobotByYear(year: number) {
+async function getRobotBySlug(slug: string) {
   "use cache";
   cacheLife("hours");
   const supabase = createPublicClient();
   const { data } = await supabase
     .from("robots")
     .select("*")
-    .eq("year", year)
+    .eq("slug", slug)
     .eq("is_active", true)
-    .single();
+    .maybeSingle();
   return data as Robot | null;
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ locale: string; year: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { locale, year } = await params;
-  const robot = await getRobotByYear(parseInt(year, 10));
+  const { locale, slug } = await params;
+  const robot = await getRobotBySlug(slug);
 
-  if (!robot) return { title: `Robot ${year} — SPARC 5665` };
+  if (!robot) return { title: `Robot — SPARC 5665` };
 
   const desc = locale === "tr" ? robot.description_tr : robot.description_en;
 
+  const ogTitle = `${robot.name} (${robot.year}) — SPARC 5665`;
+  const ogDesc = desc
+    ? desc
+        .replace(/^#{1,6}\s+/gm, "")
+        .replace(/[*_~`>\-#]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 160)
+    : `SPARC 5665 ${robot.year} robot: ${robot.name}`;
+  const firstImage = robot.images?.[0];
   return {
-    title: `${robot.name} (${year}) — SPARC 5665`,
-    description: desc
-      ? desc.slice(0, 160)
-      : `SPARC 5665 ${year} robot: ${robot.name}`,
+    title: ogTitle,
+    description: ogDesc,
+    openGraph: {
+      title: ogTitle,
+      description: ogDesc,
+      ...(firstImage && { images: [{ url: firstImage, width: 1200, height: 630, alt: robot.name }] }),
+    },
+    twitter: {
+      title: ogTitle,
+      description: ogDesc,
+      ...(firstImage && { images: [firstImage] }),
+    },
   };
 }
 
 export default async function RobotDetailPage({
   params,
 }: {
-  params: Promise<{ locale: string; year: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }) {
-  const { locale, year } = await params;
+  const { locale, slug } = await params;
   const t = await getTranslations({ locale, namespace: "robots" });
 
-  const robot = await getRobotByYear(parseInt(year, 10));
+  const robot = await getRobotBySlug(slug);
 
   if (!robot) notFound();
   const description =
     locale === "tr" ? robot.description_tr : robot.description_en;
   const hasGallery = Array.isArray(robot.images) && robot.images.length > 0;
-  const hasSpecs = robot.specs && Object.keys(robot.specs).length > 0;
+  const hasSpecs = Array.isArray(robot.specs) && robot.specs.length > 0;
 
   return (
     <div
@@ -108,16 +137,10 @@ export default async function RobotDetailPage({
                 border: "1px solid rgba(255,255,255,0.06)",
               }}
             >
-              <div
-                className="space-y-4 text-base leading-8"
-                style={{ color: "#9CA3AF" }}
-              >
-                {description
-                  .split("\n")
-                  .filter(Boolean)
-                  .map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))}
+              <div className="prose prose-invert prose-sm max-w-none">
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
+                  {description}
+                </ReactMarkdown>
               </div>
             </div>
           </AnimateOnScroll>
@@ -179,9 +202,9 @@ export default async function RobotDetailPage({
               >
                 <table className="w-full">
                   <tbody>
-                    {Object.entries(robot.specs).map(([key, value], i) => (
+                    {robot.specs.map((spec, i) => (
                       <tr
-                        key={key}
+                        key={i}
                         style={{
                           borderTop:
                             i === 0
@@ -193,13 +216,13 @@ export default async function RobotDetailPage({
                           className="px-6 py-4 text-sm font-semibold w-2/5"
                           style={{ color: "#FFCD00" }}
                         >
-                          {key}
+                          {locale === "tr" ? spec.key_tr : spec.key_en}
                         </td>
                         <td
                           className="px-6 py-4 text-sm"
                           style={{ color: "#9CA3AF" }}
                         >
-                          {value}
+                          {locale === "tr" ? spec.value_tr : spec.value_en}
                         </td>
                       </tr>
                     ))}

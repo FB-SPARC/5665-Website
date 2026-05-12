@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, type ReactNode } from 'react'
+import { safeExternalHref } from '@/lib/safe-href'
 
 interface Props {
   text: string
@@ -13,10 +14,12 @@ function parseInline(text: string): ReactNode[] {
   return parts.map((part, i) => {
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
     if (link) {
+      const safeUrl = safeExternalHref(link[2])
+      if (!safeUrl) return <span key={i}>{link[1]}</span>
       return (
         <a
           key={i}
-          href={link[2]}
+          href={safeUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="underline underline-offset-2 hover:opacity-80"

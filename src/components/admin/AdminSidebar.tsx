@@ -4,23 +4,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
 import { useEffect, useState } from "react";
+import { SEARCH_INDEX } from "@/lib/admin-search";
 
-const navLinks = [
-  { href: "/admin/dashboard", label: "Dashboard", icon: "⊞" },
-  { href: "/admin/countdown", label: "Countdown", icon: "⏱" },
-  { href: "/admin/sponsors", label: "Sponsors", icon: "★" },
-  { href: "/admin/team", label: "Team", icon: "👥" },
-  { href: "/admin/projects", label: "Projects", icon: "📁" },
-  { href: "/admin/robots", label: "Robots", icon: "🤖" },
-  { href: "/admin/programs", label: "Programs", icon: "🚀" },
-  { href: "/admin/awards", label: "Awards", icon: "🏆" },
-  { href: "/admin/settings", label: "Settings", icon: "⚙" },
-];
+// Top-level nav links only (no sub-items) for the default list
+const navLinks = SEARCH_INDEX.filter((item) => !item.parent);
 
 export default function AdminSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     const supabase = createClient();
@@ -35,8 +28,17 @@ export default function AdminSidebar() {
     router.push("/admin/login");
   };
 
+  const q = query.trim().toLowerCase();
+  const filtered = q
+    ? SEARCH_INDEX.filter(({ label, parent, keywords }) =>
+        label.toLowerCase().includes(q) ||
+        parent?.toLowerCase().includes(q) ||
+        keywords?.toLowerCase().includes(q)
+      )
+    : navLinks;
+
   return (
-    <aside className="w-64 bg-white border-r border-gray-200 flex flex-col min-h-screen">
+    <aside className="w-64 bg-white border-r border-gray-200 flex flex-col h-full">
       {/* Logo / Title */}
       <div className="px-6 py-5 border-b border-gray-200">
         <div className="flex items-center gap-3">
@@ -52,25 +54,66 @@ export default function AdminSidebar() {
         </div>
       </div>
 
-      {/* Nav Links */}
-      <nav className="flex-1 px-3 py-4 space-y-1">
-        {navLinks.map(({ href, label, icon }) => {
-          const isActive = pathname === href || pathname.startsWith(href + "/");
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                isActive
-                  ? "bg-blue-50 text-blue-700"
-                  : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-              }`}
+      {/* Search */}
+      <div className="px-3 pt-3 pb-1">
+        <div className="relative">
+          <svg
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+          >
+            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+          </svg>
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search…"
+            className="w-full pl-8 pr-3 py-1.5 text-sm bg-gray-100 border border-transparent rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white placeholder-gray-400"
+          />
+          {query && (
+            <button
+              onClick={() => setQuery("")}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
             >
-              <span className="text-base">{icon}</span>
-              {label}
-            </Link>
-          );
-        })}
+              ✕
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Nav Links */}
+      <nav className="flex-1 px-3 py-2 space-y-0.5 overflow-y-auto">
+        {filtered.length === 0 ? (
+          <p className="px-3 py-4 text-xs text-gray-400 text-center">No results</p>
+        ) : (
+          filtered.map(({ href, label, icon, parent }) => {
+            const isActive = !parent && (pathname === href || pathname.startsWith(href + "/"));
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setQuery("")}
+                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-blue-50 text-blue-700"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                }`}
+              >
+                <span className="text-base shrink-0">{icon}</span>
+                <span className="flex flex-col min-w-0">
+                  {parent && (
+                    <span className="text-[10px] font-normal text-gray-400 leading-none mb-0.5">
+                      {parent}
+                    </span>
+                  )}
+                  <span className="truncate">{label}</span>
+                </span>
+              </Link>
+            );
+          })
+        )}
       </nav>
 
       {/* User + Sign Out */}

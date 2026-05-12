@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import Image from "next/image";
+import { safeExternalHref } from "@/lib/safe-href";
 
 const LOGO_URL = "/images/sparc-logo.png";
 
@@ -19,7 +20,9 @@ const NAV_LINKS = [
   { key: "team", href: "/team" },
   { key: "projects", href: "/projects" },
   { key: "robots", href: "/robots" },
+  { key: "awards", href: "/awards" },
   { key: "sponsors", href: "/sponsors" },
+  { key: "resources", href: "/resources" },
   { key: "contact", href: "/contact" },
 ] as const;
 
@@ -84,10 +87,10 @@ export default async function Footer({
   const tFooter = await getTranslations({ locale, namespace: "footer" });
 
   const socials = [
-    { href: instagram, label: "Instagram", Icon: InstagramIcon },
-    { href: youtube, label: "YouTube", Icon: YouTubeIcon },
-    { href: twitter, label: "X / Twitter", Icon: XIcon },
-  ].filter((s) => Boolean(s.href));
+    { href: safeExternalHref(instagram), label: "Instagram", Icon: InstagramIcon },
+    { href: safeExternalHref(youtube), label: "YouTube", Icon: YouTubeIcon },
+    { href: safeExternalHref(twitter), label: "X / Twitter", Icon: XIcon },
+  ].filter((s): s is { href: string; label: string; Icon: typeof InstagramIcon } => Boolean(s.href));
 
   const halfLen = Math.ceil(NAV_LINKS.length / 2);
   const navCol1 = NAV_LINKS.slice(0, halfLen);
@@ -103,7 +106,13 @@ export default async function Footer({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
           <div className="flex flex-col gap-4">
-            <Image src={LOGO_URL} alt="SPARC 5665" width={60} height={46} className="object-contain" />
+            <Image
+              src={LOGO_URL}
+              alt="SPARC 5665"
+              width={60}
+              height={46}
+              className="object-contain"
+            />
             <p className="text-sm leading-relaxed" style={{ color: "#9CA3AF" }}>
               Fenerbahçe Doğuş SPARC Robotics
             </p>

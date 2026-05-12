@@ -17,7 +17,7 @@ async function getHomeData() {
   const supabase = createPublicClient();
   const [countdownRes, projectsRes, sponsorsRes, settingsRes, awardsRes] =
     await Promise.all([
-      supabase.from("countdown").select("*").eq("is_active", true).single(),
+      supabase.from("countdown").select("*").order("created_at", { ascending: false }).limit(1).maybeSingle(),
       supabase
         .from("projects")
         .select("*")
@@ -32,7 +32,13 @@ async function getHomeData() {
       supabase
         .from("site_settings")
         .select("key, value_en, value_tr")
-        .in("key", ["about_body"]),
+        .in("key", [
+          "about_body",
+          "about_founded",
+          "about_member_count",
+          "about_award_count",
+          "about_graduate_count",
+        ]),
       supabase
         .from("awards")
         .select("*")
@@ -68,6 +74,25 @@ async function HomeDynamic({ locale }: { locale: string }) {
       ? "SPARC 5665, İstanbul merkezli bir FIRST Robotics Competition takımıdır. Teknoloji, liderlik ve iş birliğini bir araya getirerek öğrencilere dünya standartlarında deneyim sunuyoruz."
       : "SPARC 5665 is an Istanbul-based FIRST Robotics Competition team. We bring together technology, leadership, and collaboration to provide students with world-class experience.");
 
+  const aboutStats = [
+    {
+      label: locale === "tr" ? "Kuruluş" : "Founded",
+      value: getSetting("about_founded") || "2015",
+    },
+    {
+      label: locale === "tr" ? "Aktif Üye" : "Active Members",
+      value: getSetting("about_member_count") || "94",
+    },
+    {
+      label: locale === "tr" ? "Ödül" : "Awards",
+      value: getSetting("about_award_count") || "26",
+    },
+    {
+      label: locale === "tr" ? "Mezun" : "Alumni in STEM",
+      value: getSetting("about_graduate_count") || "100+",
+    },
+  ];
+
   return (
     <>
       {countdown && <CountdownWidget countdown={countdown} locale={locale} />}
@@ -76,7 +101,7 @@ async function HomeDynamic({ locale }: { locale: string }) {
         locale={locale}
         viewAllLabel={t("awards_view_all")}
       />
-      <AboutTeaser title={t("about_teaser_title")} body={aboutBody} />
+      <AboutTeaser title={t("about_teaser_title")} body={aboutBody} stats={aboutStats} />
       <ProjectsTeaser
         projects={projects}
         locale={locale}

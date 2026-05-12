@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
+import { safeExternalHref } from "@/lib/safe-href";
 import type { Metadata } from "next";
 async function getContactSettings() {
   "use cache";
@@ -27,12 +28,16 @@ export async function generateMetadata({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "contact" });
+  const title = `${t("title")} — SPARC 5665`;
+  const description =
+    locale === "tr"
+      ? "SPARC 5665 FRC Takımıyla iletişime geçin."
+      : "Get in touch with SPARC 5665 FRC Robotics Team.";
   return {
-    title: `${t("title")} — SPARC 5665`,
-    description:
-      locale === "tr"
-        ? "SPARC 5665 FRC Takımıyla iletişime geçin."
-        : "Get in touch with SPARC 5665 FRC Robotics Team.",
+    title,
+    description,
+    openGraph: { title, description },
+    twitter: { title, description },
   };
 }
 
@@ -134,10 +139,10 @@ export default async function ContactPage({
   const twitter = get("twitter_url");
 
   const socials = [
-    { href: instagram, label: "Instagram", Icon: InstagramIcon },
-    { href: youtube, label: "YouTube", Icon: YouTubeIcon },
-    { href: twitter, label: "X / Twitter", Icon: XIcon },
-  ].filter((s) => Boolean(s.href));
+    { href: safeExternalHref(instagram), label: "Instagram", Icon: InstagramIcon },
+    { href: safeExternalHref(youtube), label: "YouTube", Icon: YouTubeIcon },
+    { href: safeExternalHref(twitter), label: "X / Twitter", Icon: XIcon },
+  ].filter((s): s is { href: string; label: string; Icon: typeof InstagramIcon } => Boolean(s.href));
 
   return (
     <div
@@ -247,46 +252,6 @@ export default async function ContactPage({
             </div>
           </AnimateOnScroll>
         )}
-
-        {/* Location card */}
-        <AnimateOnScroll delay={0.2}>
-          <div
-            className="rounded-2xl p-8 flex flex-col gap-3"
-            style={{
-              backgroundColor: "#1b2d4a",
-              border: "1px solid rgba(255,255,255,0.06)",
-            }}
-          >
-            <div className="flex items-center gap-3">
-              <span style={{ color: "#FFCD00" }}>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-              </span>
-              <span
-                className="text-sm font-semibold uppercase tracking-widest"
-                style={{ color: "#9CA3AF" }}
-              >
-                {t("visit")}
-              </span>
-            </div>
-            <p className="text-base text-white font-medium">Istanbul, Turkey</p>
-            <p className="text-sm" style={{ color: "#9CA3AF" }}>
-              Fenerbahçe Doğuş SPARC Robotics — FRC Team 5665
-            </p>
-          </div>
-        </AnimateOnScroll>
       </div>
     </div>
   );

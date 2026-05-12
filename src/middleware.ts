@@ -25,8 +25,8 @@ export async function middleware(request: NextRequest) {
         },
       }
     )
-    const { data: { session } } = await supabase.auth.getSession()
-    if (!session) {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) {
       return NextResponse.redirect(new URL('/admin/login', request.url))
     }
     return response

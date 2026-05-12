@@ -26,12 +26,16 @@ export async function generateMetadata({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "team" });
+  const title = `${t("title")} — SPARC 5665`;
+  const description =
+    locale === "tr"
+      ? "SPARC 5665 FRC Takımı üyelerini ve mentörlerini tanıyın."
+      : "Meet the members and mentors of SPARC 5665 FRC Robotics Team.";
   return {
-    title: `${t("title")} — SPARC 5665`,
-    description:
-      locale === "tr"
-        ? "SPARC 5665 FRC Takımı üyelerini ve mentörlerini tanıyın."
-        : "Meet the members and mentors of SPARC 5665 FRC Robotics Team.",
+    title,
+    description,
+    openGraph: { title, description },
+    twitter: { title, description },
   };
 }
 
@@ -124,7 +128,6 @@ export default async function TeamPage({
       {/* Hero */}
       <section
         className="pt-32 pb-14 px-4 sm:px-6 lg:px-8"
-        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
         <div className="max-w-7xl mx-auto">
           <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl font-black leading-none mb-3">

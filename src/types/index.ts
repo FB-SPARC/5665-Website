@@ -3,7 +3,7 @@ export interface Sponsor {
   name: string
   logo_url: string
   website_url: string | null
-  tier: 'title' | 'gold' | 'silver' | 'bronze'
+  tier: 'featured' | 'title' | 'gold' | 'silver' | 'bronze'
   display_order: number
   is_active: boolean
   created_at: string
@@ -33,14 +33,22 @@ export interface Project {
   created_at: string
 }
 
+export interface RobotSpec {
+  key_en: string
+  key_tr: string
+  value_en: string
+  value_tr: string
+}
+
 export interface Robot {
   id: string
   year: number
+  slug: string
   name: string
   description_en: string | null
   description_tr: string | null
   images: string[]
-  specs: Record<string, string>
+  specs: RobotSpec[]
   is_active: boolean
   created_at: string
 }
@@ -75,14 +83,39 @@ export interface Award {
   created_at: string
 }
 
+export interface Resource {
+  id: string
+  label_en: string
+  label_tr: string
+  desc_en: string | null
+  desc_tr: string | null
+  href: string | null
+  category: 'technical' | 'media' | 'external'
+  icon: string
+  display_order: number
+  is_active: boolean
+  created_at: string
+}
+
 export interface Program {
   id: string
   name_en: string
   name_tr: string
   description_en: string | null
   description_tr: string | null
+  href: string | null
   icon: string
   is_active: boolean
   display_order: number
+  created_at: string
+}
+
+export interface AboutValue {
+  id: string
+  label_en: string
+  label_tr: string
+  icon: string
+  display_order: number
+  is_active: boolean
   created_at: string
 }

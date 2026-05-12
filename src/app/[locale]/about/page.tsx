@@ -2,13 +2,15 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
+import { renderIcon } from "@/lib/resource-icons";
+import { safeExternalHref } from "@/lib/safe-href";
 import type { Metadata } from "next";
-import type { Program } from "@/types";
+import type { Program, AboutValue } from "@/types";
 async function getAboutData() {
   "use cache";
   cacheLife("hours");
   const supabase = createPublicClient();
-  const [{ data: settings }, { data: programs }] = await Promise.all([
+  const [{ data: settings }, { data: programs }, { data: aboutValues }] = await Promise.all([
     supabase
       .from("site_settings")
       .select("key, value_en, value_tr")
@@ -20,14 +22,24 @@ async function getAboutData() {
         "about_award_count",
         "about_robot_count",
         "about_graduate_count",
+        "about_values_enabled",
       ]),
     supabase
       .from("programs")
       .select("*")
       .eq("is_active", true)
       .order("display_order"),
+    supabase
+      .from("about_values")
+      .select("*")
+      .eq("is_active", true)
+      .order("display_order"),
   ]);
-  return { settings: settings ?? [], programs: (programs ?? []) as Program[] };
+  return {
+    settings: settings ?? [],
+    programs: (programs ?? []) as Program[],
+    aboutValues: (aboutValues ?? []) as AboutValue[],
+  };
 }
 
 export async function generateMetadata({
@@ -38,12 +50,16 @@ export async function generateMetadata({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "about" });
+  const title = `${t("title")} — SPARC 5665`;
+  const description =
+    locale === "tr"
+      ? "SPARC 5665 FRC Takımı hakkında bilgi edinin."
+      : "Learn about SPARC 5665 FRC Robotics Team.";
   return {
-    title: `${t("title")} — SPARC 5665`,
-    description:
-      locale === "tr"
-        ? "SPARC 5665 FRC Takımı hakkında bilgi edinin."
-        : "Learn about SPARC 5665 FRC Robotics Team.",
+    title,
+    description,
+    openGraph: { title, description },
+    twitter: { title, description },
   };
 }
 
@@ -56,7 +72,7 @@ export default async function AboutPage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "about" });
 
-  const { settings, programs } = await getAboutData();
+  const { settings, programs, aboutValues } = await getAboutData();
 
   const get = (key: string) => {
     const row = settings?.find(
@@ -70,6 +86,7 @@ export default async function AboutPage({
 
   const aboutTitle = get("about_title") || t("title");
   const aboutBody = get("about_body") || "";
+  const valuesEnabled = get("about_values_enabled") !== "false";
 
   const STATS = [
     { label: t("founded"), value: get("about_founded") || "2015" },
@@ -79,8 +96,6 @@ export default async function AboutPage({
     { label: "Graduates", value: get("about_graduate_count") || "100+" },
   ];
 
-  const values = t.raw("values") as string[];
-  const valueIcons = ["🤝", "🤲", "💡", "🔍", "✅", "⚽"];
 
   return (
     <div
@@ -89,7 +104,6 @@ export default async function AboutPage({
       {/* Page Hero */}
       <section
         className="pt-32 pb-14 px-4 sm:px-6 lg:px-8"
-        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
         <div className="max-w-7xl mx-auto">
           <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl font-black leading-none text-white">
@@ -173,13 +187,13 @@ export default async function AboutPage({
       </section>
 
       {/* Values */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      {valuesEnabled && <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <h2 className="display-title text-2xl font-black mb-10">
           {t("values_title")}
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
-          {values.map((value, i) => (
-            <AnimateOnScroll key={i} delay={i * 0.07}>
+          {aboutValues.map((v, i) => (
+            <AnimateOnScroll key={v.id} delay={i * 0.07}>
               <div
                 className="rounded-2xl p-6 flex flex-col gap-3 h-full"
                 style={{
@@ -187,17 +201,18 @@ export default async function AboutPage({
                   border: "1px solid rgba(255,255,255,0.06)",
                 }}
               >
-                <span className="text-3xl" role="img" aria-label={value}>
-                  {valueIcons[i]}
+                <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-xl"
+                  style={{ backgroundColor: "rgba(255,205,0,0.1)", color: "#FFCD00" }}>
+                  {renderIcon(v.icon)}
                 </span>
                 <span className="text-base font-semibold text-white">
-                  {value}
+                  {locale === "tr" ? v.label_tr : v.label_en}
                 </span>
               </div>
             </AnimateOnScroll>
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* Programs */}
       <section
@@ -212,34 +227,50 @@ export default async function AboutPage({
             {t("programs_title")}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {(programs ?? []).map((program, i) => (
-              <AnimateOnScroll key={program.id} delay={i * 0.07}>
+            {(programs ?? []).map((program, i) => {
+              const name = locale === "tr" ? program.name_tr : program.name_en;
+              const desc = locale === "tr" ? program.description_tr : program.description_en;
+              const programHref = safeExternalHref(program.href);
+              const cardInner = (
                 <div
-                  className="rounded-2xl p-6 flex flex-col gap-3"
+                  className="rounded-2xl p-6 flex flex-col gap-3 h-full transition-transform duration-300 group-hover:-translate-y-1"
                   style={{
                     backgroundColor: "#1b2d4a",
                     border: "1px solid rgba(255,255,255,0.06)",
                   }}
                 >
-                  <span className="text-3xl">{program.icon}</span>
-                  <span className="text-base font-bold text-white">
-                    {locale === "tr" ? program.name_tr : program.name_en}
+                  <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-xl"
+                    style={{ backgroundColor: "rgba(255,205,0,0.1)", color: "#FFCD00" }}>
+                    {renderIcon(program.icon)}
                   </span>
-                  {(locale === "tr"
-                    ? program.description_tr
-                    : program.description_en) && (
-                    <p
-                      className="text-sm leading-relaxed"
-                      style={{ color: "#9CA3AF" }}
-                    >
-                      {locale === "tr"
-                        ? program.description_tr
-                        : program.description_en}
-                    </p>
+                  <span className="text-base font-bold text-white leading-snug">{name}</span>
+                  {desc && (
+                    <p className="text-sm leading-relaxed flex-1" style={{ color: "#9CA3AF" }}>{desc}</p>
+                  )}
+                  {programHref && (
+                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold mt-auto pt-1" style={{ color: "#FFCD00" }}>
+                      {locale === "tr" ? "Ziyaret Et" : "Visit"}
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+                        className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                        <path d="M7 17 17 7M7 7h10v10" />
+                      </svg>
+                    </span>
                   )}
                 </div>
-              </AnimateOnScroll>
-            ))}
+              );
+              return (
+                <AnimateOnScroll key={program.id} delay={i * 0.07}>
+                  {programHref ? (
+                    <a href={programHref} target="_blank" rel="noopener noreferrer" className="group block h-full">
+                      {cardInner}
+                    </a>
+                  ) : (
+                    <div className="group block h-full">{cardInner}</div>
+                  )}
+                </AnimateOnScroll>
+              );
+            })}
           </div>
         </div>
       </section>

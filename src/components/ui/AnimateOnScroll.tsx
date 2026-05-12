@@ -1,3 +1,6 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+
 interface Props {
   children: React.ReactNode;
   className?: string;
@@ -11,17 +14,43 @@ export default function AnimateOnScroll({
   delay = 0,
   direction = "up",
 }: Props) {
-  const animationClass =
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // If already visible in viewport, show immediately — no flash
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.05, rootMargin: "0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const dirClass =
     direction === "left"
-      ? "reveal-left"
+      ? "aos-left"
       : direction === "right"
-        ? "reveal-right"
-        : "reveal-up";
+        ? "aos-right"
+        : "aos-up";
 
   return (
     <div
-      className={`${animationClass} ${className}`.trim()}
-      style={{ animationDelay: `${delay}s` }}
+      ref={ref}
+      className={`aos-base ${dirClass}${visible ? " aos-visible" : ""} ${className}`.trim()}
+      style={delay ? { transitionDelay: `${delay}s` } : undefined}
     >
       {children}
     </div>

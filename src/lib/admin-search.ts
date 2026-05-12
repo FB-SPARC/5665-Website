@@ -1,0 +1,59 @@
+export type SearchItem = {
+  href: string
+  label: string
+  icon: string
+  parent?: string   // if set, rendered as "Parent → Label"
+  keywords?: string // extra terms beyond label text
+}
+
+export const SEARCH_INDEX: SearchItem[] = [
+  // ── Top-level pages ────────────────────────────────────────────────────────
+  { href: "/admin/dashboard",  label: "Dashboard",  icon: "⊞" },
+  { href: "/admin/countdown",  label: "Countdown",  icon: "⏱", keywords: "timer clock event date" },
+  { href: "/admin/sponsors",   label: "Sponsors",   icon: "★", keywords: "logo partner brand tier gold silver bronze featured" },
+  { href: "/admin/team",       label: "Team",       icon: "👥", keywords: "members people staff mentor student" },
+  { href: "/admin/projects",   label: "Projects",   icon: "📁", keywords: "build work season" },
+  { href: "/admin/robots",     label: "Robots",     icon: "🤖", keywords: "robot specs year build" },
+  { href: "/admin/resources",  label: "Resources",  icon: "🔗", keywords: "links docs files technical media external" },
+  { href: "/admin/programs",   label: "Programs",   icon: "🚀", keywords: "outreach community activities" },
+  { href: "/admin/values",     label: "Values",     icon: "✅", keywords: "about values teamwork trust unity" },
+  { href: "/admin/awards",     label: "Awards",     icon: "🏆", keywords: "trophy prize win achievement" },
+  { href: "/admin/settings",   label: "Settings",   icon: "⚙", keywords: "config site" },
+
+  // ── Settings sections ──────────────────────────────────────────────────────
+  {
+    href: "/admin/settings?open=hero",
+    label: "Hero Section",
+    icon: "⚙",
+    parent: "Settings",
+    keywords: "tagline image background banner headline home",
+  },
+  {
+    href: "/admin/settings?open=announcement",
+    label: "Announcement Banner",
+    icon: "⚙",
+    parent: "Settings",
+    keywords: "alert notice message banner strip enabled",
+  },
+  {
+    href: "/admin/settings?open=about",
+    label: "About / Our Story",
+    icon: "⚙",
+    parent: "Settings",
+    keywords: "about body founded members awards robots graduates count story values enabled",
+  },
+  {
+    href: "/admin/settings?open=sponsor-cta",
+    label: "Sponsor CTA",
+    icon: "⚙",
+    parent: "Settings",
+    keywords: "become sponsor call to action cta enabled title body",
+  },
+  {
+    href: "/admin/settings?open=contact",
+    label: "Contact & Social",
+    icon: "⚙",
+    parent: "Settings",
+    keywords: "email instagram youtube twitter social media url",
+  },
+]

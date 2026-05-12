@@ -1,4 +1,5 @@
-import Image from "next/image";
+import SponsorImage from "@/components/ui/SponsorImage";
+import { safeExternalHref } from "@/lib/safe-href";
 import type { Sponsor } from "@/types";
 
 interface Props {
@@ -16,24 +17,9 @@ function SponsorItem({ sponsor }: { sponsor: Sponsor }) {
         minWidth: "150px",
       }}
     >
-      {sponsor.logo_url ? (
-        <div className="relative w-24 h-10 shrink-0">
-          <Image
-            src={sponsor.logo_url}
-            alt={sponsor.name}
-            fill
-            className="object-contain"
-            sizes="96px"
-          />
-        </div>
-      ) : (
-        <div
-          className="w-24 h-10 rounded flex items-center justify-center text-xs font-bold"
-          style={{ backgroundColor: "#003399", color: "#FFCD00" }}
-        >
-          {sponsor.name.slice(0, 2).toUpperCase()}
-        </div>
-      )}
+      <div className="w-24 h-10 shrink-0">
+        <SponsorImage src={sponsor.logo_url ?? ""} name={sponsor.name} sizes="96px" />
+      </div>
       <span
         className="text-xs font-medium text-center truncate max-w-32.5"
         style={{ color: "#9CA3AF" }}
@@ -43,9 +29,10 @@ function SponsorItem({ sponsor }: { sponsor: Sponsor }) {
     </div>
   );
 
-  if (sponsor.website_url) {
+  const href = safeExternalHref(sponsor.website_url);
+  if (href) {
     return (
-      <a href={sponsor.website_url} target="_blank" rel="noopener noreferrer">
+      <a href={href} target="_blank" rel="noopener noreferrer">
         {inner}
       </a>
     );

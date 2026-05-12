@@ -4,6 +4,17 @@ import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import type { ComponentPropsWithoutRef } from "react";
+
+const mdComponents = {
+  a: ({ href, children, ...props }: ComponentPropsWithoutRef<"a">) => {
+    const safe = href && !/^javascript:/i.test(href.trim());
+    if (!safe) return <span>{children}</span>;
+    return <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>;
+  },
+};
 import type { Project } from "@/types";
 import type { Metadata } from "next";
 
@@ -34,9 +45,23 @@ export async function generateMetadata({
   const desc =
     locale === "tr" ? project.description_tr : project.description_en;
 
+  const plain = desc
+    ? desc
+        .replace(/^#{1,6}\s+/gm, "")
+        .replace(/[*_~`>\-#]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+    : undefined;
+  const ogTitle = `${title} — SPARC 5665`;
+  const ogDesc = plain ? plain.slice(0, 160) : undefined;
+  const ogImages = project.cover_image_url
+    ? [{ url: project.cover_image_url, width: 1200, height: 630, alt: title }]
+    : undefined;
   return {
-    title: `${title} — SPARC 5665`,
-    description: desc ? desc.slice(0, 160) : undefined,
+    title: ogTitle,
+    description: ogDesc,
+    openGraph: { title: ogTitle, description: ogDesc, images: ogImages },
+    twitter: { title: ogTitle, description: ogDesc, images: ogImages?.map((i) => i.url) },
   };
 }
 
@@ -114,16 +139,10 @@ export default async function ProjectDetailPage({
             }}
           >
             {description ? (
-              <div
-                className="text-base leading-8 space-y-4"
-                style={{ color: "#9CA3AF" }}
-              >
-                {description
-                  .split("\n")
-                  .filter(Boolean)
-                  .map((paragraph, i) => (
-                    <p key={i}>{paragraph}</p>
-                  ))}
+              <div className="prose prose-invert prose-sm max-w-none">
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
+                  {description}
+                </ReactMarkdown>
               </div>
             ) : (
               <p style={{ color: "#9CA3AF" }}>No description available.</p>

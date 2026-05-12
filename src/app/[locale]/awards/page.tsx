@@ -26,12 +26,16 @@ export async function generateMetadata({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "awards" });
+  const title = `${t("title")} — SPARC 5665`;
+  const description =
+    locale === "tr"
+      ? "SPARC 5665 FRC Takımının kazandığı ödüller ve başarılar."
+      : "Awards and achievements earned by SPARC 5665 FRC Robotics Team.";
   return {
-    title: `${t("title")} — SPARC 5665`,
-    description:
-      locale === "tr"
-        ? "SPARC 5665 FRC Takımının kazandığı ödüller ve başarılar."
-        : "Awards and achievements earned by SPARC 5665 FRC Robotics Team.",
+    title,
+    description,
+    openGraph: { title, description },
+    twitter: { title, description },
   };
 }
 
@@ -66,7 +70,6 @@ export default async function AwardsPage({
       {/* Hero */}
       <section
         className="pt-32 pb-14 px-4 sm:px-6 lg:px-8"
-        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
       >
         <div className="max-w-5xl mx-auto flex flex-wrap items-end justify-between gap-6">
           <h1 className="display-title text-4xl sm:text-5xl lg:text-6xl font-black leading-none">
@@ -147,19 +150,17 @@ export default async function AwardsPage({
                             border: "1px solid rgba(255,205,0,0.15)",
                           }}
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <span
-                              className="text-xs font-black uppercase tracking-widest px-2.5 py-1 rounded-full flex-shrink-0"
-                              style={{
-                                backgroundColor: "rgba(255,205,0,0.15)",
-                                color: "#FFCD00",
-                              }}
-                            >
-                              {year}
-                            </span>
+                          <h3 className="text-base font-bold text-white leading-snug flex-1">
+                            {title}
+                          </h3>
+
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <p className="text-sm" style={{ color: "#9CA3AF" }}>
+                              {event}
+                            </p>
                             {category && (
                               <span
-                                className="text-xs font-semibold px-2.5 py-1 rounded-full text-right"
+                                className="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0"
                                 style={{
                                   backgroundColor: "rgba(0,51,153,0.3)",
                                   color: "#93b4ff",
@@ -169,14 +170,6 @@ export default async function AwardsPage({
                               </span>
                             )}
                           </div>
-
-                          <h3 className="text-base font-bold text-white leading-snug flex-1">
-                            {title}
-                          </h3>
-
-                          <p className="text-sm" style={{ color: "#9CA3AF" }}>
-                            {event}
-                          </p>
                         </div>
                       </AnimateOnScroll>
                     );

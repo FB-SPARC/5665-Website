@@ -1,0 +1,249 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import Image from "next/image";
+import { createClient } from "@/lib/supabase-browser";
+import MarkdownEditor from "@/components/admin/MarkdownEditor";
+import type { Project } from "@/types";
+
+const emptyForm = {
+  slug: "",
+  title_en: "",
+  title_tr: "",
+  description_en: "",
+  description_tr: "",
+  cover_image_url: "",
+  is_active: true,
+};
+
+export default function ProjectsAdminPage() {
+  const supabase = createClient();
+
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  const fetchProjects = useCallback(async () => {
+    setLoading(true);
+    const { data, error: err } = await supabase.from("projects").select("*").order("created_at", { ascending: false });
+    if (err) setError(err.message);
+    else setProjects(data ?? []);
+    setSelected(new Set());
+    setLoading(false);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { fetchProjects(); }, [fetchProjects]);
+
+  const notify = (msg: string, isError = false) => {
+    if (isError) setError(msg); else setSuccess(msg);
+    setTimeout(() => { setError(""); setSuccess(""); }, 3000);
+  };
+
+  const toggleSelect = (id: string) =>
+    setSelected((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
+
+  const toggleAll = () =>
+    setSelected(selected.size === projects.length ? new Set() : new Set(projects.map((p) => p.id)));
+
+  const bulkSetActive = async (val: boolean) => {
+    const ids = [...selected];
+    const { error: err } = await supabase.from("projects").update({ is_active: val }).in("id", ids);
+    if (err) notify(err.message, true);
+    else { notify(`${ids.length} project${ids.length !== 1 ? "s" : ""} ${val ? "activated" : "deactivated"}.`); fetchProjects(); }
+  };
+
+  const bulkDelete = async () => {
+    const ids = [...selected];
+    if (!confirm(`Delete ${ids.length} selected project${ids.length !== 1 ? "s" : ""}?`)) return;
+    const { error: err } = await supabase.from("projects").delete().in("id", ids);
+    if (err) notify(err.message, true);
+    else { notify(`Deleted ${ids.length} project${ids.length !== 1 ? "s" : ""}.`); fetchProjects(); }
+  };
+
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    const payload = {
+      slug: form.slug, title_en: form.title_en, title_tr: form.title_tr,
+      description_en: form.description_en || null, description_tr: form.description_tr || null,
+      cover_image_url: form.cover_image_url || null, is_active: form.is_active,
+    };
+    if (editingId) {
+      const { error: err } = await supabase.from("projects").update(payload).eq("id", editingId);
+      if (err) notify(err.message, true); else { notify("Project updated."); resetForm(); }
+    } else {
+      const { error: err } = await supabase.from("projects").insert(payload);
+      if (err) notify(err.message, true); else { notify("Project added."); resetForm(); }
+    }
+    setSaving(false);
+    fetchProjects();
+  };
+
+  const handleToggleActive = async (p: Project) => {
+    const { error: err } = await supabase.from("projects").update({ is_active: !p.is_active }).eq("id", p.id);
+    if (err) notify(err.message, true); else fetchProjects();
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Delete this project?")) return;
+    const { error: err } = await supabase.from("projects").delete().eq("id", id);
+    if (err) notify(err.message, true); else { notify("Deleted."); fetchProjects(); }
+  };
+
+  const startEdit = (p: Project) => {
+    setEditingId(p.id);
+    setForm({
+      slug: p.slug, title_en: p.title_en, title_tr: p.title_tr,
+      description_en: p.description_en ?? "", description_tr: p.description_tr ?? "",
+      cover_image_url: p.cover_image_url ?? "", is_active: p.is_active,
+    });
+    setShowForm(true);
+  };
+
+  const resetForm = () => { setForm(emptyForm); setEditingId(null); setShowForm(false); };
+
+  const toSlug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const handleTitleChange = (val: string) =>
+    setForm((f) => ({ ...f, title_en: val, slug: f.slug || toSlug(val) }));
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Projects</h1>
+          <p className="text-gray-500 text-sm mt-0.5">Manage community and engineering projects.</p>
+        </div>
+        <button onClick={() => { resetForm(); setShowForm(true); }}
+          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg">
+          + Add Project
+        </button>
+      </div>
+
+      {error && <p className="mb-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-4 py-2">{error}</p>}
+      {success && <p className="mb-4 text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-4 py-2">{success}</p>}
+
+      {selected.size > 0 && (
+        <div className="flex items-center gap-3 mb-4 px-4 py-2.5 bg-blue-50 border border-blue-200 rounded-lg">
+          <span className="text-sm font-medium text-blue-700">{selected.size} selected</span>
+          <div className="h-4 w-px bg-blue-200" />
+          <button onClick={() => bulkSetActive(true)} className="text-xs font-medium text-green-700 hover:text-green-900">Activate</button>
+          <button onClick={() => bulkSetActive(false)} className="text-xs font-medium text-gray-600 hover:text-gray-900">Deactivate</button>
+          <button onClick={bulkDelete} className="text-xs font-medium text-red-600 hover:text-red-800">Delete</button>
+          <button onClick={() => setSelected(new Set())} className="text-xs text-gray-400 hover:text-gray-600 ml-auto">Clear</button>
+        </div>
+      )}
+
+      {showForm && (
+        <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+          <h2 className="text-base font-semibold text-gray-900 mb-4">{editingId ? "Edit Project" : "New Project"}</h2>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Title (EN)</label>
+                <input type="text" required value={form.title_en} onChange={(e) => handleTitleChange(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Title (TR)</label>
+                <input type="text" required value={form.title_tr} onChange={(e) => setForm({ ...form, title_tr: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Slug <span className="text-gray-400 font-normal">(URL identifier — must be unique)</span></label>
+                <div className="flex gap-2 items-center">
+                  <input type="text" required value={form.slug}
+                    onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="my-project-slug" />
+                  <button type="button" onClick={() => setForm({ ...form, slug: toSlug(form.title_en) })}
+                    className="px-3 py-2 text-xs font-medium text-blue-600 hover:bg-blue-50 border border-blue-200 rounded-lg shrink-0">
+                    Auto-generate
+                  </button>
+                </div>
+                <p className="text-xs text-gray-400 mt-1">URL: /projects/<span className="font-mono">{form.slug || toSlug(form.title_en) || "…"}</span></p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Cover Image URL</label>
+                <input type="url" value={form.cover_image_url} onChange={(e) => setForm({ ...form, cover_image_url: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="https://" />
+              </div>
+            </div>
+            <MarkdownEditor label="Description (EN)" value={form.description_en} onChange={(val) => setForm({ ...form, description_en: val })} />
+            <MarkdownEditor label="Description (TR)" value={form.description_tr} onChange={(val) => setForm({ ...form, description_tr: val })} />
+            <div className="flex items-center gap-2">
+              <input type="checkbox" id="proj_active" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} className="w-4 h-4 text-blue-600 rounded" />
+              <label htmlFor="proj_active" className="text-sm font-medium text-gray-700">Active</label>
+            </div>
+            <div className="flex gap-3">
+              <button type="submit" disabled={saving}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-sm font-semibold rounded-lg">
+                {saving ? "Saving…" : editingId ? "Update" : "Add"}
+              </button>
+              <button type="button" onClick={resetForm} className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-lg">Cancel</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500 text-sm">Loading…</div>
+      ) : projects.length === 0 ? (
+        <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500 text-sm">No projects yet.</div>
+      ) : (
+        <>
+          {/* Select all for card grid */}
+          <div className="flex items-center gap-2 mb-3 px-1">
+            <input type="checkbox"
+              checked={selected.size === projects.length && projects.length > 0}
+              ref={(el) => { if (el) el.indeterminate = selected.size > 0 && selected.size < projects.length; }}
+              onChange={toggleAll} className="w-4 h-4 text-blue-600 rounded" />
+            <span className="text-xs text-gray-500">Select all ({projects.length})</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {projects.map((p) => (
+              <div key={p.id} className={`bg-white rounded-xl border overflow-hidden transition-colors ${selected.has(p.id) ? "border-blue-400 ring-2 ring-blue-200" : "border-gray-200"}`}>
+                <div className="relative">
+                  {p.cover_image_url ? (
+                    <div className="h-36 relative">
+                      <Image src={p.cover_image_url} alt={p.title_en} fill className="object-cover" unoptimized />
+                    </div>
+                  ) : (
+                    <div className="h-36 bg-gray-100 flex items-center justify-center text-gray-300 text-2xl">📁</div>
+                  )}
+                  {/* Checkbox overlay */}
+                  <label className="absolute top-2 left-2 cursor-pointer">
+                    <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggleSelect(p.id)}
+                      className="w-4 h-4 text-blue-600 rounded shadow" />
+                  </label>
+                </div>
+                <div className="p-4">
+                  <div className="flex items-start justify-between gap-2 mb-1">
+                    <h3 className="text-sm font-semibold text-gray-900">{p.title_en}</h3>
+                    <button onClick={() => handleToggleActive(p)}
+                      className={`shrink-0 inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${p.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
+                      {p.is_active ? "Active" : "Inactive"}
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-500 mb-1">{p.title_tr}</p>
+                  <p className="text-xs font-mono text-gray-400 mb-3">/{p.slug}</p>
+                  {p.description_en && <p className="text-xs text-gray-500 line-clamp-2 mb-3">{p.description_en}</p>}
+                  <div className="flex gap-2">
+                    <button onClick={() => startEdit(p)} className="px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50 rounded-lg border border-blue-200">Edit</button>
+                    <button onClick={() => handleDelete(p.id)} className="px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg border border-red-200">Delete</button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

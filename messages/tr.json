@@ -7,7 +7,9 @@
     "robots": "Robotlarımız",
     "sponsors": "Sponsorlar",
     "awards": "Ödüller",
-    "contact": "İletişim"
+    "contact": "İletişim",
+    "our_work": "Çalışmalarımız",
+    "resources": "Kaynaklar"
   },
   "home": {
     "hero_subtitle": "FRC Takım 5665",
@@ -26,7 +28,14 @@
     "title": "Hakkımızda",
     "founded": "Kuruluş",
     "values_title": "Değerlerimiz",
-    "values": ["Güven", "Birlik", "İş Birliği", "Merak", "Sorumluluk", "Takım Ruhu"],
+    "values": [
+      "Güven",
+      "Birlik",
+      "İş Birliği",
+      "Merak",
+      "Sorumluluk",
+      "Takım Ruhu"
+    ],
     "programs_title": "Programlarımız"
   },
   "team": {
@@ -81,6 +90,34 @@
     "seconds": "Saniye",
     "time_until": "Etkinliğe Kalan Süre",
     "started": "Etkinlik başladı!"
+  },
+  "resources": {
+    "title": "Kaynaklar",
+    "subtitle": "Takım 5665'ten açık araçlar, kodlar ve materyaller",
+    "cat_technical": "Teknik",
+    "cat_media": "Medya ve Marka",
+    "cat_external": "Harici Bağlantılar",
+    "github_label": "GitHub",
+    "github_desc": "Tüm yazılımlarımız — robot kodu, görüntü işleme ve web projeleri.",
+    "cad_label": "CAD Dosyaları",
+    "cad_desc": "Onshape üzerinden paylaşılan robot tasarımları ve mekanik çizimler.",
+    "docs_label": "Dökümanlar",
+    "docs_desc": "Kablolama şemaları, saha kurulum kılavuzları ve mühendislik defterleri.",
+    "photos_label": "Fotoğraf Arşivi",
+    "photos_desc": "Yüksek çözünürlüklü takım ve yarışma fotoğrafları.",
+    "logos_label": "Logo Paketi",
+    "logos_desc": "Resmi SPARC 5665 logoları PNG, SVG ve vektör formatlarında.",
+    "presskit_label": "Basın Kiti",
+    "presskit_desc": "Basın kullanımı için takım özeti, biyografiler ve medya materyalleri.",
+    "first_label": "FIRST Robotics",
+    "first_desc": "Resmi FIRST web sitesi — kurallar, etkinlikler ve yarışma bilgileri.",
+    "tba_label": "The Blue Alliance",
+    "tba_desc": "Takım 5665 için maç sonuçları, sıralamalar ve istatistikler.",
+    "frc_label": "FRC Takım Wiki",
+    "frc_desc": "Topluluk tarafından hazırlanan FRC bilgi tabanı.",
+    "coming_soon": "Yakında — lütfen daha sonra tekrar kontrol edin.",
+    "visit": "Ziyaret Et",
+    "soon": "Yakında"
   },
   "admin": {
     "login": "Yönetici Girişi",
