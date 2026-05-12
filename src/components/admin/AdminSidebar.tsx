@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { SEARCH_INDEX } from "@/lib/admin-search";
 
 // Top-level nav links only (no sub-items) for the default list
@@ -14,6 +14,24 @@ export default function AdminSidebar() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [query, setQuery] = useState("");
+  const [publishing, setPublishing] = useState(false);
+  const [publishResult, setPublishResult] = useState<"ok" | "error" | null>(
+    null,
+  );
+
+  const handlePublish = useCallback(async () => {
+    setPublishing(true);
+    setPublishResult(null);
+    try {
+      const res = await fetch("/api/revalidate", { method: "POST" });
+      setPublishResult(res.ok ? "ok" : "error");
+    } catch {
+      setPublishResult("error");
+    } finally {
+      setPublishing(false);
+      setTimeout(() => setPublishResult(null), 3000);
+    }
+  }, []);
 
   useEffect(() => {
     const supabase = createClient();
@@ -30,10 +48,11 @@ export default function AdminSidebar() {
 
   const q = query.trim().toLowerCase();
   const filtered = q
-    ? SEARCH_INDEX.filter(({ label, parent, keywords }) =>
-        label.toLowerCase().includes(q) ||
-        parent?.toLowerCase().includes(q) ||
-        keywords?.toLowerCase().includes(q)
+    ? SEARCH_INDEX.filter(
+        ({ label, parent, keywords }) =>
+          label.toLowerCase().includes(q) ||
+          parent?.toLowerCase().includes(q) ||
+          keywords?.toLowerCase().includes(q),
       )
     : navLinks;
 
@@ -59,11 +78,18 @@ export default function AdminSidebar() {
         <div className="relative">
           <svg
             className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-            xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
           </svg>
           <input
             type="text"
@@ -86,10 +112,13 @@ export default function AdminSidebar() {
       {/* Nav Links */}
       <nav className="flex-1 px-3 py-2 space-y-0.5 overflow-y-auto">
         {filtered.length === 0 ? (
-          <p className="px-3 py-4 text-xs text-gray-400 text-center">No results</p>
+          <p className="px-3 py-4 text-xs text-gray-400 text-center">
+            No results
+          </p>
         ) : (
           filtered.map(({ href, label, icon, parent }) => {
-            const isActive = !parent && (pathname === href || pathname.startsWith(href + "/"));
+            const isActive =
+              !parent && (pathname === href || pathname.startsWith(href + "/"));
             return (
               <Link
                 key={href}
@@ -117,8 +146,75 @@ export default function AdminSidebar() {
       </nav>
 
       {/* User + Sign Out */}
-      <div className="px-4 py-4 border-t border-gray-200">
-        <p className="text-xs text-gray-500 truncate mb-3">{email}</p>
+      <div className="px-4 py-4 border-t border-gray-200 space-y-2">
+        <button
+          onClick={handlePublish}
+          disabled={publishing}
+          className={`w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border transition-colors disabled:opacity-60 ${
+            publishResult === "ok"
+              ? "bg-green-50 border-green-200 text-green-700"
+              : publishResult === "error"
+                ? "bg-red-50 border-red-200 text-red-700"
+                : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+          }`}
+        >
+          {publishing ? (
+            <>
+              <svg
+                className="animate-spin"
+                xmlns="http://www.w3.org/2000/svg"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+              </svg>
+              Publishing…
+            </>
+          ) : publishResult === "ok" ? (
+            <>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              Published!
+            </>
+          ) : publishResult === "error" ? (
+            "Failed — retry?"
+          ) : (
+            <>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+              Publish Changes
+            </>
+          )}
+        </button>
+        <p className="text-xs text-gray-500 truncate">{email}</p>
         <button
           onClick={handleSignOut}
           className="w-full px-3 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors text-left"

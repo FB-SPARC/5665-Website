@@ -75,28 +75,76 @@ export default function DashboardPage() {
 
   const stats = data
     ? [
-        { href: "/admin/sponsors",  label: "Sponsors",     count: data.sponsorCount,  icon: "★",  accent: "#f59e0b" },
-        { href: "/admin/team",      label: "Team Members", count: data.teamCount,     icon: "👥", accent: "#10b981" },
-        { href: "/admin/projects",  label: "Projects",     count: data.projectCount,  icon: "📁", accent: "#3b82f6" },
-        { href: "/admin/robots",    label: "Robots",       count: data.robotCount,    icon: "🤖", accent: "#f97316" },
-        { href: "/admin/awards",    label: "Awards",       count: data.awardCount,    icon: "🏆", accent: "#eab308" },
-        { href: "/admin/resources", label: "Resources",    count: data.resourceCount, icon: "🔗", accent: "#8b5cf6" },
-        { href: "/admin/programs",  label: "Programs",     count: data.programCount,  icon: "🚀", accent: "#06b6d4" },
-        { href: "/admin/values",    label: "Values",       count: data.valueCount,    icon: "✅", accent: "#22c55e" },
+        {
+          href: "/admin/sponsors",
+          label: "Sponsors",
+          count: data.sponsorCount,
+          icon: "★",
+          accent: "#f59e0b",
+        },
+        {
+          href: "/admin/team",
+          label: "Team Members",
+          count: data.teamCount,
+          icon: "👥",
+          accent: "#10b981",
+        },
+        {
+          href: "/admin/projects",
+          label: "Projects",
+          count: data.projectCount,
+          icon: "📁",
+          accent: "#3b82f6",
+        },
+        {
+          href: "/admin/robots",
+          label: "Robots",
+          count: data.robotCount,
+          icon: "🤖",
+          accent: "#f97316",
+        },
+        {
+          href: "/admin/awards",
+          label: "Awards",
+          count: data.awardCount,
+          icon: "🏆",
+          accent: "#eab308",
+        },
+        {
+          href: "/admin/resources",
+          label: "Resources",
+          count: data.resourceCount,
+          icon: "🔗",
+          accent: "#8b5cf6",
+        },
+        {
+          href: "/admin/programs",
+          label: "Programs",
+          count: data.programCount,
+          icon: "🚀",
+          accent: "#06b6d4",
+        },
+        {
+          href: "/admin/values",
+          label: "Values",
+          count: data.valueCount,
+          icon: "✅",
+          accent: "#22c55e",
+        },
       ]
     : [];
 
   const quickLinks = [
-    { href: "/admin/countdown", label: "Countdown",  icon: "⏱" },
-    { href: "/admin/sponsors",  label: "Sponsors",   icon: "★" },
-    { href: "/admin/team",      label: "Team",       icon: "👥" },
-    { href: "/admin/projects",  label: "Projects",   icon: "📁" },
-    { href: "/admin/robots",    label: "Robots",     icon: "🤖" },
-    { href: "/admin/awards",    label: "Awards",     icon: "🏆" },
-    { href: "/admin/resources", label: "Resources",  icon: "🔗" },
-    { href: "/admin/programs",  label: "Programs",   icon: "🚀" },
-    { href: "/admin/values",    label: "Values",     icon: "✅" },
-    { href: "/admin/settings",  label: "Settings",   icon: "⚙" },
+    { href: "/admin/countdown", label: "Countdown", icon: "⏱" },
+    { href: "/admin/sponsors", label: "Sponsors", icon: "★" },
+    { href: "/admin/team", label: "Team", icon: "👥" },
+    { href: "/admin/projects", label: "Projects", icon: "📁" },
+    { href: "/admin/robots", label: "Robots", icon: "🤖" },
+    { href: "/admin/awards", label: "Awards", icon: "🏆" },
+    { href: "/admin/resources", label: "Resources", icon: "🔗" },
+    { href: "/admin/programs", label: "Programs", icon: "🚀" },
+    { href: "/admin/values", label: "Values", icon: "✅" },
+    { href: "/admin/settings", label: "Settings", icon: "⚙" },
   ];
 
   const countdownDate = data?.countdown?.target_date
@@ -120,7 +168,17 @@ export default function DashboardPage() {
           className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
         >
           View Site
-          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M7 17 17 7M7 7h10v10" />
           </svg>
         </a>
@@ -167,9 +225,24 @@ export default function DashboardPage() {
                       : "bg-gray-50 text-gray-400"
                 }`}
               >
-                {countdownActive ? "Active" : data?.countdown ? "Expired" : "Not set"}
+                {countdownActive
+                  ? "Active"
+                  : data?.countdown
+                    ? "Expired"
+                    : "Not set"}
               </span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="text-gray-400"
+              >
                 <path d="m9 18 6-6-6-6" />
               </svg>
             </div>
