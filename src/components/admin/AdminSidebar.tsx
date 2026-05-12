@@ -9,7 +9,7 @@ import { SEARCH_INDEX } from "@/lib/admin-search";
 // Top-level nav links only (no sub-items) for the default list
 const navLinks = SEARCH_INDEX.filter((item) => !item.parent);
 
-export default function AdminSidebar() {
+export default function AdminSidebar({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -124,7 +124,7 @@ export default function AdminSidebar() {
               <Link
                 key={href}
                 href={href}
-                onClick={() => setQuery("")}
+                onClick={() => { setQuery(""); onClose?.(); }}
                 className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   isActive
                     ? "bg-blue-50 text-blue-700"

@@ -177,9 +177,9 @@ export default function DashboardPage() {
         <a
           href="/"
           target="_blank"
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
         >
-          View Site
+          <span className="hidden sm:inline">View Site</span>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="13"
@@ -220,7 +220,7 @@ export default function DashboardPage() {
             </div>
             <div className="flex items-center gap-3">
               {data?.countdown && (
-                <span className="text-xs font-mono text-gray-400">
+                <span className="hidden sm:inline text-xs font-mono text-gray-400">
                   {countdownDate?.toLocaleDateString("en-GB", {
                     day: "numeric",
                     month: "short",
