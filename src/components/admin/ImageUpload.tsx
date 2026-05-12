@@ -42,7 +42,7 @@ export default function ImageUpload({ value, onChange, folder = "uploads", class
       )}
       <div className="flex gap-2">
         <input
-          type="url"
+          type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="https://… or upload →"
