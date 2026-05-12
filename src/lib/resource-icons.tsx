@@ -63,7 +63,7 @@ export const ICON_MAP: Record<string, React.ReactNode> = {
 
 export const ICON_KEYS = Object.keys(ICON_MAP);
 
-/** Strip dangerous content from an SVG string before rendering */
+/** Strip dangerous content from an SVG string */
 function sanitizeSVG(svg: string): string {
   const trimmed = svg.trim();
   if (!trimmed.toLowerCase().startsWith("<svg")) return "";
@@ -85,11 +85,16 @@ export function renderIcon(icon: string, className?: string): React.ReactNode {
   if (icon.trim().startsWith("<svg")) {
     const clean = sanitizeSVG(icon);
     if (!clean) return <span className={className}>□</span>;
+    // Render as a data-URL <img> — fully sandboxed (no JS) and sizes correctly
+    // inside any CSS container without inline-size hacks.
+    const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(clean)}`;
+    // eslint-disable-next-line @next/next/no-img-element
     return (
-      <span
+      <img
+        src={dataUrl}
+        alt=""
         className={className}
-        // sanitizeSVG strips <script>, event handlers, and javascript:/data: URIs
-        dangerouslySetInnerHTML={{ __html: clean }}
+        style={{ width: "20px", height: "20px", objectFit: "contain" }}
       />
     );
   }
