@@ -1,6 +1,7 @@
 # SPARC 5665 Website — Design Spec
+
 Date: 2026-05-10  
-Team: Fenerbahçe Doğuş SPARC Robotics 5665
+Team: Fenerbahçe Sönmez SPARC Robotics 5665
 
 ---
 
@@ -12,14 +13,14 @@ A new public website for FRC Team 5665, built with Next.js 16 App Router and Tai
 
 ## Tech Stack
 
-| Layer | Choice |
-|---|---|
-| Framework | Next.js 16 App Router |
-| Styling | Tailwind CSS |
-| Animations | Framer Motion |
+| Layer           | Choice                              |
+| --------------- | ----------------------------------- |
+| Framework       | Next.js 16 App Router               |
+| Styling         | Tailwind CSS                        |
+| Animations      | Framer Motion                       |
 | Database + Auth | Supabase (Postgres + Supabase Auth) |
-| i18n | next-intl |
-| Hosting | Vercel |
+| i18n            | next-intl                           |
+| Hosting         | Vercel                              |
 
 ---
 
@@ -84,6 +85,7 @@ A new public website for FRC Team 5665, built with Next.js 16 App Router and Tai
 ## Visual Design
 
 ### Color Palette
+
 - Background: `#0A0F1E` (deep navy)
 - Surface/cards: `#111827`
 - Primary accent: `#FFCD00` (Fenerbahçe yellow)
@@ -92,10 +94,12 @@ A new public website for FRC Team 5665, built with Next.js 16 App Router and Tai
 - Text muted: `#9CA3AF`
 
 ### Typography
+
 - Display: Bold, large — team name and hero headings
 - Body: Clean sans-serif, high contrast on dark background
 
 ### Public Site Aesthetic
+
 - Dark background throughout
 - Yellow accents on CTAs, borders, highlights
 - Framer Motion scroll-triggered animations on all pages
@@ -103,6 +107,7 @@ A new public website for FRC Team 5665, built with Next.js 16 App Router and Tai
 - Consistent section structure: full-width header → content → transition to next section
 
 ### Admin Panel Aesthetic
+
 - Light mode, minimal, functional
 - Not themed like the public site — clarity over aesthetics
 - Simple forms, data tables, toggle switches, image upload fields
@@ -112,7 +117,9 @@ A new public website for FRC Team 5665, built with Next.js 16 App Router and Tai
 ## Pages
 
 ### Home (`/[locale]`)
+
 Sections in order:
+
 1. **Sticky nav** — logo left, page links center, TR/EN toggle right
 2. **Hero** — full-viewport parallax background (robot/team photo from sparc5665.com), team name + tagline, animated entrance, scroll indicator arrow
 3. **Countdown widget** — renders only when admin has set an active countdown; completely absent from DOM otherwise. Shows title (bilingual) + live countdown timer to `target_date`.
@@ -123,31 +130,37 @@ Sections in order:
 8. **Footer** — page links, social icons, TR/EN toggle, copyright
 
 ### About (`/[locale]/about`)
+
 - Team history (founded 2015, 94 members, 26 awards, 19 robots, 100+ graduates)
 - Mission and values (trust, unity, collaboration, curiosity, responsibility, teamwork)
 - Programs: NASA ACCP, ActFIRST, Iğdır STEM Center, PayaSTEM, Carbon Compass, CAMPUS@FIRST
 - Content editable via admin `site_settings` table
 
 ### Team (`/[locale]/team`)
+
 - Grid of member cards (photo, name, role)
 - Separate sections for Mentors and Students
 - Sourced from `team_members` table
 
 ### Projects (`/[locale]/projects`)
+
 - Grid of project cards sourced from `projects` table
 - Each card links to `/projects/[slug]` detail page
 - Detail page: full description (bilingual), cover image
 
 ### Robots (`/[locale]/robots`)
+
 - List of robots by year
 - Each links to `/robots/[year]` detail: name, description, image gallery, specs
 
 ### Sponsors (`/[locale]/sponsors`)
+
 - Tiered display: Title → Gold → Silver → Bronze
 - Each sponsor: logo, name, optional website link
 - Sourced from `sponsors` table
 
 ### Contact (`/[locale]/contact`)
+
 - Contact email (from `site_settings`)
 - Simple contact form (sends email via Supabase Edge Function or Resend)
 - Social media links
@@ -234,21 +247,22 @@ CREATE TABLE site_settings (
 Protected at `/admin/*` via Supabase Auth session check in middleware. Unauthenticated requests redirect to `/admin/login`.
 
 ### Auth
+
 - Single admin account: email + password via Supabase Auth
 - Password changeable from the Supabase dashboard or a settings page in admin
 - Session stored in cookie, checked server-side on every admin route
 
 ### Admin Pages
 
-| Page | Manages |
-|---|---|
-| `/admin/dashboard` | Overview stats, quick links |
-| `/admin/countdown` | Set title (EN+TR), target date, toggle active/inactive |
-| `/admin/sponsors` | CRUD sponsors, set tier, reorder, toggle visibility |
-| `/admin/team` | CRUD members, upload photo, toggle mentor/student, reorder |
-| `/admin/projects` | CRUD projects, rich text (EN+TR), cover image |
-| `/admin/robots` | CRUD robots by year, multi-image upload, specs editor |
-| `/admin/settings` | About text, social links, contact email (all bilingual) |
+| Page               | Manages                                                    |
+| ------------------ | ---------------------------------------------------------- |
+| `/admin/dashboard` | Overview stats, quick links                                |
+| `/admin/countdown` | Set title (EN+TR), target date, toggle active/inactive     |
+| `/admin/sponsors`  | CRUD sponsors, set tier, reorder, toggle visibility        |
+| `/admin/team`      | CRUD members, upload photo, toggle mentor/student, reorder |
+| `/admin/projects`  | CRUD projects, rich text (EN+TR), cover image              |
+| `/admin/robots`    | CRUD robots by year, multi-image upload, specs editor      |
+| `/admin/settings`  | About text, social links, contact email (all bilingual)    |
 
 ---
 

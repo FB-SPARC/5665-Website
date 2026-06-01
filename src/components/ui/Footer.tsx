@@ -88,10 +88,17 @@ export default async function Footer({
   const tFooter = await getTranslations({ locale, namespace: "footer" });
 
   const socials = [
-    { href: safeExternalHref(instagram), label: "Instagram", Icon: InstagramIcon },
+    {
+      href: safeExternalHref(instagram),
+      label: "Instagram",
+      Icon: InstagramIcon,
+    },
     { href: safeExternalHref(youtube), label: "YouTube", Icon: YouTubeIcon },
     { href: safeExternalHref(twitter), label: "X / Twitter", Icon: XIcon },
-  ].filter((s): s is { href: string; label: string; Icon: typeof InstagramIcon } => Boolean(s.href));
+  ].filter(
+    (s): s is { href: string; label: string; Icon: typeof InstagramIcon } =>
+      Boolean(s.href),
+  );
 
   const halfLen = Math.ceil(NAV_LINKS.length / 2);
   const navCol1 = NAV_LINKS.slice(0, halfLen);
@@ -115,7 +122,7 @@ export default async function Footer({
               className="object-contain"
             />
             <p className="text-sm leading-relaxed" style={{ color: "#9CA3AF" }}>
-              Fenerbahçe Doğuş SPARC Robotics
+              Fenerbahçe Sönmez SPARC Robotics
             </p>
             <p className="text-xs font-semibold" style={{ color: "#9CA3AF" }}>
               Team 5665 · İstanbul, Turkey

@@ -59,8 +59,11 @@ export default function Hero({ tagline, imageSrc }: Props) {
             animationDelay: "0ms",
           }}
         >
-          <span className="block whitespace-nowrap" style={{ paddingBottom: "0.22em" }}>
-            <span className="text-white">FENERBAHÇE DOĞUŞ</span>
+          <span
+            className="block whitespace-nowrap"
+            style={{ paddingBottom: "0.22em" }}
+          >
+            <span className="text-white">FENERBAHÇE Sönmez</span>
           </span>
           <span className="block whitespace-nowrap">
             <span style={{ color: "#FFCD00" }}>SPARC</span>

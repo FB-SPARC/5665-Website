@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS site_settings (
 -- Seed default site settings
 INSERT INTO site_settings (key, value_en, value_tr) VALUES
   ('about_title', 'More Than a Robotics Team', 'Bir Robotik Takımından Fazlası'),
-  ('about_body', 'Founded in 2015, Fenerbahçe Doğuş SPARC Robotics is a community united by a common vision. With 94 members, 26 awards, 19 robots built, and 100+ graduates, we push the boundaries of what students can achieve.', '2015 yılında kurulan Fenerbahçe Doğuş SPARC Robotics, ortak bir vizyon etrafında birleşmiş bir topluluktur. 94 üye, 26 ödül, 19 robot ve 100''den fazla mezunla öğrencilerin başarabileceklerinin sınırlarını zorluyoruz.'),
+  ('about_body', 'Founded in 2015, Fenerbahçe Sönmez SPARC Robotics is a community united by a common vision. With 94 members, 26 awards, 19 robots built, and 100+ graduates, we push the boundaries of what students can achieve.', '2015 yılında kurulan Fenerbahçe Sönmez SPARC Robotics, ortak bir vizyon etrafında birleşmiş bir topluluktur. 94 üye, 26 ödül, 19 robot ve 100''den fazla mezunla öğrencilerin başarabileceklerinin sınırlarını zorluyoruz.'),
   ('contact_email', 'info@sparc5665.com', 'info@sparc5665.com'),
   ('instagram_url', 'https://www.instagram.com/sparc5665', 'https://www.instagram.com/sparc5665'),
   ('youtube_url', '', ''),

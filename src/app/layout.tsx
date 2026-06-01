@@ -19,7 +19,7 @@ const SITE_URL = "https://sparc5665.com";
 const SITE_NAME = "SPARC 5665";
 const DEFAULT_TITLE = "SPARC 5665 – FRC Robotics Team";
 const DEFAULT_DESC =
-  "Fenerbahçe Doğuş SPARC Robotics – FRC Team 5665. Inspiring the next generation of engineers through robotics competition and STEM education.";
+  "Fenerbahçe Sönmez SPARC Robotics – FRC Team 5665. Inspiring the next generation of engineers through robotics competition and STEM education.";
 const OG_IMAGE = "/og-image.png"; // 1200×630 placed in /public
 
 export const metadata: Metadata = {
