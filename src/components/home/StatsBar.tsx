@@ -9,7 +9,7 @@ async function getStatSettings() {
   const supabase = createPublicClient();
   const { data } = await supabase
     .from("site_settings")
-    .select("key, value_en")
+    .select("key, value_en, value_tr")
     .in("key", [
       "about_award_count",
       "about_robot_count",
@@ -17,7 +17,7 @@ async function getStatSettings() {
       "about_member_count",
       "award_streak_rank",
     ]);
-  return (data ?? []) as { key: string; value_en: string | null }[];
+  return (data ?? []) as { key: string; value_en: string | null; value_tr: string | null }[];
 }
 
 function parseStatValue(
@@ -32,7 +32,7 @@ function parseStatValue(
 
 type LabelKey = "stats_awards" | "stats_robots" | "stats_graduates" | "stats_members" | "stats_streak";
 
-export default async function StatsBar() {
+export default async function StatsBar({ locale = "en" }: { locale?: string }) {
   const [t, settings] = await Promise.all([
     getTranslations("home"),
     getStatSettings(),
@@ -41,6 +41,12 @@ export default async function StatsBar() {
   const get = (key: string) =>
     settings.find((s) => s.key === key)?.value_en ?? null;
 
+  const getLocalized = (key: string) => {
+    const row = settings.find((s) => s.key === key);
+    if (!row) return null;
+    return (locale === "tr" ? row.value_tr : row.value_en) ?? null;
+  };
+
   const STATS: { to: number; suffix: string; labelKey: LabelKey }[] = [
     { ...parseStatValue(get("about_award_count"), 26),    labelKey: "stats_awards" },
     { ...parseStatValue(get("about_robot_count"), 19),    labelKey: "stats_robots" },
@@ -48,7 +54,9 @@ export default async function StatsBar() {
     { ...parseStatValue(get("about_member_count"), 94),   labelKey: "stats_members" },
   ];
 
-  const streak = parseStatValue(get("award_streak_rank") ?? "2nd", 2);
+  const rawStreak = getLocalized("award_streak_rank") ?? (locale === "tr" ? "2." : "2nd");
+  const streak = parseStatValue(rawStreak, 2);
+  streak.suffix = streak.suffix.toUpperCase();
 
   const ALL_STATS = [
     ...STATS.map((s) => ({ ...s })),

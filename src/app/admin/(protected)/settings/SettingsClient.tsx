@@ -67,7 +67,7 @@ export const SECTIONS: (Section & { id: string })[] = [
       { key: "about_award_count", label: "Award Count", hasTr: false },
       { key: "about_robot_count", label: "Robot Count", hasTr: false },
       { key: "about_graduate_count", label: "Graduate Count", hasTr: false },
-      { key: "award_streak_rank", label: "Award Streak Rank (e.g. 2nd)", hasTr: false },
+      { key: "award_streak_rank", label: "Award Streak Rank (e.g. 2nd / 2.)", hasTr: true },
       {
         key: "about_values_enabled",
         label: "Show Our Values Section",

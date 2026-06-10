@@ -166,7 +166,7 @@ export default async function HomePage({
   return (
     <>
       <Hero tagline={tagline} imageSrc={imageSrc} />
-      <StatsBar />
+      <StatsBar locale={locale} />
       <Suspense fallback={<div className="min-h-[40vh]" />}>
         <HomeDynamic locale={locale} />
       </Suspense>
