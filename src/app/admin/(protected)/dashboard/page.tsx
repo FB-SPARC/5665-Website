@@ -14,6 +14,9 @@ type Stats = {
   valueCount: number;
   awardCount: number;
   weeklyCount: number;
+  magazineCount: number;
+  bookCount: number;
+  manualCount: number;
   countdown: { title_en: string; target_date: string } | null;
 };
 
@@ -23,6 +26,14 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const supabase = createClient();
+
+    async function kindCount(kind: string) {
+      const { count } = await supabase
+        .from("weeklies")
+        .select("*", { count: "exact", head: true })
+        .eq("kind", kind);
+      return count ?? 0;
+    }
 
     async function getCount(table: string) {
       const { count } = await supabase
@@ -40,7 +51,10 @@ export default function DashboardPage() {
       getCount("programs"),
       getCount("about_values"),
       getCount("awards"),
-      getCount("weeklies"),
+      kindCount("weekly"),
+      kindCount("magazines"),
+      kindCount("books"),
+      kindCount("manuals"),
       supabase
         .from("countdown")
         .select("title_en, target_date")
@@ -58,6 +72,9 @@ export default function DashboardPage() {
         valueCount,
         awardCount,
         weeklyCount,
+        magazineCount,
+        bookCount,
+        manualCount,
         countdown,
       ]) => {
         setData({
@@ -70,6 +87,9 @@ export default function DashboardPage() {
           valueCount,
           awardCount,
           weeklyCount,
+          magazineCount,
+          bookCount,
+          manualCount,
           countdown,
         });
         setLoading(false);
@@ -142,6 +162,27 @@ export default function DashboardPage() {
           icon: "📰",
           accent: "#64748b",
         },
+        {
+          href: "/admin/magazines",
+          label: "Magazines",
+          count: data.magazineCount,
+          icon: "📖",
+          accent: "#ec4899",
+        },
+        {
+          href: "/admin/books",
+          label: "Books",
+          count: data.bookCount,
+          icon: "📚",
+          accent: "#14b8a6",
+        },
+        {
+          href: "/admin/manuals",
+          label: "Manuals",
+          count: data.manualCount,
+          icon: "📘",
+          accent: "#6366f1",
+        },
       ]
     : [];
 
@@ -156,6 +197,9 @@ export default function DashboardPage() {
     { href: "/admin/programs", label: "Programs", icon: "🚀" },
     { href: "/admin/values", label: "Values", icon: "✅" },
     { href: "/admin/weeklies", label: "Weeklies", icon: "📰" },
+    { href: "/admin/magazines", label: "Magazines", icon: "📖" },
+    { href: "/admin/books", label: "Books", icon: "📚" },
+    { href: "/admin/manuals", label: "Manuals", icon: "📘" },
     { href: "/admin/settings", label: "Settings", icon: "⚙" },
   ];
 

@@ -1,3 +1,5 @@
+import type { PublicationKind } from "@/lib/publications";
+
 export interface Sponsor {
   id: string;
   name: string;
@@ -124,6 +126,7 @@ export interface AboutValue {
 
 export interface Weekly {
   id: string;
+  kind: PublicationKind;
   title_en: string;
   title_tr: string;
   week_date: string; // ISO date string e.g. "2025-05-12"

@@ -90,6 +90,14 @@ const SECTIONS = [
       "Weekly newspaper editions shown on the Weekly page as large PDF-preview cards. Each edition has a title (EN + TR), publication date, and a PDF upload. Upload the PDF using the file picker — it's stored in Supabase Storage and a preview of the first page is rendered automatically on the public site. Drag to reorder.",
   },
   {
+    id: "publications",
+    icon: "📚",
+    label: "Magazines, Books & Manuals",
+    href: "/admin/magazines",
+    description:
+      "Three more PDF-card sections that work exactly like Weeklies — same fields, same upload, same drag-to-reorder — shown on the public Magazines, Books and Manuals pages. They share one table behind the scenes, so each admin page only ever shows its own section.",
+  },
+  {
     id: "settings",
     icon: "⚙",
     label: "Settings",
@@ -123,7 +131,7 @@ const FEATURES = [
   {
     icon: "🖼",
     title: "Image & PDF upload",
-    body: "Fields labelled with an upload button store files in Supabase Storage. Click the button, pick a file, and the URL is filled in automatically once the upload finishes. Images are stored under /media/[folder]/ and PDFs under /media/weeklies/. You can also paste a direct URL into the text field if you prefer to host files elsewhere.",
+    body: "Fields labelled with an upload button store files in Supabase Storage. Click the button, pick a file, and the URL is filled in automatically once the upload finishes. Images are stored under /media/[folder]/ and PDFs under /media/[section]/. You can also paste a direct URL into the text field if you prefer to host files elsewhere.",
   },
   {
     icon: "🚀",

@@ -32,6 +32,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticUrls("/awards", 0.8, "monthly"),
     ...staticUrls("/sponsors", 0.7, "monthly"),
     ...staticUrls("/resources", 0.7, "monthly"),
+    ...staticUrls("/weekly", 0.7, "weekly"),
+    ...staticUrls("/magazines", 0.7, "monthly"),
+    ...staticUrls("/books", 0.7, "monthly"),
+    ...staticUrls("/manuals", 0.7, "monthly"),
     ...staticUrls("/contact", 0.6, "yearly"),
   ];
 

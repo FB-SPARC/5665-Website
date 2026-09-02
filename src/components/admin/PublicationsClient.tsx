@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase-browser";
 import PdfUpload from "@/components/admin/PdfUpload";
 import { useConfirm } from "@/hooks/useConfirm";
 import type { Weekly } from "@/types";
+import { PUBLICATIONS, type PublicationKind } from "@/lib/publications";
 import { saveOrder } from "@/lib/admin-reorder";
 import SortableRow from "@/components/admin/SortableRow";
 import {
@@ -19,6 +20,8 @@ import {
   verticalListSortingStrategy,
   arrayMove,
 } from "@dnd-kit/sortable";
+
+const TBL = "weeklies";
 
 const today = new Date().toISOString().split("T")[0];
 
@@ -40,7 +43,8 @@ function formatDate(iso: string) {
   return `${d}/${m}/${y}`;
 }
 
-export default function WeekliesAdminPage() {
+export default function PublicationsClient({ kind }: { kind: PublicationKind }) {
+  const cfg = PUBLICATIONS[kind].admin;
   const supabase = createClient();
   const { confirm, modal } = useConfirm();
 
@@ -48,7 +52,7 @@ export default function WeekliesAdminPage() {
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   );
 
-  const [weeklies, setWeeklies] = useState<Weekly[]>([]);
+  const [rows, setRows] = useState<Weekly[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -60,29 +64,30 @@ export default function WeekliesAdminPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const allCheckRef = useRef<HTMLInputElement>(null);
 
-  const fetchWeeklies = useCallback(async () => {
+  const fetchRows = useCallback(async () => {
     setLoading(true);
     const { data, error: err } = await supabase
-      .from("weeklies")
+      .from(TBL)
       .select("*")
+      .eq("kind", kind)
       .order("display_order", { ascending: true })
       .order("week_date", { ascending: false });
     if (err) setError(err.message);
-    else setWeeklies(data ?? []);
+    else setRows(data ?? []);
     setSelected(new Set());
     setLoading(false);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    fetchWeeklies();
-  }, [fetchWeeklies]);
+    fetchRows();
+  }, [fetchRows]);
 
   useEffect(() => {
     if (allCheckRef.current) {
       allCheckRef.current.indeterminate =
-        selected.size > 0 && selected.size < weeklies.length;
+        selected.size > 0 && selected.size < rows.length;
     }
-  }, [selected, weeklies.length]);
+  }, [selected, rows.length]);
 
   const toggleSelect = (id: string) =>
     setSelected((prev) => {
@@ -93,23 +98,23 @@ export default function WeekliesAdminPage() {
 
   const toggleAll = () =>
     setSelected(
-      selected.size === weeklies.length
+      selected.size === rows.length
         ? new Set()
-        : new Set(weeklies.map((w) => w.id)),
+        : new Set(rows.map((w) => w.id)),
     );
 
   const bulkSetActive = async (val: boolean) => {
     const ids = [...selected];
     const { error: err } = await supabase
-      .from("weeklies")
+      .from(TBL)
       .update({ is_active: val })
       .in("id", ids);
     if (err) notify(err.message, true);
     else {
       notify(
-        `${ids.length} edition${ids.length !== 1 ? "s" : ""} ${val ? "activated" : "deactivated"}.`,
+        `${ids.length} ${cfg.noun}${ids.length !== 1 ? "s" : ""} ${val ? "activated" : "deactivated"}.`,
       );
-      fetchWeeklies();
+      fetchRows();
     }
   };
 
@@ -117,19 +122,19 @@ export default function WeekliesAdminPage() {
     const ids = [...selected];
     if (
       !(await confirm({
-        title: "Delete weeklies",
-        message: `Permanently delete ${ids.length} selected edition${ids.length !== 1 ? "s" : ""}? This cannot be undone.`,
+        title: `Delete ${cfg.plural.toLowerCase()}`,
+        message: `Permanently delete ${ids.length} selected ${cfg.noun}${ids.length !== 1 ? "s" : ""}? This cannot be undone.`,
       }))
     )
       return;
     const { error: err } = await supabase
-      .from("weeklies")
+      .from(TBL)
       .delete()
       .in("id", ids);
     if (err) notify(err.message, true);
     else {
-      notify(`Deleted ${ids.length} edition${ids.length !== 1 ? "s" : ""}.`);
-      fetchWeeklies();
+      notify(`Deleted ${ids.length} ${cfg.noun}${ids.length !== 1 ? "s" : ""}.`);
+      fetchRows();
     }
   };
 
@@ -145,17 +150,18 @@ export default function WeekliesAdminPage() {
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
-    const oldIdx = weeklies.findIndex((w) => w.id === active.id);
-    const newIdx = weeklies.findIndex((w) => w.id === over.id);
-    const reordered = arrayMove(weeklies, oldIdx, newIdx);
-    setWeeklies(reordered);
-    await saveOrder(supabase, "weeklies", reordered);
+    const oldIdx = rows.findIndex((w) => w.id === active.id);
+    const newIdx = rows.findIndex((w) => w.id === over.id);
+    const reordered = arrayMove(rows, oldIdx, newIdx);
+    setRows(reordered);
+    await saveOrder(supabase, TBL, reordered);
   };
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSaving(true);
     const payload = {
+      kind,
       title_en: form.title_en,
       title_tr: form.title_tr,
       week_date: form.week_date,
@@ -165,36 +171,36 @@ export default function WeekliesAdminPage() {
     };
     if (editingId) {
       const { error: err } = await supabase
-        .from("weeklies")
+        .from(TBL)
         .update(payload)
         .eq("id", editingId);
       if (err) notify(err.message, true);
       else {
-        notify("Weekly updated.");
+        notify(`${cfg.singular} updated.`);
         resetForm();
       }
     } else {
-      const { error: err } = await supabase.from("weeklies").insert(payload);
+      const { error: err } = await supabase.from(TBL).insert(payload);
       if (err) notify(err.message, true);
       else {
-        notify("Weekly added.");
+        notify(`${cfg.singular} added.`);
         resetForm();
       }
     }
     setSaving(false);
-    fetchWeeklies();
+    fetchRows();
   };
 
   const handleToggleActive = async (w: Weekly) => {
-    setWeeklies((prev) =>
+    setRows((prev) =>
       prev.map((i) => (i.id === w.id ? { ...i, is_active: !w.is_active } : i)),
     );
     const { error: err } = await supabase
-      .from("weeklies")
+      .from(TBL)
       .update({ is_active: !w.is_active })
       .eq("id", w.id);
     if (err) {
-      setWeeklies((prev) =>
+      setRows((prev) =>
         prev.map((i) => (i.id === w.id ? { ...i, is_active: w.is_active } : i)),
       );
       notify(err.message, true);
@@ -204,19 +210,19 @@ export default function WeekliesAdminPage() {
   const handleDelete = async (id: string) => {
     if (
       !(await confirm({
-        title: "Delete weekly",
-        message: "Permanently delete this weekly update? This cannot be undone.",
+        title: `Delete ${cfg.singular.toLowerCase()}`,
+        message: `Permanently delete this ${cfg.noun}? This cannot be undone.`,
       }))
     )
       return;
     const { error: err } = await supabase
-      .from("weeklies")
+      .from(TBL)
       .delete()
       .eq("id", id);
     if (err) notify(err.message, true);
     else {
       notify("Deleted.");
-      fetchWeeklies();
+      fetchRows();
     }
   };
 
@@ -234,7 +240,7 @@ export default function WeekliesAdminPage() {
   };
 
   const resetForm = () => {
-    setForm({ ...emptyForm, display_order: weeklies.length });
+    setForm({ ...emptyForm, display_order: rows.length });
     setEditingId(null);
     setShowForm(false);
   };
@@ -243,9 +249,9 @@ export default function WeekliesAdminPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Weeklies</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{cfg.plural}</h1>
           <p className="text-gray-500 text-sm mt-0.5">
-            Weekly newspaper editions shown on the public Weekly page.
+            {cfg.plural} shown on the public {PUBLICATIONS[kind].en.title} page.
           </p>
         </div>
         <div className="flex gap-2">
@@ -261,12 +267,12 @@ export default function WeekliesAdminPage() {
           <button
             onClick={() => {
               resetForm();
-              setForm((f) => ({ ...f, display_order: weeklies.length }));
+              setForm((f) => ({ ...f, display_order: rows.length }));
               setShowForm(true);
             }}
             className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg"
           >
-            + Add Weekly
+            + Add {cfg.singular}
           </button>
         </div>
       </div>
@@ -321,7 +327,7 @@ export default function WeekliesAdminPage() {
       {showForm && (
         <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
           <h2 className="text-base font-semibold text-gray-900 mb-4">
-            {editingId ? "Edit Weekly" : "New Weekly"}
+            {editingId ? `Edit ${cfg.singular}` : `New ${cfg.singular}`}
           </h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -335,7 +341,7 @@ export default function WeekliesAdminPage() {
                     setForm({ ...form, title_en: e.target.value })
                   }
                   className={inputClass}
-                  placeholder="e.g. Week 3 Update"
+                  placeholder={`e.g. ${cfg.singular} 1`}
                 />
               </div>
               <div>
@@ -348,7 +354,7 @@ export default function WeekliesAdminPage() {
                     setForm({ ...form, title_tr: e.target.value })
                   }
                   className={inputClass}
-                  placeholder="e.g. 3. Hafta Güncellemesi"
+                  placeholder={`e.g. ${cfg.singular} 1`}
                 />
               </div>
               <div>
@@ -384,7 +390,7 @@ export default function WeekliesAdminPage() {
               <PdfUpload
                 value={form.pdf_url}
                 onChange={(url) => setForm({ ...form, pdf_url: url })}
-                folder="weeklies"
+                folder={PUBLICATIONS[kind].folder}
               />
             </div>
             <div className="flex gap-3">
@@ -411,23 +417,23 @@ export default function WeekliesAdminPage() {
         <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500 text-sm">
           Loading…
         </div>
-      ) : weeklies.length === 0 ? (
+      ) : rows.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500 text-sm">
-          No weekly updates yet.
+          No {cfg.plural.toLowerCase()} yet.
         </div>
       ) : (
         <>
-          {selectMode && weeklies.length > 0 && (
+          {selectMode && rows.length > 0 && (
             <div className="flex items-center gap-2 mb-3 px-1">
               <input
                 ref={allCheckRef}
                 type="checkbox"
-                checked={selected.size === weeklies.length && weeklies.length > 0}
+                checked={selected.size === rows.length && rows.length > 0}
                 onChange={toggleAll}
                 className="w-4 h-4 text-blue-600 rounded"
               />
               <span className="text-xs text-gray-500">
-                Select all ({weeklies.length})
+                Select all ({rows.length})
               </span>
             </div>
           )}
@@ -435,7 +441,7 @@ export default function WeekliesAdminPage() {
           <div className="overflow-x-auto">
           <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
             <SortableContext
-              items={weeklies.map((w) => w.id)}
+              items={rows.map((w) => w.id)}
               strategy={verticalListSortingStrategy}
             >
               <table className="w-full text-sm">
@@ -461,7 +467,7 @@ export default function WeekliesAdminPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {weeklies.map((w) => (
+                  {rows.map((w) => (
                     <SortableRow key={w.id} id={w.id} className={selected.has(w.id) ? "bg-blue-50" : ""}>
                       {selectMode && (
                         <td className="px-4 py-3">

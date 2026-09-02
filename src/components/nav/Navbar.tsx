@@ -23,6 +23,9 @@ const WORK_LINKS = [
   { key: "robots", href: "/robots" },
   { key: "resources", href: "/resources" },
   { key: "weekly", href: "/weekly" },
+  { key: "magazines", href: "/magazines" },
+  { key: "books", href: "/books" },
+  { key: "manuals", href: "/manuals" },
 ] as const;
 
 export default function Navbar() {
