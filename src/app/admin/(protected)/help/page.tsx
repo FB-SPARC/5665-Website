@@ -31,7 +31,7 @@ const SECTIONS = [
     label: "Team",
     href: "/admin/team",
     description:
-      "Team members shown on the Team page, split into Mentors and Students groups. Each member has a name, role, optional photo, and optional short bio (EN + TR). Drag to reorder within each group independently.",
+      "Team members shown on the Team page, split into Mentors, Management Team and Students. Pick the group from the Group dropdown when adding or editing a member. Each member has a name, role, optional photo, and optional short bio (EN + TR). Drag to reorder within each group independently.",
   },
   {
     id: "projects",

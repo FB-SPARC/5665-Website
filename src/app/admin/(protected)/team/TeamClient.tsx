@@ -20,13 +20,26 @@ import {
   arrayMove,
 } from "@dnd-kit/sortable";
 import ImageUpload from "@/components/admin/ImageUpload";
+import type { MemberGroup } from "@/types";
+
+const GROUPS = [
+  { key: "mentor", label: "Mentors", badge: "Mentor", accent: "purple" },
+  { key: "management", label: "Management Team", badge: "Management", accent: "blue" },
+  { key: "student", label: "Students", badge: "Student", accent: "gray" },
+] as const;
+
+const ACCENT: Record<string, { head: string; text: string; pill: string }> = {
+  purple: { head: "bg-purple-50", text: "text-purple-700", pill: "bg-purple-100 text-purple-700" },
+  blue: { head: "bg-blue-50", text: "text-blue-700", pill: "bg-blue-100 text-blue-700" },
+  gray: { head: "bg-gray-50", text: "text-gray-600", pill: "bg-gray-100 text-gray-500" },
+};
 
 const emptyForm = {
   name: "",
   role_en: "",
   role_tr: "",
   photo_url: "",
-  is_mentor: false,
+  member_group: "management" as MemberGroup,
   display_order: 0,
   is_active: true,
 };
@@ -146,7 +159,7 @@ export default function TeamAdminPage() {
       role_en: form.role_en,
       role_tr: form.role_tr,
       photo_url: form.photo_url || null,
-      is_mentor: form.is_mentor,
+      member_group: form.member_group,
       display_order: Number(form.display_order),
       is_active: form.is_active,
     };
@@ -176,7 +189,7 @@ export default function TeamAdminPage() {
 
   const handleToggle = async (
     m: TeamMember,
-    field: "is_active" | "is_mentor",
+    field: "is_active",
   ) => {
     setMembers((prev) =>
       prev.map((i) => (i.id === m.id ? { ...i, [field]: !m[field] } : i)),
@@ -219,7 +232,7 @@ export default function TeamAdminPage() {
       role_en: m.role_en,
       role_tr: m.role_tr,
       photo_url: m.photo_url ?? "",
-      is_mentor: m.is_mentor,
+      member_group: m.member_group,
       display_order: m.display_order,
       is_active: m.is_active,
     });
@@ -232,8 +245,6 @@ export default function TeamAdminPage() {
     setShowForm(false);
   };
 
-  const mentors = members.filter((m) => m.is_mentor);
-  const students = members.filter((m) => !m.is_mentor);
 
   const handleGroupDragEnd = async (
     event: DragEndEvent,
@@ -244,13 +255,9 @@ export default function TeamAdminPage() {
     const oldIdx = group.findIndex((m) => m.id === active.id);
     const newIdx = group.findIndex((m) => m.id === over.id);
     const reordered = arrayMove(group, oldIdx, newIdx);
-    // Rebuild flat members list preserving the other group's order
+    // Render filters by group, so only each group's internal order matters.
     const otherGroup = members.filter((m) => !group.some((g) => g.id === m.id));
-    setMembers(
-      group[0]?.is_mentor
-        ? [...reordered, ...otherGroup]
-        : [...otherGroup, ...reordered],
-    );
+    setMembers([...otherGroup, ...reordered]);
     await saveOrder(supabase, "team_members", reordered);
   };
 
@@ -404,19 +411,25 @@ export default function TeamAdminPage() {
               />
             </div>
             <div className="flex items-center gap-6 mt-6">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  id="is_mentor"
-                  checked={form.is_mentor}
+              <label className="flex items-center gap-2">
+                <span className="text-sm font-medium text-gray-700">Group</span>
+                <select
+                  id="member_group"
+                  value={form.member_group}
                   onChange={(e) =>
-                    setForm({ ...form, is_mentor: e.target.checked })
+                    setForm({
+                      ...form,
+                      member_group: e.target.value as MemberGroup,
+                    })
                   }
-                  className="w-4 h-4 text-blue-600 rounded"
-                />
-                <span className="text-sm font-medium text-gray-700">
-                  Mentor
-                </span>
+                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  {GROUPS.map((g) => (
+                    <option key={g.key} value={g.key}>
+                      {g.label}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -477,27 +490,19 @@ export default function TeamAdminPage() {
             </div>
           )}
 
-          {(
-            [
-              { group: mentors, label: "Mentors", accent: "purple" },
-              { group: students, label: "Students", accent: "gray" },
-            ] as const
-          ).map(({ group, label, accent }) =>
-            group.length === 0 ? null : (
+          {GROUPS.map(({ key, label, accent }) => {
+            const group = members.filter((m) => m.member_group === key);
+            return group.length === 0 ? null : (
               <div
                 key={label}
                 className="bg-white rounded-xl border border-gray-200 overflow-hidden"
               >
                 {/* Group header */}
                 <div
-                  className={`px-4 py-2.5 border-b border-gray-100 flex items-center gap-2 ${
-                    accent === "purple" ? "bg-purple-50" : "bg-gray-50"
-                  }`}
+                  className={`px-4 py-2.5 border-b border-gray-100 flex items-center gap-2 ${ACCENT[accent].head}`}
                 >
                   <span
-                    className={`text-xs font-semibold uppercase tracking-wide ${
-                      accent === "purple" ? "text-purple-700" : "text-gray-600"
-                    }`}
+                    className={`text-xs font-semibold uppercase tracking-wide ${ACCENT[accent].text}`}
                   >
                     {label}
                   </span>
@@ -592,12 +597,11 @@ export default function TeamAdminPage() {
                               {m.role_tr}
                             </td>
                             <td className="px-4 py-3 text-center">
-                              <button
-                                onClick={() => handleToggle(m, "is_mentor")}
-                                className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${m.is_mentor ? "bg-purple-100 text-purple-700" : "bg-gray-100 text-gray-500"}`}
+                              <span
+                                className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${ACCENT[GROUPS.find((g) => g.key === m.member_group)?.accent ?? "gray"].pill}`}
                               >
-                                {m.is_mentor ? "Mentor" : "Member"}
-                              </button>
+                                {GROUPS.find((g) => g.key === m.member_group)?.badge ?? m.member_group}
+                              </span>
                             </td>
                             <td className="px-4 py-3 text-center">
                               <button
@@ -631,8 +635,8 @@ export default function TeamAdminPage() {
                 </DndContext>
                 </div>
               </div>
-            ),
-          )}
+            );
+          })}
         </div>
       )}
       {modal}

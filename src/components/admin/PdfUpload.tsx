@@ -11,6 +11,10 @@ interface Props {
 }
 
 const BUCKET = "media";
+// Supabase rejects anything over this with an opaque 413, so check first and
+// say so. ponytail: hard-coded to the Free plan's global cap — raise it here
+// if the project moves to a paid plan (Pro allows far more).
+const MAX_BYTES = 50 * 1024 * 1024;
 
 export default function PdfUpload({
   value,
@@ -26,6 +30,12 @@ export default function PdfUpload({
 
   const handleFile = async (file: File) => {
     setError("");
+    if (file.size > MAX_BYTES) {
+      setError(
+        `This PDF is ${(file.size / 1048576).toFixed(1)} MB, over the ${MAX_BYTES / 1048576} MB upload limit. Compress it and try again — most page count is fine, it's the image quality that makes PDFs big.`,
+      );
+      return;
+    }
     setUploading(true);
     const supabase = createClient();
     const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.pdf`;

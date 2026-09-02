@@ -6,6 +6,12 @@ import Image from "next/image";
 import type { TeamMember } from "@/types";
 import type { Metadata } from "next";
 
+const GROUPS = [
+  { key: "mentor", labelKey: "mentors" },
+  { key: "management", labelKey: "management" },
+  { key: "student", labelKey: "students" },
+] as const;
+
 async function getTeamMembers() {
   "use cache";
   cacheLife("hours");
@@ -118,8 +124,6 @@ export default async function TeamPage({
   const t = await getTranslations({ locale, namespace: "team" });
 
   const allMembers = await getTeamMembers();
-  const mentors = allMembers.filter((m) => m.is_mentor);
-  const students = allMembers.filter((m) => !m.is_mentor);
 
   return (
     <div
@@ -142,74 +146,41 @@ export default async function TeamPage({
       </section>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
-        {/* Mentors */}
-        {mentors.length > 0 && (
-          <section className="mb-20">
-            <AnimateOnScroll>
-              <div className="flex items-center gap-4 mb-10">
-                <div
-                  className="w-8 h-1 rounded-full"
-                  style={{ backgroundColor: "#FFCD00" }}
-                />
-                <h2 className="display-title text-2xl sm:text-3xl font-black">
-                  {t("mentors")}
-                </h2>
-                <span
-                  className="ml-2 text-sm font-semibold px-3 py-1 rounded-full"
-                  style={{
-                    backgroundColor: "rgba(255,205,0,0.12)",
-                    color: "#FFCD00",
-                  }}
-                >
-                  {mentors.length}
-                </span>
+        {GROUPS.map(({ key, labelKey }) => {
+          const group = allMembers.filter((m) => m.member_group === key);
+          if (group.length === 0) return null;
+          return (
+            <section key={key} className="mb-20 last:mb-0">
+              <AnimateOnScroll>
+                <div className="flex items-center gap-4 mb-10">
+                  <div
+                    className="w-8 h-1 rounded-full"
+                    style={{ backgroundColor: "#FFCD00" }}
+                  />
+                  <h2 className="display-title text-2xl sm:text-3xl font-black">
+                    {t(labelKey)}
+                  </h2>
+                  <span
+                    className="ml-2 text-sm font-semibold px-3 py-1 rounded-full"
+                    style={{
+                      backgroundColor: "rgba(255,205,0,0.12)",
+                      color: "#FFCD00",
+                    }}
+                  >
+                    {group.length}
+                  </span>
+                </div>
+              </AnimateOnScroll>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
+                {group.map((member, i) => (
+                  <AnimateOnScroll key={member.id} delay={Math.min(i * 0.05, 0.5)}>
+                    <MemberCard member={member} locale={locale} />
+                  </AnimateOnScroll>
+                ))}
               </div>
-            </AnimateOnScroll>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
-              {mentors.map((member, i) => (
-                <AnimateOnScroll key={member.id} delay={i * 0.05}>
-                  <MemberCard member={member} locale={locale} />
-                </AnimateOnScroll>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Students */}
-        {students.length > 0 && (
-          <section>
-            <AnimateOnScroll>
-              <div className="flex items-center gap-4 mb-10">
-                <div
-                  className="w-8 h-1 rounded-full"
-                  style={{ backgroundColor: "#FFCD00" }}
-                />
-                <h2 className="display-title text-2xl sm:text-3xl font-black">
-                  {t("students")}
-                </h2>
-                <span
-                  className="ml-2 text-sm font-semibold px-3 py-1 rounded-full"
-                  style={{
-                    backgroundColor: "rgba(255,205,0,0.12)",
-                    color: "#FFCD00",
-                  }}
-                >
-                  {students.length}
-                </span>
-              </div>
-            </AnimateOnScroll>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-              {students.map((member, i) => (
-                <AnimateOnScroll
-                  key={member.id}
-                  delay={Math.min(i * 0.04, 0.5)}
-                >
-                  <MemberCard member={member} locale={locale} />
-                </AnimateOnScroll>
-              ))}
-            </div>
-          </section>
-        )}
+            </section>
+          );
+        })}
 
         {/* Empty state */}
         {allMembers.length === 0 && (

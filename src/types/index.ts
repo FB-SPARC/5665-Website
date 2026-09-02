@@ -1,5 +1,7 @@
 import type { PublicationKind } from "@/lib/publications";
 
+export type MemberGroup = "mentor" | "management" | "student";
+
 export interface Sponsor {
   id: string;
   name: string;
@@ -17,7 +19,7 @@ export interface TeamMember {
   role_en: string;
   role_tr: string;
   photo_url: string | null;
-  is_mentor: boolean;
+  member_group: MemberGroup;
   display_order: number;
   is_active: boolean;
   created_at: string;
