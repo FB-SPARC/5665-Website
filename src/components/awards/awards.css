@@ -8,7 +8,7 @@
 .aw-card h3 { font-size:16px; line-height:1.375; min-height:2.75em; font-weight:700; margin:0; overflow-wrap:anywhere; }
 .aw-card p { color:#9ca3af; font-size:12px; line-height:1.5; margin:7px 0 0; }
 .aw-category { display:inline-block; margin-top:8px; border-radius:20px; padding:3px 8px; background:rgba(0,51,153,.3); color:#93b4ff; font-size:10px; }
-.ad-wrap { width:min(1120px,calc(100% - 48px)); margin-inline:auto; }
+.award-content { width:min(1120px,calc(100% - 48px)); margin-inline:auto; }
 .ad-public { padding-block:128px 72px; }
 .ad-gallery-heading h1 { font-family:var(--font-oswald),sans-serif; text-transform:uppercase; line-height:1.12; font-weight:700; letter-spacing:-.015em; text-wrap:balance; margin:0; overflow-wrap:anywhere; }
 .ad-gallery-heading p { color:var(--ad-muted); font-size:14px; line-height:1.8; margin:18px 0 0; max-width:62ch; }
@@ -48,7 +48,7 @@
 .ad-lightbox-bottom p { text-align: center; color: #ccd7e8; line-height: 1.6; }
 
 @media(max-width:760px) {
-.ad-wrap { width:calc(100% - 32px); }
+.award-content { width:calc(100% - 32px); }
 .ad-gallery-heading { gap:20px; flex-wrap:wrap; margin-bottom:30px; }
 .ad-gallery-heading h1 { font-size:33px; }
 .ad-gallery-title h2 { font-size:15px; }

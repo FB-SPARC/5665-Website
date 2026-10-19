@@ -4,7 +4,7 @@
 .award-demo button, .award-demo select, .award-demo a { -webkit-tap-highlight-color: transparent; }
 .award-demo button { cursor: pointer; }
 .award-demo button:disabled { opacity: .5; cursor: default; }
-.ad-wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+.award-content { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
 .ad-original-card { display: flex; flex-direction: column; justify-content: flex-start; height: 100%; background: #1b2d4a; border: 1px solid rgba(255,205,0,.15); border-radius: 16px; text-decoration: none; padding: 14px 16px; transition: border-color 180ms, background-color 180ms; }
 .ad-original-card:hover { border-color: #ffcd00; background: #203455; }
 .ad-original-gold { border: 1.5px solid rgba(255,205,0,.75); box-shadow: 0 0 16px rgba(255,205,0,.15); }
@@ -169,7 +169,7 @@
 .ad-create-preview .ad-text-button { margin-right: 15px; margin-top: 7px; }
 @media (min-width: 1400px) { .ad-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ad-award-card { gap: 15px; padding: 17px; } .ad-trophy { width: 72px; height: 104px; } .ad-trophy-large { width: 120px; height: 154px; } }
 @media (max-width: 760px) {
-  .ad-wrap { width: calc(100% - 32px); }
+  .award-content { width: calc(100% - 32px); }
   .ad-demo-bar-inner { flex-wrap: wrap; justify-content: center; gap: 9px; padding-block: 10px; text-align: center; }
   .ad-demo-note { display: none; }
   .ad-demo-bar nav { gap: 2px; }

@@ -34,11 +34,11 @@ export default function AwardDemoGallery({ locale, id }: { locale: string; id: s
   const award = awards.find((item) => item.id === id);
   const tr = locale === "tr";
   const base = `/${locale}/demo/awards`;
-  if (!award) return <><DemoBar locale={locale} /><div className="ad-wrap ad-public"><h1>{tr ? "Ödül bulunamadı" : "Award not found"}</h1><p>This demo award may belong to another browser or have been reset.</p><Link className="ad-back" href={base}><DemoIcon name="back" />{tr ? "Tüm ödüller" : "All awards"}</Link></div></>;
+  if (!award) return <><DemoBar locale={locale} /><div className="award-content ad-public"><h1>{tr ? "Ödül bulunamadı" : "Award not found"}</h1><p>This demo award may belong to another browser or have been reset.</p><Link className="ad-back" href={base}><DemoIcon name="back" />{tr ? "Tüm ödüller" : "All awards"}</Link></div></>;
   const photos = state.photos[id] ?? [];
   const cover = state.covers[id];
   const sorted = [...photos].sort((a, b) => Number(b.id === cover) - Number(a.id === cover));
-  return <><DemoBar locale={locale} /><div className="ad-wrap ad-public">
+  return <><DemoBar locale={locale} /><div className="award-content ad-public">
     <Link className="ad-back" href={base}><DemoIcon name="back" /> {tr ? "Tüm ödüller" : "All awards"}</Link>
     <header className="ad-gallery-heading"><AwardVisual award={award} reference={trophyFor(award)?.reference} manual={Boolean(state.customImages[id] || state.overrides[id])} large /><div><p className="ad-event">{award.year} <span> / </span> {tr ? award.event_tr : award.event_en}</p><h1>{tr ? award.title_tr || award.title_en : award.title_en}</h1><p>{tr ? "Ödülün arkasındaki takım. O anın içinden fotoğraflar." : "The team behind the award. The moments that made it ours."}</p></div></header>
     <div className="ad-gallery-title"><h2>{tr ? "Birlikte yaşadığımız anlar" : "Our moments together"}</h2><span><DemoIcon name="camera" size={17} /> {photos.length} {tr ? "fotoğraf" : photos.length === 1 ? "photo" : "photos"}</span></div>

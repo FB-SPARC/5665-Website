@@ -28,7 +28,7 @@ export default async function AwardPage({ params }: Props) {
   const tr = locale === "tr";
   const title = tr ? award.title_tr || award.title_en : award.title_en;
   const base = `/${locale}/awards`;
-  return <div className="awards-public"><div className="ad-wrap ad-public">
+  return <div className="awards-public"><div className="award-content ad-public">
     <Link className="ad-back" href={base}><Icon name="back" />{tr ? "Tüm ödüller" : "All awards"}</Link>
     <header className="ad-gallery-heading"><AwardVisual award={award} reference={awardReference(award)} manual={Boolean(award.image_override_url)} large /><div><p className="ad-event">{award.year}<span> / </span>{tr ? award.event_tr || award.event_en : award.event_en}</p><h1>{title}</h1><p>{tr ? "Ödülün arkasındaki takım. O anın içinden fotoğraflar." : "The team behind the award. The moments that made it ours."}</p></div></header>
     <div className="ad-gallery-title"><h2>{tr ? "Birlikte yaşadığımız anlar" : "Our moments together"}</h2><span><Icon name="camera" size={17} />{photos.length} {tr ? "fotoğraf" : photos.length === 1 ? "photo" : "photos"}</span></div>
