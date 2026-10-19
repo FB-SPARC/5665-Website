@@ -63,10 +63,8 @@
   },
   "sponsors": {
     "title": "Our Sponsors",
-    "tier_title": "Title Sponsor",
-    "tier_gold": "Gold Sponsors",
-    "tier_silver": "Silver Sponsors",
-    "tier_bronze": "Bronze Sponsors",
+    "tier_main": "Main Sponsor",
+    "tier_supporting": "Supporting Sponsors",
     "become": "Become a Sponsor",
     "become_body": "Help us inspire the next generation of engineers. Contact us to learn about sponsorship opportunities."
   },

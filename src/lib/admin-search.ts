@@ -10,7 +10,7 @@ export const SEARCH_INDEX: SearchItem[] = [
   // ── Top-level pages ────────────────────────────────────────────────────────
   { href: "/admin/dashboard",  label: "Dashboard",  icon: "⊞" },
   { href: "/admin/countdown",  label: "Countdown",  icon: "⏱", keywords: "timer clock event date" },
-  { href: "/admin/sponsors",   label: "Sponsors",   icon: "★", keywords: "logo partner brand tier gold silver bronze featured" },
+  { href: "/admin/sponsors",   label: "Sponsors",   icon: "★", keywords: "logo partner brand category main supporting sponsor" },
   { href: "/admin/team",       label: "Team",       icon: "👥", keywords: "members people staff mentor student" },
   { href: "/admin/projects",   label: "Projects",   icon: "📁", keywords: "build work season" },
   { href: "/admin/robots",     label: "Robots",     icon: "🤖", keywords: "robot specs year build" },

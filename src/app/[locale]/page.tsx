@@ -9,7 +9,7 @@ import StatsBar from "@/components/home/StatsBar";
 import AboutTeaser from "@/components/home/AboutTeaser";
 import AwardsSection from "@/components/home/AwardsSection";
 import ProjectsTeaser from "@/components/home/ProjectsTeaser";
-import SponsorsMarquee from "@/components/home/SponsorsMarquee";
+import SponsorsSection from "@/components/home/SponsorsSection";
 
 async function getHomeData() {
   "use cache";
@@ -61,9 +61,10 @@ async function getHomeData() {
 }
 
 async function HomeDynamic({ locale }: { locale: string }) {
-  const [t, { countdown, projects, sponsors, settings, awards }] =
+  const [t, sponsorT, { countdown, projects, sponsors, settings, awards }] =
     await Promise.all([
       getTranslations({ locale, namespace: "home" }),
+      getTranslations({ locale, namespace: "sponsors" }),
       getHomeData(),
     ]);
 
@@ -116,9 +117,10 @@ async function HomeDynamic({ locale }: { locale: string }) {
         locale={locale}
         viewAllLabel={t("projects_view_all")}
       />
-      <SponsorsMarquee
+      <SponsorsSection
         sponsors={sponsors}
         sponsorsTitle={t("sponsors_title")}
+        labels={{ main: sponsorT("tier_main"), supporting: sponsorT("tier_supporting") }}
       />
     </>
   );

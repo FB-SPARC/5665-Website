@@ -1,4 +1,5 @@
 import type { PublicationKind } from "@/lib/publications";
+import type { SponsorTier } from "@/lib/sponsors";
 
 export type MemberGroup = "mentor" | "management" | "student";
 
@@ -7,7 +8,7 @@ export interface Sponsor {
   name: string;
   logo_url: string;
   website_url: string | null;
-  tier: "featured" | "title" | "gold" | "silver" | "bronze";
+  tier: SponsorTier;
   display_order: number;
   is_active: boolean;
   created_at: string;

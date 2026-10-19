@@ -23,7 +23,7 @@ const SECTIONS = [
     label: "Sponsors",
     href: "/admin/sponsors",
     description:
-      "Sponsors appear in the scrolling marquee on the home page and on the Sponsors page. Each sponsor has a name, logo, optional website, and a tier (Platinum, Gold, Silver, Bronze, Friend). Drag to reorder within each tier. Inactive sponsors are hidden from the public site but kept in the database.",
+      "Sponsors appear on the home page and the Sponsors page in two categories: Main Sponsor and Supporting Sponsors. Main sponsors appear first with larger logos; supporting sponsors appear below with smaller logos. Each sponsor has a name, logo, optional website, and category. Drag to reorder within each category. Inactive sponsors are hidden from the public site but kept in the database.",
   },
   {
     id: "team",

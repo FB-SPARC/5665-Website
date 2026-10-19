@@ -63,10 +63,8 @@
   },
   "sponsors": {
     "title": "Sponsorlarımız",
-    "tier_title": "Ana Sponsor",
-    "tier_gold": "Altın Sponsorlar",
-    "tier_silver": "Gümüş Sponsorlar",
-    "tier_bronze": "Bronz Sponsorlar",
+    "tier_main": "Ana Sponsor",
+    "tier_supporting": "Destek Sponsorları",
     "become": "Sponsor Olun",
     "become_body": "Gelecek nesil mühendislere ilham vermemize yardım edin. Sponsorluk fırsatları için bize ulaşın."
   },

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { createClient } from "@/lib/supabase-browser";
 import { useConfirm } from "@/hooks/useConfirm";
 import type { Sponsor } from "@/types";
+import { normalizeSponsorTier, SPONSOR_TIERS } from "@/lib/sponsors";
 import { saveOrder } from "@/lib/admin-reorder";
 import SortableRow from "@/components/admin/SortableRow";
 import {
@@ -21,27 +22,20 @@ import {
 } from "@dnd-kit/sortable";
 import ImageUpload from "@/components/admin/ImageUpload";
 
-type Tier = "featured" | "title" | "gold" | "silver" | "bronze";
-const TIERS: Tier[] = ["featured", "title", "gold", "silver", "bronze"];
+type Tier = Sponsor["tier"];
+const TIERS = SPONSOR_TIERS;
+const TIER_LABELS: Record<Tier, string> = {
+  main: "Main Sponsor",
+  supporting: "Supporting Sponsors",
+};
 
 const emptyForm = {
   name: "",
   logo_url: "",
   website_url: "",
-  tier: "gold" as Tier,
+  tier: "supporting" as Tier,
   display_order: 0,
   is_active: true,
-};
-
-const tierBadge = (tier: Tier) => {
-  const map: Record<Tier, string> = {
-    featured: "bg-blue-100 text-blue-700",
-    title: "bg-purple-100 text-purple-700",
-    gold: "bg-yellow-100 text-yellow-700",
-    silver: "bg-gray-100 text-gray-700",
-    bronze: "bg-orange-100 text-orange-700",
-  };
-  return map[tier] ?? "bg-gray-100 text-gray-700";
 };
 
 export default function SponsorsAdminPage() {
@@ -86,7 +80,7 @@ export default function SponsorsAdminPage() {
       .select("*")
       .order("display_order", { ascending: true });
     if (err) setError(err.message);
-    else setSponsors(data ?? []);
+    else setSponsors((data ?? []).map((sponsor) => ({ ...sponsor, tier: normalizeSponsorTier(sponsor.tier) })));
     setSelected(new Set());
     setLoading(false);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -373,7 +367,7 @@ export default function SponsorsAdminPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Tier
+                Category
               </label>
               <select
                 value={form.tier}
@@ -384,7 +378,7 @@ export default function SponsorsAdminPage() {
               >
                 {TIERS.map((t) => (
                   <option key={t} value={t}>
-                    {t.charAt(0).toUpperCase() + t.slice(1)}
+                    {TIER_LABELS[t]}
                   </option>
                 ))}
               </select>
@@ -476,7 +470,7 @@ export default function SponsorsAdminPage() {
               >
                 <div className="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
                   <h2 className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                    {tier.charAt(0).toUpperCase() + tier.slice(1)}
+                    {TIER_LABELS[tier]}
                   </h2>
                   <span className="text-xs text-gray-400">
                     {tierItems.length} sponsor
