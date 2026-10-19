@@ -10,7 +10,7 @@ The demo is isolated from Supabase writes. Browser storage holds new awards, man
 
 Impact, Chairman’s, Woodie Flowers, and Winner awards prefer digital banner illustrations. `/api/demo/award-banner` returns a real PNG containing the award's title, year, and event, with the official FRC logo. These are illustrations based on the supplier's artwork, not photographs of the team's physical banners. Uploaded image overrides take priority over banners and trophy references. The public catalog refresh has a saved fallback and retains locally trimmed PNGs for known references.
 
-`supabase/migrations/20240101000022_award_images_and_galleries.sql` is additive and has **not been applied to the connected database**. It includes:
+`supabase/migrations/20240101000022_award_images_and_galleries.sql` is additive and was **applied to the connected database on 2026-10-19**, after the pending sponsor categories migration (`20240101000021`). It includes:
 
 - A source-attributed trophy catalog, automatic image fields, and a separate manual override field.
 - An insert/update trigger so both manual and TBA-created awards resolve their image automatically.
@@ -22,7 +22,7 @@ Impact, Chairman’s, Woodie Flowers, and Winner awards prefer digital banner il
 
 The real localized `/awards` and homepage cards now use the approved design, with the image on the right and the full card linking to `/[locale]/awards/[id]`. No demo bar or controls appear there. The protected `/admin/awards` keeps its existing tables, TBA importer, sorting and streak controls, with an Images & photos editor for persistent uploads, manual URLs, bilingual captions, order, covers and publication.
 
-Apply `supabase/migrations/20240101000022_award_images_and_galleries.sql` using the project's normal Supabase migration workflow before managing images/galleries. The migration has been tested locally, but **has not been applied remotely**. Existing public awards still get bundled automatic pictures before the migration; galleries are empty until uploaded. Demo browser photos are not copied to production.
+Both pending migrations were applied using `supabase db push --linked`. Remote verification confirmed all 25 existing public awards retained their original fields and received automatic image references, all 15 trophy catalog entries are publicly readable, the empty gallery table is accessible, and sponsor tiers now use `main` and `supporting`. Galleries remain empty until uploaded. Demo browser photos are not copied to production.
 
 `image_override_url` always wins. Otherwise banner-capable awards get a PNG with current title/year/event and other awards use `auto_image_url`, with bundled local PNGs for known source images. `POST /api/awards/catalog` is authenticated and persists verified provider updates; the database trigger refreshes automatic references without touching manual overrides. Provider failures preserve the saved catalog. `GET /api/awards/catalog` is read-only. New provider photos pass through a restricted supplier-only PNG margin trimmer.
 
@@ -37,4 +37,4 @@ Use the existing admin **Publish Changes** action after editing, which invalidat
 
 ## Verification
 
-Run `npm test`, `npm run build`, `npx tsc --noEmit`, and ESLint over the award components, routes, and image modules. The repeatable SQL tests use the development-only PGlite dependency and make no remote writes. The SQL migration was also executed against an isolated PGlite PostgreSQL instance with Supabase auth/storage stubs. Checks covered all 25 historic awards, new authenticated creation, aliases, catalog refresh, override preservation, exact-season priority, cover switching, cross-award rejection, public visibility, anonymous write rejection, and safe reapplication. Nothing was migrated remotely.
+Run `npm test`, `npm run build`, `npx tsc --noEmit`, and ESLint over the award components, routes, and image modules. The repeatable SQL tests use the development-only PGlite dependency and make no remote writes. The SQL migration was also executed against an isolated PGlite PostgreSQL instance with Supabase auth/storage stubs. Checks covered all 25 historic awards, new authenticated creation, aliases, catalog refresh, override preservation, exact-season priority, cover switching, cross-award rejection, public visibility, anonymous write rejection, and safe reapplication. On 2026-10-19, all 13 tests, the production build, and TypeScript checks passed before rollout. ESLint reported existing effect-state errors in the awards and sponsors admin clients, also reproduced against `origin/main`.
