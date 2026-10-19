@@ -76,13 +76,14 @@ export default async function StatsBar({ locale = "en" }: { locale?: string }) {
         {ALL_STATS.map((stat, i) => (
           <div
             key={stat.labelKey}
-            className={`flex flex-col items-center text-center${i === ALL_STATS.length - 1 ? " col-span-2 md:col-span-1" : ""}`}
-            style={
-              i < ALL_STATS.length - 1
-                ? { borderRight: "1px solid rgba(255,255,255,0.06)" }
-                : undefined
-            }
+            className={`relative flex flex-col items-center text-center${i === ALL_STATS.length - 1 ? " col-span-2 md:col-span-1" : ""}`}
           >
+            {i < ALL_STATS.length - 1 && (
+              <span
+                aria-hidden="true"
+                className={`absolute inset-y-0 -right-4 w-px bg-white/[0.06] md:-right-2 ${i % 2 === 1 ? "hidden md:block" : ""}`}
+              />
+            )}
             <CountUp
               to={stat.to}
               suffix={stat.suffix}
