@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase-public";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
+import AwardCard from "@/components/awards/AwardCard";
 import type { Award } from "@/types";
 import type { Metadata } from "next";
 
@@ -101,7 +102,7 @@ export default async function AwardsPage({
               className="display-title text-5xl font-black tabular-nums"
               style={{ color: "#FFCD00" }}
             >
-              {allAwards.length || 26}
+              {allAwards.length}
             </span>
             <span className="text-sm" style={{ color: "#9CA3AF" }}>
               {t("total")}
@@ -180,55 +181,11 @@ export default async function AwardsPage({
                 </AnimateOnScroll>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {grouped[year].map((award, i) => {
-                    const title =
-                      locale === "tr" ? award.title_tr : award.title_en;
-                    const event =
-                      locale === "tr" ? award.event_tr : award.event_en;
-                    const category =
-                      locale === "tr" ? award.category_tr : award.category_en;
-
-                    return (
-                      <AnimateOnScroll
-                        key={award.id}
-                        delay={Math.min(i * 0.07, 0.35)}
-                      >
-                        <div
-                          className="award-card group flex flex-col gap-3 rounded-2xl p-5 h-full transition-all duration-300 hover:-translate-y-1"
-                          style={{
-                            backgroundColor: "#1b2d4a",
-                            border: award.golden_border
-                              ? "1.5px solid rgba(255,205,0,0.75)"
-                              : "1px solid rgba(255,205,0,0.15)",
-                            boxShadow: award.golden_border
-                              ? "0 0 16px rgba(255,205,0,0.15)"
-                              : undefined,
-                          }}
-                        >
-                          <h3 className="text-base font-bold text-white leading-snug flex-1">
-                            {title}
-                          </h3>
-
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <p className="text-sm" style={{ color: "#9CA3AF" }}>
-                              {event}
-                            </p>
-                            {category && (
-                              <span
-                                className="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0"
-                                style={{
-                                  backgroundColor: "rgba(0,51,153,0.3)",
-                                  color: "#93b4ff",
-                                }}
-                              >
-                                {category}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </AnimateOnScroll>
-                    );
-                  })}
+                  {grouped[year].map((award, i) => (
+                    <AnimateOnScroll key={award.id} delay={Math.min(i * 0.07, 0.35)}>
+                      <AwardCard award={award} locale={locale} />
+                    </AnimateOnScroll>
+                  ))}
                 </div>
               </div>
             ))}

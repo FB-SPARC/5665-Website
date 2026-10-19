@@ -9,7 +9,9 @@ import { SEARCH_INDEX } from "@/lib/admin-search";
 // Top-level nav links only (no sub-items) for the default list
 const navLinks = SEARCH_INDEX.filter((item) => !item.parent);
 
-export default function AdminSidebar({ onClose }: { onClose?: () => void }) {
+export type AdminPreview = { awardsHref: string; publicHref: string };
+
+export default function AdminSidebar({ onClose, preview }: { onClose?: () => void; preview?: AdminPreview }) {
   const pathname = usePathname();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -35,11 +37,12 @@ export default function AdminSidebar({ onClose }: { onClose?: () => void }) {
   }, []);
 
   useEffect(() => {
+    if (preview) return;
     const supabase = createClient();
     supabase.auth.getSession().then(({ data: { session } }) => {
       setEmail(session?.user.email ?? "");
     });
-  }, []);
+  }, [preview]);
 
   const handleSignOut = async () => {
     const supabase = createClient();
@@ -118,12 +121,19 @@ export default function AdminSidebar({ onClose }: { onClose?: () => void }) {
           </p>
         ) : (
           filtered.map(({ href, label, icon, parent }) => {
-            const isActive =
-              !parent && (pathname === href || pathname.startsWith(href + "/"));
+            const isActive = preview
+              ? href === "/admin/awards"
+              : !parent && (pathname === href || pathname.startsWith(href + "/"));
+            if (preview && href !== "/admin/awards") {
+              return <span key={href} aria-disabled="true" title="Only Awards is available in this demo" className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-400">
+                <span className="text-base shrink-0">{icon}</span>
+                <span className="truncate">{parent ? `${parent} → ${label}` : label}</span>
+              </span>;
+            }
             return (
               <Link
                 key={href}
-                href={href}
+                href={preview?.awardsHref ?? href}
                 onClick={() => { setQuery(""); onClose?.(); }}
                 className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   isActive
@@ -146,6 +156,11 @@ export default function AdminSidebar({ onClose }: { onClose?: () => void }) {
         )}
       </nav>
 
+      {preview ? <div className="px-4 py-4 border-t border-gray-200 space-y-3">
+        <p className="text-xs font-semibold text-gray-700">Awards demo</p>
+        <p className="text-xs leading-relaxed text-gray-500">Changes are saved in this browser. Only Awards is available in this preview.</p>
+        <Link href={preview.publicHref} className="block w-full px-3 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg">View public preview ↗</Link>
+      </div> : <>
       {/* User + Sign Out */}
       <div className="px-4 py-4 border-t border-gray-200 space-y-2">
         <div className="flex items-center gap-1">
@@ -251,6 +266,7 @@ export default function AdminSidebar({ onClose }: { onClose?: () => void }) {
           Sign Out
         </button>
       </div>
+      </>}
     </aside>
   );
 }

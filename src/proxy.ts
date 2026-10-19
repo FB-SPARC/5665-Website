@@ -32,8 +32,8 @@ export async function proxy(request: NextRequest) {
     return response
   }
 
-  // Skip intl middleware for admin and api routes
-  if (pathname.startsWith('/admin') || pathname.startsWith('/api')) {
+  // Skip intl middleware for admin, isolated demo admin, and api routes
+  if (pathname.startsWith('/admin') || pathname.startsWith('/demo-admin/') || pathname.startsWith('/api')) {
     return NextResponse.next()
   }
 

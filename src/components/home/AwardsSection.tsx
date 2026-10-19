@@ -1,6 +1,8 @@
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import { Link } from "@/i18n/navigation";
 import type { Award } from "@/types";
+import AwardVisual from "@/components/awards/AwardVisual";
+import { awardReference } from "@/lib/award-reference";
 
 interface Props {
   awards: Award[];
@@ -62,8 +64,8 @@ export default function AwardsSection({ awards, locale, viewAllLabel }: Props) {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {displayed.map((award, i) => {
-              const title = locale === "tr" ? award.title_tr : award.title_en;
-              const event = locale === "tr" ? award.event_tr : award.event_en;
+              const title = locale === "tr" ? award.title_tr || award.title_en : award.title_en;
+              const event = locale === "tr" ? award.event_tr || award.event_en : award.event_en;
 
               return (
                 <AnimateOnScroll
@@ -71,25 +73,27 @@ export default function AwardsSection({ awards, locale, viewAllLabel }: Props) {
                   delay={Math.min(i * 0.08, 0.4)}
                   direction="up"
                 >
-                  <div
-                    className="panel-card flex flex-col gap-3 rounded-2xl p-5 h-full transition-all duration-300 hover:-translate-y-1"
+                  <Link
+                    href={`/awards/${award.id}`}
+                    className="panel-card flex items-start gap-3 rounded-2xl p-5 h-full transition-all duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-400"
                     style={{
                       borderColor: "rgba(255,205,0,0.18)",
                     }}
                   >
-                    <span
+                    <div className="flex flex-col gap-3 flex-1 min-w-0"><span
                       className="display-title text-3xl font-black leading-none"
                       style={{ color: "#FFCD00" }}
                     >
                       {award.year}
                     </span>
-                    <h3 className="text-base font-bold text-white leading-snug flex-1">
+                    <h3 className="text-base font-bold text-white leading-snug wrap-anywhere">
                       {title}
                     </h3>
                     <p className="text-sm" style={{ color: "#9CA3AF" }}>
                       {event}
-                    </p>
-                  </div>
+                    </p></div>
+                    <AwardVisual award={award} reference={awardReference(award)} manual={Boolean(award.image_override_url)} />
+                  </Link>
                 </AnimateOnScroll>
               );
             })}

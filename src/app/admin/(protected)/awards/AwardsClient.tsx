@@ -6,6 +6,10 @@ import { useConfirm } from "@/hooks/useConfirm";
 import type { Award } from "@/types";
 import { saveOrder } from "@/lib/admin-reorder";
 import SortableRow from "@/components/admin/SortableRow";
+import AwardImagesEditor from "@/components/admin/AwardImagesEditor";
+import AwardVisual from "@/components/awards/AwardVisual";
+import { awardReference } from "@/lib/award-reference";
+import { awardOverrideUrl, awardPhotoError } from "@/lib/award-photo-upload";
 import {
   DndContext,
   PointerSensor,
@@ -40,6 +44,7 @@ const emptyForm = {
   category_tr: "",
   display_order: 0,
   is_active: true,
+  image_override_url: "",
 };
 type FormState = typeof emptyForm;
 
@@ -88,6 +93,8 @@ export default function AwardsAdminPage() {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [imageAwardId, setImageAwardId] = useState<string | null>(null);
+  const imageAward = awards.find((award) => award.id === imageAwardId);
 
   // bulk select
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -227,6 +234,9 @@ export default function AwardsAdminPage() {
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
+    let imageOverride: string | null;
+    try { imageOverride = awardOverrideUrl(form.image_override_url); }
+    catch (err) { notify(awardPhotoError(err), true); return; }
     setSaving(true);
     setError("");
     const payload = {
@@ -239,20 +249,21 @@ export default function AwardsAdminPage() {
       category_tr: form.category_tr || null,
       display_order: Number(form.display_order),
       is_active: form.is_active,
+      image_override_url: imageOverride,
     };
     if (editingId) {
       const { error: err } = await supabase
         .from("awards")
         .update(payload)
         .eq("id", editingId);
-      if (err) notify(err.message, true);
+      if (err) notify(awardPhotoError(err), true);
       else {
         notify("Award updated.");
         resetForm();
       }
     } else {
       const { error: err } = await supabase.from("awards").insert(payload);
-      if (err) notify(err.message, true);
+      if (err) notify(awardPhotoError(err), true);
       else {
         notify("Award added.");
         resetForm();
@@ -390,6 +401,7 @@ export default function AwardsAdminPage() {
       category_tr: award.category_tr ?? "",
       display_order: award.display_order,
       is_active: award.is_active,
+      image_override_url: award.image_override_url ?? "",
     });
     setShowForm(true);
     setShowTBA(false);
@@ -869,6 +881,15 @@ export default function AwardsAdminPage() {
                 className={inputClass}
               />
             </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="award-form-image-url" className={labelClass}>Manual award image URL (optional)</label>
+              <input id="award-form-image-url" type="url" value={form.image_override_url} onChange={(event) => setForm({ ...form, image_override_url: event.target.value })} className={inputClass} placeholder="https://…" />
+              <p className="text-xs text-gray-500 mt-1">Leave empty to find the trophy image automatically. Uploaded overrides and team photos can be added through Images & photos after saving.</p>
+              <div className="flex items-center gap-4 mt-4">
+                <AwardVisual award={form} reference={awardReference(form)} manual={Boolean(form.image_override_url.trim())} />
+                <p className="text-xs text-gray-500">{form.image_override_url.trim() ? "Manual image preview" : "Automatic image preview"}</p>
+              </div>
+            </div>
             <div className="flex items-center gap-3 mt-2">
               <input
                 type="checkbox"
@@ -905,6 +926,8 @@ export default function AwardsAdminPage() {
           </form>
         </div>
       )}
+
+      {imageAward && <AwardImagesEditor key={imageAward.id} award={imageAward} onChange={(updated) => setAwards((previous) => previous.map((award) => award.id === updated.id ? updated : award))} onClose={() => setImageAwardId(null)} />}
 
       {/* Table — grouped by year */}
       {loading ? (
@@ -1044,6 +1067,10 @@ export default function AwardsAdminPage() {
                               </td>
                               <td className="px-4 py-3 text-right">
                                 <div className="flex justify-end gap-2">
+                                  <button
+                                    onClick={() => { setImageAwardId(award.id); setShowForm(false); setShowTBA(false); document.querySelector("main")?.scrollTo({ top: 0, behavior: "instant" }); }}
+                                    className="px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50 rounded-lg border border-blue-200 whitespace-nowrap"
+                                  >Images & photos</button>
                                   <button
                                     onClick={() => startEdit(award)}
                                     className="px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50 rounded-lg border border-blue-200"

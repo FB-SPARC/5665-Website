@@ -87,6 +87,24 @@ export interface Award {
   display_order: number;
   home_order: number | null;
   golden_border: boolean;
+  image_override_url?: string | null;
+  auto_image_url?: string | null;
+  auto_image_source_url?: string | null;
+  auto_image_catalog_id?: string | null;
+  image_match_status?: "season" | "family" | "missing";
+  created_at: string;
+}
+
+export interface AwardPhoto {
+  id: string;
+  award_id: string;
+  image_url: string;
+  storage_path: string;
+  caption_en: string;
+  caption_tr: string;
+  display_order: number;
+  is_cover: boolean;
+  is_published: boolean;
   created_at: string;
 }
 

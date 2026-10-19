@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import AdminSidebar from "./AdminSidebar";
+import AdminSidebar, { type AdminPreview } from "./AdminSidebar";
 
 export default function AdminShell({
   children,
+  preview,
 }: {
   children: React.ReactNode;
+  preview?: AdminPreview;
 }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -31,7 +33,7 @@ export default function AdminShell({
           open ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >
-        <AdminSidebar onClose={close} />
+        <AdminSidebar onClose={close} preview={preview} />
       </div>
 
       {/* Main content */}
