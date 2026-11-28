@@ -23,6 +23,10 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import type { CSSProperties } from "react";
 import ImageUpload from "@/components/admin/ImageUpload";
+import PdfUpload from "@/components/admin/PdfUpload";
+
+// Only tables created with these columns (actfirst_projects) pass `withCategory`.
+const CATEGORIES = ["project", "book", "video", "poster", "education", "other"] as const;
 
 const emptyForm = {
   slug: "",
@@ -31,6 +35,8 @@ const emptyForm = {
   description_en: "",
   description_tr: "",
   cover_image_url: "",
+  category: "project",
+  link_url: "",
   display_order: 0,
   is_active: true,
 };
@@ -162,7 +168,19 @@ function DraggableProjectCard({
   );
 }
 
-export default function ProjectsAdminPage() {
+export default function ProjectsAdminPage({
+  table = "projects",
+  heading = "Projects",
+  subtitle = "Manage community and engineering projects.",
+  urlPrefix = "/projects/",
+  withCategory = false,
+}: {
+  withCategory?: boolean;
+  table?: string;
+  heading?: string;
+  subtitle?: string;
+  urlPrefix?: string;
+}) {
   const supabase = createClient();
   const { confirm, modal } = useConfirm();
   const [selectMode, setSelectMode] = useState(false);
@@ -180,7 +198,7 @@ export default function ProjectsAdminPage() {
     setProjects(reordered);
     await saveOrder(
       supabase,
-      "projects",
+      table,
       reordered as unknown as { id: string }[],
     );
   };
@@ -199,7 +217,7 @@ export default function ProjectsAdminPage() {
   const fetchProjects = useCallback(async () => {
     setLoading(true);
     const { data, error: err } = await supabase
-      .from("projects")
+      .from(table)
       .select("*")
       .order("display_order", { ascending: true })
       .order("created_at", { ascending: false });
@@ -207,7 +225,7 @@ export default function ProjectsAdminPage() {
     else setProjects(data ?? []);
     setSelected(new Set());
     setLoading(false);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [table]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     fetchProjects();
@@ -239,7 +257,7 @@ export default function ProjectsAdminPage() {
   const bulkSetActive = async (val: boolean) => {
     const ids = [...selected];
     const { error: err } = await supabase
-      .from("projects")
+      .from(table)
       .update({ is_active: val })
       .in("id", ids);
     if (err) notify(err.message, true);
@@ -261,7 +279,7 @@ export default function ProjectsAdminPage() {
     )
       return;
     const { error: err } = await supabase
-      .from("projects")
+      .from(table)
       .delete()
       .in("id", ids);
     if (err) notify(err.message, true);
@@ -284,10 +302,14 @@ export default function ProjectsAdminPage() {
       cover_image_url: form.cover_image_url || null,
       display_order: Number(form.display_order),
       is_active: form.is_active,
+      ...(withCategory && {
+        category: form.category,
+        link_url: form.link_url.trim() || null,
+      }),
     };
     if (editingId) {
       const { error: err } = await supabase
-        .from("projects")
+        .from(table)
         .update(payload)
         .eq("id", editingId);
       if (err) notify(err.message, true);
@@ -296,7 +318,7 @@ export default function ProjectsAdminPage() {
         resetForm();
       }
     } else {
-      const { error: err } = await supabase.from("projects").insert(payload);
+      const { error: err } = await supabase.from(table).insert(payload);
       if (err) notify(err.message, true);
       else {
         notify("Project added.");
@@ -312,7 +334,7 @@ export default function ProjectsAdminPage() {
       prev.map((i) => (i.id === p.id ? { ...i, is_active: !p.is_active } : i)),
     );
     const { error: err } = await supabase
-      .from("projects")
+      .from(table)
       .update({ is_active: !p.is_active })
       .eq("id", p.id);
     if (err) {
@@ -332,7 +354,7 @@ export default function ProjectsAdminPage() {
     )
       return;
     const { error: err } = await supabase
-      .from("projects")
+      .from(table)
       .delete()
       .eq("id", id);
     if (err) notify(err.message, true);
@@ -351,6 +373,8 @@ export default function ProjectsAdminPage() {
       description_en: p.description_en ?? "",
       description_tr: p.description_tr ?? "",
       cover_image_url: p.cover_image_url ?? "",
+      category: p.category ?? "project",
+      link_url: p.link_url ?? "",
       display_order:
         (p as Project & { display_order?: number }).display_order ?? 0,
       is_active: p.is_active,
@@ -376,9 +400,9 @@ export default function ProjectsAdminPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Projects</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{heading}</h1>
           <p className="text-gray-500 text-sm mt-0.5">
-            Manage community and engineering projects.
+            {subtitle}
           </p>
         </div>
         <div className="flex gap-2">
@@ -518,7 +542,7 @@ export default function ProjectsAdminPage() {
                   </button>
                 </div>
                 <p className="text-xs text-gray-400 mt-1">
-                  URL: /projects/
+                  URL: {urlPrefix}
                   <span className="font-mono">
                     {form.slug || toSlug(form.title_en) || "…"}
                   </span>
@@ -531,9 +555,47 @@ export default function ProjectsAdminPage() {
                 <ImageUpload
                   value={form.cover_image_url}
                   onChange={(url) => setForm({ ...form, cover_image_url: url })}
-                  folder="projects"
+                  folder={table}
                 />
               </div>
+              {withCategory && (
+                <>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Type
+                    </label>
+                    <select
+                      value={form.category}
+                      onChange={(e) => setForm({ ...form, category: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm capitalize"
+                    >
+                      {CATEGORIES.map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      {form.category === "book" || form.category === "poster" ? "PDF or link" : "Link (YouTube video, website…)"}
+                    </label>
+                    {form.category === "book" || form.category === "poster" ? (
+                      <PdfUpload
+                        value={form.link_url}
+                        onChange={(url) => setForm({ ...form, link_url: url })}
+                        folder={table}
+                      />
+                    ) : (
+                      <input
+                        type="url"
+                        value={form.link_url}
+                        onChange={(e) => setForm({ ...form, link_url: e.target.value })}
+                        placeholder="https://"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                      />
+                    )}
+                  </div>
+                </>
+              )}
             </div>
             <MarkdownEditor
               label="Description (EN)"

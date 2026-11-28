@@ -37,6 +37,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticUrls("/books", 0.7, "monthly"),
     ...staticUrls("/manuals", 0.7, "monthly"),
     ...staticUrls("/contact", 0.6, "yearly"),
+    ...staticUrls("/actfirst", 0.8, "monthly"),
+    ...staticUrls("/actfirst/projects", 0.7, "monthly"),
   ];
 
   const projectPages: MetadataRoute.Sitemap = (projects ?? []).flatMap((p) =>

@@ -1,0 +1,207 @@
+/* ActFIRST sub-site theme, modelled on the @actfirstofficial post style:
+   sage paper, tall condensed serif headlines, thin forest-green rules. */
+.af-root {
+  min-height: 100vh;
+  color: var(--af-ink);
+  font-family: var(--af-font-body), system-ui, sans-serif;
+  background-color: var(--af-paper);
+  /* paper grain */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.23 0 0 0 0 0.09 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.af-display {
+  font-family: var(--af-font-display), "Oswald", Impact, serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  /* Room for Turkish accents (İ Ü Ş Ç Ğ) above and below the cap height. */
+  line-height: 1;
+  padding-block: 0.04em;
+}
+.af-hash {
+  color: var(--af-green);
+}
+
+.af-nav {
+  background: color-mix(in srgb, var(--af-paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--af-line);
+}
+.af-navlink {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--af-muted);
+  border-radius: 999px;
+  transition: color 0.15s, background-color 0.15s;
+}
+.af-navlink:hover {
+  color: var(--af-forest);
+}
+.af-navlink.is-active {
+  color: var(--af-paper);
+  background: var(--af-forest);
+}
+
+.af-btn {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--af-green);
+  transition: background-color 0.15s, transform 0.15s;
+}
+.af-btn:hover {
+  background: var(--af-forest);
+  transform: translateY(-1px);
+}
+.af-btn-ghost {
+  color: var(--af-forest);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--af-forest);
+}
+.af-btn-ghost:hover {
+  color: #fff;
+}
+
+.af-link {
+  font-weight: 700;
+  color: var(--af-forest);
+  text-decoration: underline;
+  text-decoration-color: var(--af-green);
+  text-underline-offset: 3px;
+}
+
+/* The bordered "poster" card used for every content block. */
+.af-poster {
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--af-forest);
+  background: color-mix(in srgb, var(--af-paper) 70%, #fff);
+}
+.af-poster-strip {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  border-top: 1.5px solid var(--af-forest);
+  font-size: 0.7rem;
+  color: var(--af-muted);
+}
+.af-poster-strip > * {
+  padding: 0.45rem 0.7rem;
+}
+.af-poster-strip > :nth-child(2) {
+  border-inline: 1.5px solid var(--af-forest);
+}
+
+.af-prose {
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+.af-prose p + p,
+.af-prose ul,
+.af-prose ol {
+  margin-top: 0.75rem;
+}
+.af-prose ul {
+  list-style: none;
+  padding: 0;
+}
+.af-prose li {
+  padding-left: 1.1rem;
+  position: relative;
+  margin-top: 0.35rem;
+}
+.af-prose li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--af-green);
+}
+.af-prose strong {
+  color: var(--af-forest);
+}
+.af-prose a {
+  color: var(--af-forest);
+  text-decoration: underline;
+}
+.af-prose h2,
+.af-prose h3 {
+  font-family: var(--af-font-display), serif;
+  text-transform: uppercase;
+  color: var(--af-forest);
+  font-size: 2rem;
+  line-height: 1;
+  margin-top: 1.5rem;
+}
+
+/* Ambassador 101: a markdown numbered list rendered as big numbered steps. */
+.af-steps ol {
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
+}
+.af-steps li {
+  counter-increment: step;
+  position: relative;
+  margin: 0;
+  padding: 1.25rem 0 1.25rem 4.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--af-paper) 25%, transparent);
+  font-size: 1.05rem;
+}
+.af-steps li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 1.25rem;
+  width: auto;
+  height: auto;
+  background: none;
+  font-family: var(--af-font-display), serif;
+  font-size: 3.2rem;
+  line-height: 0.8;
+  color: var(--af-green);
+}
+.af-steps .af-prose strong {
+  display: block;
+  color: #fff;
+  font-size: 1.2rem;
+}
+
+/* Ambassador 101 booklet card: a little book cover + title. */
+.af-booklet {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem;
+  border: 1.5px solid color-mix(in srgb, var(--af-paper) 35%, transparent);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.af-booklet:hover {
+  border-color: var(--af-green);
+  background: color-mix(in srgb, var(--af-paper) 6%, transparent);
+}
+.af-booklet-cover {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 5.5rem;
+  aspect-ratio: 1 / 1.414;
+  padding: 0.5rem;
+  background: var(--af-paper);
+  color: var(--af-forest);
+  font-size: 1.35rem;
+  box-shadow: 6px 6px 0 var(--af-green);
+  transform: rotate(-3deg);
+  transition: transform 0.2s;
+}
+.af-booklet:hover .af-booklet-cover {
+  transform: rotate(0deg) translateY(-2px);
+}

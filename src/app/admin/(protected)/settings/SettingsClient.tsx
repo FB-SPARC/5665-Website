@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
 import MarkdownEditor from "@/components/admin/MarkdownEditor";
+import PdfUpload from "@/components/admin/PdfUpload";
 
 type SettingDef = {
   key: string;
@@ -12,6 +13,7 @@ type SettingDef = {
   multiline?: boolean;
   markdown?: boolean;
   toggle?: boolean;
+  pdf?: boolean;
 };
 
 type Section = {
@@ -93,6 +95,21 @@ export const SECTIONS: (Section & { id: string })[] = [
         hasTr: true,
         multiline: true,
       },
+    ],
+  },
+  {
+    id: "actfirst",
+    title: "ActFIRST Page",
+    settings: [
+      { key: "actfirst_tagline", label: "Tagline (split at the comma into two lines)", hasTr: true },
+      { key: "actfirst_intro", label: "Intro", hasTr: true, multiline: true },
+      { key: "actfirst_explanation", label: "Explanation", hasTr: true, markdown: true },
+      { key: "actfirst_vision", label: "Our Vision", hasTr: true, markdown: true },
+      { key: "actfirst_mission", label: "Mission & Values", hasTr: true, markdown: true },
+      { key: "actfirst_ambassador", label: "How to Be an Ambassador 101 steps (numbered list; include the Google Classroom steps here)", hasTr: true, markdown: true },
+      { key: "actfirst_booklet_url", label: "Ambassador 101 Booklet (PDF; empty hides it)", hasTr: false, pdf: true },
+      { key: "actfirst_join_url", label: "Ambassador Sign-up Form URL (empty hides the button)", hasTr: false },
+      { key: "actfirst_instagram_url", label: "ActFIRST Instagram URL", hasTr: false },
     ],
   },
   {
@@ -312,6 +329,7 @@ export default function SettingsClient() {
                       multiline,
                       markdown,
                       toggle: isToggle,
+                      pdf,
                     }) => {
                       const isToggleField = isToggle;
                       const val = values[key] ?? { value_en: "", value_tr: "" };
@@ -398,7 +416,13 @@ export default function SettingsClient() {
                           <div
                             className={`grid gap-4 ${hasTr && !markdown ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}
                           >
-                            {markdown ? (
+                            {pdf ? (
+                              <PdfUpload
+                                value={val.value_en}
+                                onChange={(v) => set(key, "value_en", v)}
+                                folder="actfirst"
+                              />
+                            ) : markdown ? (
                               <>
                                 <MarkdownEditor
                                   label="English"

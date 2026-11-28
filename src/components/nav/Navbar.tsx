@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { key: "team", href: "/team" },
   { key: "projects", href: "/projects" },
   { key: "awards", href: "/awards" },
+  { key: "actfirst", href: "/actfirst" },
   { key: "sponsors", href: "/sponsors" },
   { key: "contact", href: "/contact" },
 ] as const;

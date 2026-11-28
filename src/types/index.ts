@@ -36,6 +36,9 @@ export interface Project {
   cover_image_url: string | null;
   is_active: boolean;
   created_at: string;
+  /** actfirst_projects only */
+  category?: "project" | "book" | "video" | "poster" | "education" | "other";
+  link_url?: string | null;
 }
 
 export interface RobotSpec {

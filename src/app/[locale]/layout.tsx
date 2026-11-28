@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { Suspense } from "react";
 import Navbar from "@/components/nav/Navbar";
+import MainChrome from "@/components/nav/MainChrome";
 import Footer from "@/components/ui/Footer";
 import AnnouncementBanner from "@/components/home/AnnouncementBanner";
 import { createPublicClient } from "@/lib/supabase-public";
@@ -67,17 +68,25 @@ export default async function LocaleLayout({
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
       <Suspense>
-        <Navbar />
+      <MainChrome>
+        <Suspense>
+          <Navbar />
+        </Suspense>
+        <AnnouncementBanner text={announcementText} />
+      </MainChrome>
       </Suspense>
-      <AnnouncementBanner text={announcementText} />
       <main className="flex-1 pt-16">{children}</main>
       <Suspense>
-        <Footer
-          instagram={get("instagram_url")}
-          youtube={get("youtube_url")}
-          twitter={get("twitter_url")}
-          locale={locale}
-        />
+      <MainChrome>
+        <Suspense>
+          <Footer
+            instagram={get("instagram_url")}
+            youtube={get("youtube_url")}
+            twitter={get("twitter_url")}
+            locale={locale}
+          />
+        </Suspense>
+      </MainChrome>
       </Suspense>
       <Analytics />
       <SpeedInsights />

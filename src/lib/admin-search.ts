@@ -22,6 +22,7 @@ export const SEARCH_INDEX: SearchItem[] = [
   { href: "/admin/magazines",  label: "Magazines",  icon: "📖", keywords: "magazine issue pdf publication" },
   { href: "/admin/books",      label: "Books",      icon: "📚", keywords: "book pdf publication" },
   { href: "/admin/manuals",    label: "Manuals",    icon: "📘", keywords: "manual guide handbook pdf documentation" },
+  { href: "/admin/actfirst-projects", label: "ActFIRST Projects", icon: "🌱", keywords: "actfirst act first ambassador project example book video pdf" },
   { href: "/admin/settings",   label: "Settings",   icon: "⚙", keywords: "config site" },
   { href: "/admin/help",       label: "Help",       icon: "?", keywords: "guide docs reference how to" },
 
@@ -53,6 +54,13 @@ export const SEARCH_INDEX: SearchItem[] = [
     icon: "⚙",
     parent: "Settings",
     keywords: "become sponsor call to action cta enabled title body",
+  },
+  {
+    href: "/admin/settings?open=actfirst",
+    label: "ActFIRST Page",
+    icon: "🌱",
+    parent: "Settings",
+    keywords: "actfirst act first explanation vision mission values tagline join form ambassador 101 steps how to google classroom booklet instagram",
   },
   {
     href: "/admin/settings?open=contact",
